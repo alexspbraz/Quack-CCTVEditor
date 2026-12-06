@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="toast" role="status"></div>
+<main id="panel" hidden>
+  <header>
+    <div class="brand"><svg class="duck" viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M14 3a5.2 5.2 0 0 0-4.8 7.2C7.5 10.4 5.500 9.800 3 8c-1.500 7 2.500 13 9.500 13S21 17.500 21 14c0-1.800-1-3.200-2.600-4A5.2 5.2 0 0 0 14 3Z"/><path class="beak" d="M18.600 6.400 23.200 8.200 18.900 10Z"/><circle class="eye" cx="15.300" cy="6.900" r="1.100"/></svg><h1>Quack CCTV</h1><span id="mode"></span></div>
+    <span><button data-send="cancel" id="stop" class="main" hidden>Stop viewing</button> <button data-send="close">Close</button></span>
+  </header>
+
+  <div id="stepper" hidden><button data-step="-1">&lsaquo; Previous camera</button><button data-step="1">Next camera &rsaquo;</button></div>
+
+  <section id="editor" hidden>
+    <div id="hud">
+      <p id="hudValues"></p>
+      <dl>
+        <dt data-key="move">W A S D</dt><dd>move</dd>
+        <dt data-key="height">E / Q</dt><dd>up / down</dd>
+        <dt data-key="angle">Arrows</dt><dd>tilt and turn</dd>
+        <dt data-key="roll">Z / C</dt><dd>roll</dd>
+        <dt data-key="zoom">Wheel</dt><dd>zoom</dd>
+        <dt data-key="look">Right mouse</dt><dd>look around</dd>
+        <dt data-key="speed">Shift / Ctrl</dt><dd>slow / fast</dd>
+        <dt class="back" data-key="back">Click / Tab</dt><dd class="back">back to the menu</dd>
+        
+      </dl>
+    </div>
+
+    <div class="scroll">
+      <div class="title-row">
+        <div><p id="info"></p><small id="source"></small></div>
+        <button data-send="keyboard" id="move" title="Drag the view to look, wheel to zoom, keys always move">Hide menu (<span data-key="panel">Tab</span>)</button>
+      </div>
+      <label class="row"><span>Name</span><input id="label" data-field="label" maxlength="64"></label>
+      <label class="row"><span>Group</span><input id="group" data-field="group" maxlength="40" list="groups" placeholder="None"></label>
+      <label class="row" title="Written to the export for your camera script. A number after a job is its lowest grade"><span>Jobs</span><input id="jobs" data-field="jobs" maxlength="300" placeholder="police, sheriff:2"></label>
+      <div class="buttons"><span></span><label><input type="checkbox" data-field="isOnline" id="isOnline"> Online</label><label><input type="checkbox" data-field="canRotate" id="canRotate"> Users can rotate</label></div>
+      <div id="quick" class="buttons"></div>
+      <h2>Position</h2><div id="position"></div>
+      <h2>Angle</h2><div id="angle"></div>
+      <div class="buttons"><span>Quick turn</span><button data-turn="90">+90</button><button data-turn="-90">-90</button><button data-turn="180">180</button></div>
+      <div class="buttons"><span>Quick tilt</span><button data-pitch="0">Level</button><button data-pitch="-15">-15</button><button data-pitch="-25">-25</button><button data-pitch="-35">-35</button><button data-pitch="-45">-45</button></div>
+      <h2 title="Lower is closer">Zoom</h2><div id="zoom"></div>
+      <p id="fovWarn" class="warn" hidden></p>
+      <details>
+        <summary title="How far a viewer may zoom, tilt and turn. Turn is from the saved direction; -180 and 180 is no limit">View limits</summary>
+        <div id="zoomLimits"></div><div id="limits"></div>
+      </details>
+      <details id="modelPresets">
+        <summary>Presets for this model</summary>
+        <div class="row"><input id="presetName" maxlength="64" placeholder="Preset name" aria-label="Preset name"><button id="savePreset">Save preset</button></div>
+        <ul id="sessionPresets"></ul>
+      </details>
+      <details>
+        <summary>More</summary>
+        <div class="buttons">
+          <button data-send="resetAll">Undo all changes</button>
+          <button data-send="toProp">Move camera to the prop's lens</button>
+          <button data-send="view" id="view">Normal view</button>
+        </div>
+        <p id="details" class="dim"></p>
+      </details>
+    </div>
+
+    <footer>
+      <button data-send="save" class="main">Save camera</button>
+      <button id="saveNext" class="main">Save + next</button>
+      <button data-send="cancel">Back to list</button>
+    </footer>
+  </section>
+
+  <section id="lists">
+    <nav><button data-tab="nearby">Nearby</button><button data-tab="saved">My cameras</button><button data-tab="presets">Presets</button></nav>
+
+    <div data-page="nearby" class="page">
+      <div class="scroll">
+        <div class="buttons"><button data-send="find" class="main" title="Walk around, aim at a camera and press E">Find in world</button><button data-send="scan">Refresh</button><button data-send="here">New from my view</button></div>
+        <div class="row"><input id="newGroup" maxlength="40" list="groups" placeholder="Group (optional)" aria-label="Group for new cameras"><button id="createNearby" title="Adds a camera to every nearby prop that has none. With a group, nearby cameras without one join it">Create all nearby</button></div>
+        <label class="check"><input type="checkbox" id="debug"> Debug markers (stay on while you walk)</label>
+        <ul id="nearby"></ul>
+      </div>
+    </div>
+
+    <div data-page="saved" class="page">
+      <div class="tools">
+        <div class="row"><input id="search" type="search" placeholder="Search name or number" aria-label="Search cameras"><select id="groupFilter" aria-label="Show group"></select></div>
+        <div class="row"><label class="check" title="Group by group, each camera next to its closest in the same group"><input type="checkbox" id="byDistance" checked> By distance</label><span class="spacer"></span><button id="tickAll">Tick all</button><button id="untickAll">Untick all</button></div>
+      </div>
+      <div class="scroll">
+        <details class="first"><summary>Numbering and import</summary>
+          <div class="buttons"><button id="numberGroups" title="In every group, nearby cameras get consecutive numbers and names Group #1, #2. Cameras without a group are not touched">Number all groups</button></div>
+          <div class="buttons"><button data-send="import">Import cctv.lua</button><button data-send="linkAll">Match props</button></div>
+        </details>
+        <details id="format"><summary title="What the export writes. Names, order and extra fields are set in config.lua">Export format</summary>
+          <div id="fields" class="buttons"></div>
+          <textarea id="preview" rows="10" readonly aria-label="Export preview"></textarea>
+        </details>
+        <ul id="saved"></ul>
+        <div id="result" hidden>
+          <textarea id="output" rows="10" readonly aria-label="Exported Lua"></textarea>
+          <button id="copy">Copy</button>
+        </div>
+      </div>
+      <div id="ticked" hidden>
+        <div class="row"><input id="moveGroup" maxlength="40" list="groups" placeholder="Group name (empty removes)" aria-label="Group name"><button id="move2group">Group ticked</button></div>
+        <div class="row"><input id="newName" maxlength="40" placeholder="New name" aria-label="New name for ticked cameras"><button id="rename">Name ticked</button></div>
+        <div class="row"><input id="newJobs" maxlength="300" placeholder="police, sheriff:2 (empty removes)" aria-label="Jobs for ticked cameras"><button id="jobsTicked">Jobs ticked</button></div>
+      </div>
+      <footer>
+        <button id="exportSelected" class="main">Export ticked</button>
+        <button id="exportAll">Export all</button>
+        <span class="spacer"></span>
+        <label title="First number given to cameras that have none">New IDs from <input id="startId" type="number" step="1" min="1" max="100000"></label>
+      </footer>
+    </div>
+
+    <div data-page="presets" class="page">
+      <div class="scroll">
+        <ul id="presets"></ul>
+        <details><summary>presets.json</summary><div class="buttons"><button data-send="exportPresets">Export presets.json</button><button data-send="importPresets">Import presets.json</button></div></details>
+      </div>
+    </div>
+  </section>
+</main>
+<datalist id="groups"></datalist>
+<script src="app.js"></script>
+</body>
+</html>

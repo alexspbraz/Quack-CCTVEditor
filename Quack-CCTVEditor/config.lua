@@ -1,0 +1,206 @@
+Config = {}
+-- Every option has a line like "[default: x] advice". "Keep" means leave it unless you have a reason.
+
+-- opening the editor ------------------------------------------------------
+-- [default: 'cctv'] Optional. Change if another resource uses /cctv.
+Config.Command = 'cctv'  -- chat command that opens the editor; false = no chat command
+-- default key that opens it, e.g. 'F6'. '' = no default (players can still bind one in FiveM),
+-- false = no key binding at all. The binding uses its own command, quackcctv_toggle, so renaming or
+-- disabling Config.Command leaves players' keys alone.
+-- [default: ''] Optional. Set a key such as 'F6' if you want one.
+Config.OpenKey = ''
+-- with both false, open it from another script: exports['Quack-CCTVEditor']:Toggle()
+
+-- who may use it ----------------------------------------------------------
+-- 'auto' finds qbx_core, qb-core or es_extended; or force 'qbox', 'qb', 'esx', 'standalone'
+-- [default: 'auto'] Keep. Force one only if detection picks wrong.
+Config.Framework = 'auto'
+-- allowed IN ADDITION to the ace below. jobs: name = lowest grade. groups: ESX player group, or on
+-- QBCore / Qbox / standalone an ace permission of that name
+-- [default: empty] Set if staff should get in by job or group.
+Config.Access = {
+    jobs = {},    -- as many as you like: { police = 2, mechanic = 0 } (lowest grade), or { 'police', 'sheriff' }
+    groups = {},  -- { 'admin', 'superadmin' }
+}
+-- Players with several jobs: on Qbox every job they hold counts, not only the active one. For a multi-job
+-- script on QBCore or ESX, return the player's jobs as name = grade; they are added to the framework's:
+-- [default: not set] Set only with a multi-job script on QBCore or ESX.
+-- Config.GetJobs = function(src) return exports['my-multijob']:getJobs(src) end
+-- [default: 'quackcctv'] Keep. If you change it, change your add_ace line too.
+Config.Ace = 'quackcctv' -- server.cfg: add_ace group.admin quackcctv allow
+-- true = no permission check: EVERY player can teleport, edit, delete and export. Test servers only.
+-- [default: false] Keep false. true only on a private test server.
+Config.BypassPermission = false
+-- how fast one player may send requests: 'burst' at once, then 'perSecond'. false = no limit
+-- [default: { burst = 60, perSecond = 5 }] Keep. Raise if normal use shows "Too many requests"; false only on a test server.
+Config.RateLimit = { burst = 60, perSecond = 5 }
+-- how much the server keeps at most. Nothing already saved is removed when you lower these
+-- [default: 5000] Keep. Raise only if you reach it.
+Config.MaxCameras = 5000
+-- [default: 1000] Keep.
+Config.MaxPresets = 1000 -- all models together
+-- [default: 50] Keep. Delete old backups instead of raising it.
+Config.MaxBackups = 50   -- cameras.before-numbering files; delete old ones to make room
+
+
+-- messages ----------------------------------------------------------------
+-- [default: 'default'] Optional. Match what your server uses.
+Config.Notifications = 'default'  -- 'default' (game feed), 'framework' (ESX / QBCore / Qbox), 'ox' (ox_lib)
+-- [default: '[CCTV] '] Optional.
+Config.NotifyPrefix = '[CCTV] '   -- in front of game feed messages
+-- [default: not set] Set only for your own notification system.
+-- Config.Notify = function(text) exports.myNotify:send(text) end  -- your own system; replaces the above
+
+-- menu --------------------------------------------------------------------
+-- [default: 1.0] Optional. 0.9 to 1.2 suits most screens.
+Config.UiScale = 1.0              -- size of the menu: 0.9 smaller, 1.2 bigger
+-- [default: 'right'] Optional.
+Config.UiSide = 'right'           -- 'right' or 'left'
+-- [default: '#ff7ac8'] Optional.
+Config.UiAccent = '#ff7ac8'       -- accent colour, #rrggbb
+-- [default: '#2b0a1c'] Change together with UiAccent so text stays readable.
+Config.UiAccentText = '#2b0a1c'   -- text on top of the accent colour
+-- [default: 'Tab'] Keep. Change together with Keys.panel and KeyLabels.
+Config.PanelKey = 'Tab'           -- keyboard key (browser name) that hides the menu; goes with Keys.panel and KeyLabels.panel / .back
+-- [default: true] Keep. false if editors must walk to cameras.
+Config.AllowTeleport = true       -- false: no "Go to", and opening a saved camera leaves the player where they are
+-- [default: true] Keep.
+Config.HideHud = true             -- hide HUD and radar while looking through a camera
+
+-- the camera --------------------------------------------------------------
+
+-- Match these to your CCTV script, or the preview will differ from it.
+-- [default: 2] Must match your CCTV script.
+Config.RotOrder = 2
+-- [default: 90.0] Must match your CCTV script.
+Config.DefaultFov = 90.0 -- zoom every new or imported camera starts with
+-- zoom limits a camera starts with (FOV: lower is more zoomed in)
+-- [default: 50.0] Match the zoom limits your script uses.
+Config.MinFov = 50.0
+-- [default: 105.0] Match the zoom limits your script uses.
+Config.MaxFov = 105.0
+
+-- how far a viewer may turn a camera, until a camera sets its own. Tilt is the angle itself;
+-- turn is in degrees from the saved direction (negative = right), -180 to 180 is no limit
+-- [default: -50.0] Match your script.
+Config.MinTilt = -50.0
+-- [default: 0.0] Match your script.
+Config.MaxTilt = 0.0
+-- [default: -180.0] Match your script. -180 with 180 means no limit.
+Config.MinTurn = -180.0
+-- [default: 180.0] Match your script.
+Config.MaxTurn = 180.0
+
+-- [default: -25.0] Optional.
+Config.DefaultPitch = -25.0
+-- [default: 1] Set above the highest number in your script's list.
+Config.ExportStartId = 1
+
+-- jobs every new camera starts with, e.g. { 'police' } or { police = 0, sheriff = 2 }
+-- [default: empty] Set if most cameras belong to the same jobs.
+Config.DefaultJobs = {}
+
+-- what one exported camera looks like. The lines are written in this order.
+--   key    what the value is (do not change)       name   the field's name in your script
+--   on     false = unticked by default             when   zoom/limits: 'changed' (only if not the default) or 'always'
+--   format coords: 'vector3' or 'table'; rotation: 'table' or 'vector3'; jobs: 'map' { police = 0 } or 'list' { "police" }
+-- coords and rotation are always written. In the menu, My cameras > Export format ticks fields on and off
+-- (saved on the server, and then it wins over 'on' here).
+-- [default: standard shape] Change only to fit your script; keep the key values.
+Config.Export = {
+    comment = true,                       -- "-- label" line above each entry
+    fields = {
+        { key = 'label', name = 'label' },
+        { key = 'coords', name = 'coords', format = 'vector3' },
+        { key = 'rotation', name = 'r', format = 'table' },
+        { key = 'jobs', name = 'jobs', format = 'map' },    -- left out for cameras without jobs
+        { key = 'fov', name = 'fov', when = 'changed' },
+        { key = 'minFov', name = 'minFov', when = 'changed' },
+        { key = 'maxFov', name = 'maxFov', when = 'changed' },
+        { key = 'minTilt', name = 'minTilt', when = 'changed' },
+        { key = 'maxTilt', name = 'maxTilt', when = 'changed' },
+        { key = 'minTurn', name = 'minTurn', when = 'changed' },
+        { key = 'maxTurn', name = 'maxTurn', when = 'changed' },
+        { key = 'canRotate', name = 'canRotate' },
+        { key = 'isOnline', name = 'isOnline' },
+        { key = 'group', name = 'group', on = false },
+        { key = 'model', name = 'model', on = false },
+    },
+    extra = {},                           -- fixed fields added to every camera, e.g. { type = 'cctv', hideRadar = true }
+}
+
+-- My cameras > Import in the editor reads this file from the resource folder
+-- [default: 'cctv.lua'] Keep, or set your file name.
+Config.ImportFile = 'cctv.lua'
+-- your data, written to the resource folder on every change so it can be copied; read back on start
+-- [default: 'cameras.json'] Keep. Changing it later means renaming the file on the server.
+Config.CamerasFile = 'cameras.json'
+-- [default: 'presets.json'] Keep, for the same reason.
+Config.PresetsFile = 'presets.json'
+-- [default: 'export.lua'] Optional.
+Config.ExportFile = 'export.lua' -- the last export is also written here
+-- imported cameras whose label contains one of these are not learned from until you save them in the editor
+-- [default: { '24/7' }] Optional. List labels whose imported angles you do not trust.
+Config.ImportNoLearn = { '24/7' }
+-- [default: 3.0] Keep. Raise a little if imports find no prop.
+Config.LinkDistance = 3.0 -- metres between an imported camera and the prop it belongs to
+
+-- [default: 30.0] Keep. Raise if props are not listed.
+Config.ScanRadius = 30.0
+-- [default: 2000] Keep. Lower scans more often and costs more.
+Config.ScanInterval = 2000 -- ms, only while finding cameras in the world
+-- marker on each prop while finding: https://docs.fivem.net/docs/game-references/markers/ ; colours { r, g, b, alpha }
+-- [default: red and green spheres] Optional.
+Config.Marker = { type = 28, size = 0.12, color = { 255, 60, 60, 160 }, aimed = { 60, 255, 60, 160 } }
+
+-- [default: 0.5] Optional, to taste.
+Config.MoveSpeed = 0.5 -- metres per second
+-- [default: 20.0] Optional, to taste.
+Config.RotSpeed = 20.0 -- degrees per second
+-- [default: 1.0] Optional.
+Config.FovStep = 1.0   -- per scroll notch
+-- [default: 6.0] Optional.
+Config.MouseSpeed = 6.0
+-- [default: 0.1] Keep.
+Config.Fine = 0.1
+-- [default: 5.0] Keep.
+Config.Coarse = 5.0
+
+-- control IDs: https://docs.fivem.net/docs/game-references/controls/
+-- [default: W A S D and friends] Change only on a conflict, with KeyLabels.
+Config.Keys = {
+    forward = 32, back = 33, left = 34, right = 35, -- W S A D
+    up = 38, down = 44,                             -- E Q
+    pitchUp = 172, pitchDown = 173,                 -- arrows up / down
+    yawLeft = 174, yawRight = 175,                  -- arrows left / right
+    rollLeft = 20, rollRight = 26,                  -- Z C
+    fovIn = 241, fovOut = 242,                      -- scroll wheel
+    fine = 21, coarse = 36,                         -- Shift / Ctrl
+    mouseLook = 25,                                 -- hold right mouse
+    select = 38,                                    -- E: open the camera you aim at (Find in world)
+    panel = 37,                                     -- Tab: give the mouse to the panel (also change PanelKey and KeyLabels.panel / .back)
+    exit = 194,                                     -- Backspace
+    click = 24,                                     -- left mouse: back from the hidden menu, open in Find in world
+}
+
+-- what the on-screen help calls those keys: change these when you change Config.Keys
+-- [default: matches Keys] Change whenever you change Keys.
+Config.KeyLabels = {
+    move = 'W A S D', height = 'E / Q', angle = 'Arrows', roll = 'Z / C', zoom = 'Wheel',
+    look = 'Right mouse', speed = 'Shift / Ctrl', back = 'Click / Tab',
+    panel = 'Tab',                                         -- the "Hide menu" button
+    click = 'Click', select = 'E', cancel = 'Right click', -- the Find in world hint
+}
+
+-- prop names to look for; names the game does not have are simply never found
+-- [default: 23 stock models] Add your custom camera props; keep the stock ones.
+Config.Models = {
+    'prop_cctv_cam_01a', 'prop_cctv_cam_01b', 'prop_cctv_cam_02a', 'prop_cctv_cam_03a',
+    'prop_cctv_cam_04a', 'prop_cctv_cam_04b', 'prop_cctv_cam_04c', 'prop_cctv_cam_05a',
+    'prop_cctv_cam_06a', 'prop_cctv_cam_07a',
+    'prop_cctv_pole_01a', 'prop_cctv_pole_02', 'prop_cctv_pole_03', 'prop_cctv_pole_04',
+    'prop_cs_cctv', 'p_cctv_s',
+    'hei_prop_bank_cctv_01', 'hei_prop_bank_cctv_02',
+    'v_serv_securitycam_1a', 'v_serv_securitycam_03',
+    'ch_prop_ch_cctv_cam_01a', 'ch_prop_ch_cctv_cam_02a', 'tr_prop_tr_cctv_cam_01a',
+}

@@ -1,0 +1,405 @@
+const $ = id => document.getElementById(id)
+const send = (type, data = {}) => fetch(`https://${GetParentResourceName()}/ui`, { method: 'POST', body: JSON.stringify({ type, ...data }) })
+
+let panelKey = 'Tab', teleport = true
+let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, tab = 'nearby'
+const selected = new Set()
+
+// [section, field, text, small step, slider half-range around the opened value (0 = fixed range), min, max]
+const fields = [
+  ['position', 'ox', 'Left / right', 0.01, 3], ['position', 'oy', 'Back / forward', 0.01, 3], ['position', 'oz', 'Down / up', 0.01, 3],
+  ['angle', 'rz', 'Turn', 0.1, 0, -180, 180], ['angle', 'rx', 'Tilt', 0.1, 0, -89, 89], ['angle', 'ry', 'Roll', 0.1, 0, -180, 180],
+  ['zoom', 'fov', 'Zoom (FOV)', 0.1, 0, 1, 130], ['zoomLimits', 'minFov', 'Closest allowed', 0.1, 0, 1, 130], ['zoomLimits', 'maxFov', 'Widest allowed', 0.1, 0, 1, 130],
+  ['limits', 'minTilt', 'Lowest tilt', 0.1, 0, -89, 89], ['limits', 'maxTilt', 'Highest tilt', 0.1, 0, -89, 89],
+  ['limits', 'minTurn', 'Turn right', 1, 0, -180, 0], ['limits', 'maxTurn', 'Turn left', 1, 0, 0, 180],
+]
+const inputs = {}
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...children)
+  return node
+}
+const button = (text, onclick) => el('button', { textContent: text, onclick })
+// two clicks to delete: the game browser has no reliable confirm()
+function danger(text, run) {
+  const b = button(text, () => {
+    if (b.classList.contains('armed')) return run()
+    b.classList.add('armed')
+    b.textContent = 'Sure?'
+  })
+  b.classList.add('danger')
+  b.title = 'Delete'
+  return b
+}
+
+for (const [section, field, text, step, half, min, max] of fields) {
+  const range = el('input', { type: 'range', step })
+  const number = el('input', { type: 'number', step })
+  range.onpointerup = () => range.blur() // so the arrow keys go back to the camera
+  range.setAttribute('aria-label', text)
+  number.setAttribute('aria-label', text)
+  range.oninput = () => { number.value = range.value; send('set', { field, value: Number(range.value) }) }
+  number.onchange = () => { if (number.value !== '') send('set', { field, value: Number(number.value) }) }
+  const reset = el('button', { className: 'icon', title: 'Reset ' + text, onclick: () => send('reset', { field }) })
+  reset.setAttribute('aria-label', 'Reset ' + text)
+  reset.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v5h5"/></svg>'
+  $(section).append(el('div', { className: 'row slider' }, el('span', { textContent: text }), range, number, reset))
+  inputs[field] = { range, number, half, min, max, digits: step < 0.1 ? 2 : 1 } // one format per kind of value
+}
+
+const f = (n, d = 2) => Number(n).toFixed(d)
+
+const jobsText = jobs => Object.keys(jobs || {}).sort().map(n => jobs[n] ? `${n}:${jobs[n]}` : n).join(', ')
+
+let format = []
+const exportData = () => ({ uids: selected.size ? [...selected] : undefined, startId: Number($('startId').value) })
+function renderFormat() {
+  $('fields').replaceChildren(...format.map(choice => {
+    const box = el('input', { type: 'checkbox', checked: choice.on, disabled: !!choice.locked })
+    box.onchange = () => {
+      choice.on = box.checked
+      send('exportTicks', { ...exportData(), ticks: Object.fromEntries(format.map(c => [c.id, c.on])) })
+    }
+    return el('label', {}, box, choice.name)
+  }))
+}
+$('format').ontoggle = () => { if ($('format').open) send('preview', exportData()) }
+$('jobsTicked').onclick = () => send('setJobs', { uids: [...selected], jobs: $('newJobs').value })
+
+function renderSession() {
+  $('editor').hidden = !session || session.preview
+  $('lists').hidden = !!session && !session.preview
+  $('stop').hidden = !(session && session.preview)
+  $('stepper').hidden = !session || !cameras.length
+  $('mode').textContent = session && session.preview ? 'Viewing ' + (session.id ? '#' + session.id : session.label || '') : session ? (session.id ? `Editing #${session.id}` : session.uid ? 'Editing a saved camera' : 'New camera') + (session.dirty ? ', not saved' : '') : ''
+  for (const b of document.querySelectorAll('[data-step]')) {
+    b.disabled = !!(session && session.dirty && !session.preview)
+    b.title = b.disabled ? 'Unsaved changes: use Save + next, or More > Undo all changes' : ''
+  }
+  if (!session) return renderLists()
+  const c = session.cam, o = session.origin
+  $('info').textContent = session.model || 'No prop'
+  $('source').textContent = session.source ? `Started from: ${session.source}` : ''
+  $('details').textContent = `Camera ${f(c.x, 3)}, ${f(c.y, 3)}, ${f(c.z, 3)}. Prop ${f(o.x, 3)}, ${f(o.y, 3)}, ${f(o.z, 3)}, rotation ${f(o.rx || 0)}, ${f(o.ry || 0)}, ${f(o.h)}`
+  $('hudValues').replaceChildren(...[['Turn', f(c.rz, 1)], ['Tilt', f(c.rx, 1)], ['Zoom', f(c.fov, 1)], ['Height', f(session.offset.z, 2)]]
+    .map(([name, value]) => el('span', {}, name, el('b', { textContent: value }))))
+  const differs = Math.abs(c.fov - defaultFov) > 0.05
+  $('fovWarn').hidden = !differs
+  $('fovWarn').textContent = `Zoom ${f(c.fov, 1)} differs from the default ${f(defaultFov, 1)}. The export adds a fov field, and your CCTV script shows it only if it reads it.`
+  const values = { ox: session.offset.x, oy: session.offset.y, oz: session.offset.z, rx: c.rx, ry: c.ry, rz: c.rz, fov: c.fov, minFov: c.minFov, maxFov: c.maxFov, minTilt: c.minTilt, maxTilt: c.maxTilt, minTurn: c.minTurn, maxTurn: c.maxTurn }
+  for (const [field, { range, number, half, min, max, digits }] of Object.entries(inputs)) {
+    if (document.activeElement !== range) {
+      range.min = half ? Math.floor(values[field]) - half : min
+      range.max = half ? Math.ceil(values[field]) + half : max
+      range.value = values[field]
+    }
+    if (document.activeElement !== number) number.value = f(values[field], digits)
+  }
+  if (document.activeElement !== $('label')) $('label').value = session.label || ''
+  if (document.activeElement !== $('group')) $('group').value = session.group || ''
+  if (document.activeElement !== $('jobs')) $('jobs').value = jobsText(session.jobs)
+  $('canRotate').checked = c.canRotate
+  $('isOnline').checked = session.isOnline
+  $('view').textContent = session.viewing ? 'Normal view' : 'Camera view'
+  $('modelPresets').hidden = !session.model
+  $('move').hidden = !session.viewing
+  $('sessionPresets').replaceChildren(...presetRows(session.model, true))
+  renderQuick(session.model)
+}
+
+function presetRow(model, p, inSession) {
+  const auto = p.count !== undefined
+  const hasDefault = (presets[model] || []).some(x => x.default)
+  const buttons = el('div', { className: 'buttons' })
+  if (auto) {
+    if (hasDefault) buttons.append(button('Use usual view', () => send('defaultPreset', { model })))
+  } else {
+    if (inSession) buttons.append(button('Overwrite', () => send('savePreset', { name: p.name })))
+    buttons.append(p.default ? button('Unset default', () => send('defaultPreset', { model }))
+      : button('Make default', () => send('defaultPreset', { model, name: p.name })),
+    danger('Delete', () => send('deletePreset', { model, name: p.name })))
+  }
+  const used = auto ? !hasDefault : p.default
+  if (!inSession && used) buttons.append(button('Add all nearby', () => send('applyAll', { model })))
+  const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+  const title = auto ? 'Usual view' : p.name
+  const from = auto ? 'Average of ' + [p.count && count(p.count, 'saved camera'), p.presetCount && count(p.presetCount, 'preset')].filter(Boolean).join(' and ') : ''
+  const zoom = p.minFov ? `, from ${f(p.minFov, 1)} to ${f(p.maxFov, 1)}` : ''
+  return el('li', {}, el('b', { textContent: title }),
+    el('small', { textContent: [inSession ? '' : model, used ? 'used for new props' : ''].filter(Boolean).join(', ') }),
+    ...(from ? [el('small', { textContent: from })] : []),
+    el('small', { textContent: `Turn ${f(p.headingOffset, 1)}, tilt ${f(p.pitch, 1)}, roll ${f(p.roll, 1)}, zoom ${f(p.fov, 1)}${zoom}. Offset ${f(p.offset.x)}, ${f(p.offset.y)}, ${f(p.offset.z)}` }), buttons)
+}
+
+// one click loads a preset
+function renderQuick(model) {
+  const list = [
+    ...(learned[model] ? [button('Usual view', () => send('applyPreset', { learned: true }))] : []),
+    ...(presets[model] || []).map(p => button(p.default ? p.name + ' (default)' : p.name, () => send('applyPreset', { name: p.name }))),
+  ]
+  $('quick').replaceChildren(el('span', { textContent: 'Presets' }),
+    ...(list.length ? list : [el('small', { textContent: model ? 'None for this model yet' : 'No prop attached' })]))
+}
+
+const presetRows = (model, inSession) =>
+  [...(learned[model] ? [learned[model]] : []), ...(presets[model] || [])].map(p => presetRow(model, p, inSession))
+
+const empty = text => el('li', { className: 'empty', textContent: text })
+
+const ordered = () => [...cameras].sort($('byDistance').checked ? (a, b) => a.near - b.near : (a, b) => (a.id || 1e9) - (b.id || 1e9))
+
+const shown = () => {
+  const words = $('search').value.trim().toLowerCase()
+  return ordered()
+    .filter(c => !$('groupFilter').value || (c.group || '\n') === $('groupFilter').value) // '\n' is "no group"
+    .filter(c => `${c.id || ''} ${c.label || ''} ${c.model || ''} ${c.group || ''}`.toLowerCase().includes(words))
+}
+
+// the camera before or after the open one, in the order and search filter of My cameras
+function neighbour(dir) {
+  let list = shown()
+  // a search left over from before must not make a step jump somewhere else
+  if (session.uid && !list.some(c => c.uid === session.uid)) list = ordered()
+  const at = list.findIndex(c => c.uid === session.uid)
+  const next = list[at < 0 ? (dir > 0 ? 0 : list.length - 1) : (at + dir + list.length) % list.length]
+  return next && next.uid
+}
+
+const groupNames = () => [...new Set(cameras.map(c => c.group).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+
+function renderGroups() {
+  const names = groupNames(), was = $('groupFilter').value
+  $('groups').replaceChildren(...names.map(name => el('option', { value: name })))
+  const count = name => cameras.filter(c => c.group === name).length
+  $('groupFilter').replaceChildren(el('option', { value: '', textContent: 'All groups' }),
+    ...names.map(name => el('option', { value: name, textContent: `${name} (${count(name)})` })),
+    ...(names.length ? [el('option', { value: '\n', textContent: 'No group' })] : []))
+  $('groupFilter').value = was
+  if ($('groupFilter').selectedIndex < 0) $('groupFilter').value = ''
+}
+
+// group headings exist only in distance order over all groups
+const headed = list => $('byDistance').checked && !$('groupFilter').value && list.some(c => c.group)
+const opened = new Set() // groups start shut; by name, '' is "No group"
+// a search opens every group, or its matches could not be seen
+const foldable = list => headed(list) && !$('search').value.trim()
+const unfolded = list => foldable(list) ? list.filter(c => opened.has(c.group || '')) : list
+
+// a wider view must not fold away, and so untick, what was ticked in the narrower one
+function widen() {
+  for (const c of cameras) if (selected.has(c.uid)) opened.add(c.group || '')
+  renderSaved()
+}
+
+const allTicked = list => list.length > 0 && list.every(c => selected.has(c.uid))
+
+function exportCount() {
+  const list = unfolded(shown())
+  $('tickAll').textContent = `Tick all (${list.length})`
+  $('tickAll').disabled = !list.length || allTicked(list)
+  $('untickAll').disabled = !selected.size
+  $('exportSelected').textContent = `Export ticked (${selected.size})`
+  $('exportSelected').disabled = !selected.size
+  $('ticked').hidden = !selected.size // nothing to act on, nothing to show
+  $('exportAll').disabled = !cameras.length
+  $('jobsTicked').textContent = `Jobs ticked (${selected.size})`
+  $('jobsTicked').disabled = !selected.size
+  $('move2group').textContent = `Group ticked (${selected.size})`
+  $('move2group').disabled = !selected.size
+  $('rename').textContent = `Name ticked (${selected.size})`
+  $('rename').disabled = !selected.size
+  $('rename').classList.remove('armed')
+  $('numberGroups').textContent = 'Number all groups'
+  $('numberGroups').disabled = !cameras.some(c => c.group)
+  $('numberGroups').classList.remove('armed')
+}
+
+function renderSaved() {
+  renderGroups()
+  const list = shown()
+  // only what you can see stays ticked, so no button acts on a hidden camera
+  const visible = new Set(unfolded(list).map(c => c.uid))
+  for (const uid of selected) if (!visible.has(uid)) selected.delete(uid)
+  document.querySelector('[data-tab=saved]').textContent = `My cameras (${cameras.length})`
+  exportCount()
+  // in distance order a group's cameras are together, so it is named once above them
+  const titled = headed(list), folds = foldable(list)
+  let group = null
+  $('saved').replaceChildren(...(list.length ? list.flatMap(c => {
+    const head = []
+    if (titled && (c.group || '') !== group) {
+      const name = group = c.group || ''
+      const title = button(`${name || 'No group'} (${list.filter(x => (x.group || '') === name).length})`,
+        () => { opened.delete(name) || opened.add(name); renderSaved() })
+      title.disabled = !folds
+      title.setAttribute('aria-expanded', !folds || opened.has(name))
+      head.push(el('li', { className: 'heading' }, title))
+    }
+    if (folds && !opened.has(c.group || '')) return head
+    const box = el('input', { type: 'checkbox', checked: selected.has(c.uid) })
+    box.onchange = () => { box.checked ? selected.add(c.uid) : selected.delete(c.uid); exportCount() }
+    const notes = [c.label || 'No name', c.isOnline ? 'online' : 'offline', c.model || 'no prop matched yet', c.group ? 'group ' + c.group : '', c.jobs ? 'jobs ' + jobsText(c.jobs) : '', c.auto ? 'not learned from yet' : ''].filter(Boolean).join(', ')
+    const tags = [titled || $('groupFilter').value ? '' : c.group, c.auto ? 'to redo' : '', c.model ? '' : 'no prop'].filter(Boolean).join(', ')
+    return [...head, el('li', { className: 'line' },
+      el('label', { className: 'title', title: notes }, box, el('span', { className: c.isOnline ? 'dot' : 'dot off' }),
+        el('span', { className: 'number', textContent: c.id || 'new' }), el('span', { className: 'name' }, el('b', { textContent: c.label || 'No name' }), ...(tags ? [el('small', { textContent: tags })] : []))),
+      el('div', { className: 'buttons' }, button('Edit', () => send('edit', { uid: c.uid, go: true })),
+        button('View', () => send('edit', { uid: c.uid, preview: true, go: true })),
+        ...(teleport ? [button('Go to', () => send('teleport', { uid: c.uid }))] : []),
+        danger('\u00d7', () => { selected.delete(c.uid); send('delete', { uid: c.uid }) })))]
+  }) : [empty(cameras.length ? 'Nothing matches the search' : 'Nothing saved yet. Use Import below, or save a camera.')]))
+  for (const b of $('saved').querySelectorAll('.danger')) b.setAttribute('aria-label', 'Delete')
+}
+
+// on its own: a scan every few seconds must not rebuild the other lists and undo a "Sure?"
+function renderNearby() {
+  $('nearby').replaceChildren(...(nearby.length ? nearby.map(n => el('li', {
+    className: 'line',
+    title: `At ${f(n.origin.x)}, ${f(n.origin.y)}, ${f(n.origin.z)}` + (n.hash !== undefined ? `, hash ${n.hash}` : ''),
+  },
+    el('span', { className: 'title' }, el('b', { textContent: `${n.model || 'map point'} (${f(n.distance, 1)} m)` })),
+    el('div', { className: 'buttons' }, button('Edit', () => send('edit', { key: n.key })),
+      button('View', () => send('edit', { key: n.key, preview: true }))))) : [empty('No camera props found nearby. Get closer, use Find in world, or start one from your view.')]))
+}
+
+function renderLists() {
+  for (const page of document.querySelectorAll('[data-page]')) page.hidden = page.dataset.page !== tab
+  for (const b of document.querySelectorAll('[data-tab]')) b.classList.toggle('active', b.dataset.tab === tab)
+
+  renderNearby()
+  renderSaved()
+
+  const models = [...new Set([...Object.keys(learned), ...Object.keys(presets)])]
+  const rows = models.flatMap(model => presetRows(model, false))
+  $('presets').replaceChildren(...(rows.length ? rows : [empty('Nothing yet. Save a camera on a prop and its model gets a usual view.')]))
+}
+
+for (const b of document.querySelectorAll('[data-send]')) b.onclick = () => send(b.dataset.send)
+for (const b of document.querySelectorAll('[data-reset]')) b.onclick = () => send('reset', { field: b.dataset.reset })
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; renderLists() }
+for (const b of document.querySelectorAll('[data-turn]')) b.onclick = () => send('set', { field: 'rz', value: session.cam.rz + Number(b.dataset.turn) })
+for (const b of document.querySelectorAll('[data-pitch]')) b.onclick = () => send('set', { field: 'rx', value: Number(b.dataset.pitch) })
+for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => {
+  const uid = neighbour(Number(b.dataset.step))
+  if (!uid) return
+  send('edit', { uid, preview: !!session.preview, go: true })
+  session.uid = uid // a second click before the reply goes one further
+}
+$('saveNext').onclick = () => send('saveNext', { uid: neighbour(1) })
+$('label').oninput = () => send('set', { field: 'label', value: $('label').value })
+$('group').oninput = () => send('set', { field: 'group', value: $('group').value })
+$('jobs').oninput = () => send('set', { field: 'jobs', value: $('jobs').value })
+$('groupFilter').onchange = widen
+$('byDistance').onchange = widen
+// two clicks: this replaces names typed by hand
+$('rename').onclick = () => {
+  if (!$('newName').value.trim()) return $('newName').focus()
+  if (!$('rename').classList.contains('armed')) {
+    $('rename').classList.add('armed')
+    $('rename').textContent = `Replace ${selected.size} name${selected.size === 1 ? '' : 's'}?`
+    return
+  }
+  send('rename', { uids: [...selected], name: $('newName').value })
+  exportCount()
+}
+$('newName').oninput = exportCount
+$('numberGroups').onclick = () => {
+  if (!$('numberGroups').classList.contains('armed')) {
+    $('numberGroups').classList.add('armed')
+    $('numberGroups').textContent = 'Replace numbers and names in every group?'
+    return
+  }
+  selected.clear()
+  send('numberGroups', { startId: Number($('startId').value) })
+  exportCount()
+}
+$('createNearby').onclick = () => send('createNearby', { group: $('newGroup').value })
+$('move2group').onclick = () => {
+  opened.add($('moveGroup').value.trim()) // or the moved cameras vanish under a shut heading
+  send('setGroup', { uids: [...selected], group: $('moveGroup').value })
+}
+for (const id of ['canRotate', 'isOnline']) $(id).onchange = () => send('set', { field: id, value: $(id).checked })
+$('savePreset').onclick = () => send('savePreset', { name: $('presetName').value.trim() || 'default' })
+$('search').oninput = widen
+$('debug').onchange = () => send('debug', { on: $('debug').checked })
+$('tickAll').onclick = () => { for (const c of unfolded(shown())) selected.add(c.uid); renderSaved() }
+$('untickAll').onclick = () => { selected.clear(); renderSaved() }
+$('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
+$('exportAll').onclick = () => send('export', { startId: Number($('startId').value) })
+$('copy').onclick = () => { $('output').select(); document.execCommand('copy') }
+
+// Tab gives the keys back to the game. keydown+keyup must both land here, so the press that opened the panel is ignored.
+let tabDown = false
+window.addEventListener('keydown', e => {
+  if (e.key === 'Tab') e.preventDefault() // never move focus through the menu
+  if (e.key === panelKey) { e.preventDefault(); tabDown = true }
+  if (e.key === 'Escape') send('close')
+})
+window.addEventListener('keyup', e => {
+  if (e.key === panelKey && tabDown && session && session.viewing && !session.preview) send('keyboard')
+  if (e.key === panelKey) tabDown = false
+})
+
+// the mouse on the game view: drag to look, wheel to zoom
+const onGame = e => session && session.viewing && !e.target.closest('#panel')
+let drag = null
+function flushDrag() {
+  if (!drag || !drag.queued) return
+  drag.queued = false
+  if (drag.dx || drag.dy) send('look', { dx: drag.dx / innerHeight, dy: drag.dy / innerHeight, fine: drag.fine })
+  drag.dx = drag.dy = 0
+}
+window.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !onGame(e)) return
+  e.preventDefault()
+  document.activeElement?.blur()
+  document.documentElement.setPointerCapture(e.pointerId)
+  drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 }
+})
+window.addEventListener('pointermove', e => {
+  if (!drag) return
+  drag.dx += e.clientX - drag.x
+  drag.dy += e.clientY - drag.y
+  Object.assign(drag, { x: e.clientX, y: e.clientY, fine: e.shiftKey })
+  if (!drag.queued) { drag.queued = true; requestAnimationFrame(flushDrag) }
+})
+for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { flushDrag(); drag = null })
+window.addEventListener('wheel', e => { if (onGame(e)) send('zoom', { dir: Math.sign(e.deltaY), fine: e.shiftKey }) })
+
+// while a text box has the keyboard the camera must not move
+const isText = node => node.matches?.('textarea, input:not([type]), input[type=search], input[type=number]')
+window.addEventListener('focusin', e => { if (isText(e.target)) send('typing', { on: true }) })
+window.addEventListener('focusout', e => { if (isText(e.target)) send('typing', { on: false }) })
+
+// look and key names from config.lua
+function applyLook(m) {
+  const root = document.documentElement.style
+  const hex = c => /^#[0-9a-f]{6}$/i.test(c || '')
+  if (hex(m.accent) && m.accent.toLowerCase() !== '#ff7ac8') for (const v of ['--pink', '--pink-hover']) root.setProperty(v, m.accent)
+  if (hex(m.accentText)) root.setProperty('--ink', m.accentText)
+  $('panel').classList.toggle('left', m.side === 'left')
+  panelKey = m.panelKey || 'Tab'
+  teleport = m.teleport !== false
+  for (const node of document.querySelectorAll('[data-key]')) if (m.keys && m.keys[node.dataset.key]) node.textContent = m.keys[node.dataset.key]
+}
+
+let toastTimer
+const handlers = {
+  panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
+  focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
+  config: m => { applyLook(m); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
+  // Lua sends an empty table as [] and a missing list as nothing
+  preview: m => { $('preview').value = m.text },
+  data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too
+  nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
+  session: m => { session = m.session || null; renderSession() },
+  export: m => { $('output').value = m.text; $('result').hidden = false; $('result').scrollIntoView() },
+  toast: m => {
+    $('toast').textContent = m.text
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => { $('toast').textContent = '' }, 3000)
+  },
+}
+window.addEventListener('message', e => handlers[e.data.type]?.(e.data))
+renderLists()

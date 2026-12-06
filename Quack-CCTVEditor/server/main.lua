@@ -1,0 +1,501 @@
+-- Data lives in two JSON files in the resource folder (easy to copy) and in server KVP (survives
+-- the folder being replaced). A file wins over KVP on start.
+local function warn(text) print('^3[Quack-CCTVEditor] ' .. text .. '^7') end
+
+local files = { cameras = Config.CamerasFile, presets = Config.PresetsFile }
+
+local function store(key, value)
+    local text = json.encode(value, { indent = true })
+    SetResourceKvp(key, text)
+    if not SaveResourceFile(GetCurrentResourceName(), files[key], text, -1) then warn('could not write ' .. files[key]) end
+end
+
+-- files can be edited by hand, so every record is checked
+local function cleanCameras(data)
+    local out, bad, top = {}, 0, 0
+    for _, raw in ipairs(data) do
+        local c = Camera.cleanCamera(raw)
+        if c then
+            c.uid = math.type(raw.uid) and math.floor(raw.uid) or nil
+            top = math.max(top, c.uid or 0)
+            out[#out + 1] = c
+        else
+            bad = bad + 1
+        end
+    end
+    local used = {}
+    for _, c in ipairs(out) do
+        if not c.uid or used[c.uid] then
+            top = top + 1
+            c.uid = top
+        end
+        used[c.uid] = true
+    end
+    return out, bad
+end
+
+local function cleanPresets(data)
+    local out, bad = {}, 0
+    for model, list in pairs(data) do
+        for _, raw in ipairs(type(list) == 'table' and list or {}) do
+            local p = Camera.cleanPreset(raw)
+            if p and type(model) == 'string' then
+                p.default = raw.default == true
+                out[model] = out[model] or {}
+                table.insert(out[model], p)
+            else
+                bad = bad + 1
+            end
+        end
+    end
+    return out, bad
+end
+
+local function restore(key, clean)
+    local source = LoadResourceFile(GetCurrentResourceName(), files[key])
+    if source then
+        local ok, data = pcall(json.decode, source)
+        local value, bad
+        if ok and type(data) == 'table' then value, bad = clean(data) end
+        if not value or bad > 0 then -- keep the original before it is written over
+            SaveResourceFile(GetCurrentResourceName(), files[key] .. '.bak', source, -1)
+            warn(files[key] .. (value and ' has unreadable entries' or ' is not valid JSON') .. ', original kept as .bak')
+        end
+        if value then
+            store(key, value)
+            return value
+        end
+    end
+    local raw = GetResourceKvpString(key)
+    local value = raw and json.decode(raw) or {}
+    if next(value) then store(key, value) end -- first start with files: write out what is already saved
+    return value
+end
+
+local cameras = restore('cameras', cleanCameras) -- list, each with a uid
+local presets = restore('presets', cleanPresets) -- model -> list
+
+-- once: data still carrying the first built-in zoom limits (20 to 90) moves to the ones in config.lua
+if (Config.MinFov ~= 20.0 or Config.MaxFov ~= 90.0) and not GetResourceKvpString('zoomLimits') then
+    local function move(item)
+        if item.minFov ~= 20.0 or item.maxFov ~= 90.0 then return false end
+        item.minFov, item.maxFov = Config.MinFov, Config.MaxFov
+        return true
+    end
+    local moved, movedPresets = 0, 0
+    for _, c in ipairs(cameras) do
+        if move(c) then
+            Camera.clampView(c) -- a zoom outside the new range widens it
+            moved = moved + 1
+        end
+    end
+    for _, list in pairs(presets) do
+        for _, p in ipairs(list) do
+            if move(p) then movedPresets = movedPresets + 1 end
+        end
+    end
+    if moved > 0 then store('cameras', cameras) end
+    if movedPresets > 0 then store('presets', presets) end
+    SetResourceKvp('zoomLimits', '1')
+    if moved + movedPresets > 0 then
+        print(string.format('[Quack-CCTVEditor] zoom limits updated on %d cameras and %d presets', moved, movedPresets))
+    end
+end
+
+local function indexOf(list, key, value)
+    for i, item in ipairs(list) do
+        if item[key] == value then return i end
+    end
+end
+
+local function addCamera(c)
+    if #cameras >= Config.MaxCameras then return nil end
+    local top = 0
+    for _, other in ipairs(cameras) do top = math.max(top, other.uid) end
+    c.uid = top + 1
+    cameras[#cameras + 1] = c
+    return c.uid
+end
+
+local actions = {}
+
+function actions.sync() end
+
+function actions.saveCamera(data)
+    local c = Camera.cleanCamera(data)
+    if not c then return { error = 'Invalid camera' } end
+    local i = data.uid and indexOf(cameras, 'uid', data.uid)
+    if i then
+        c.uid = data.uid
+        local old = cameras[i]
+        c.id = c.id or old.id
+        if not c.model and old.model then c.model, c.origin = old.model, old.origin end -- linked while being edited
+        cameras[i] = c
+    elseif not addCamera(c) then
+        return { error = 'Camera limit reached (' .. Config.MaxCameras .. ')' }
+    end
+    store('cameras', cameras)
+    return { savedUid = c.uid }
+end
+
+function actions.addMany(data)
+    if type(data) ~= 'table' then return end
+    local added, generic = 0, 0
+    for i = 1, math.min(#data, 100) do
+        local c = Camera.cleanCamera(data[i])
+        if c then
+            local taken = false -- the button pressed twice before the first reply
+            for _, other in ipairs(cameras) do
+                if c.model and other.model == c.model and Camera.distance(other.origin, c.origin) < 0.3 then taken = true end
+            end
+            if not taken and addCamera(c) then
+                added = added + 1
+                if data[i].generic then generic = generic + 1 end
+            end
+        end
+    end
+    store('cameras', cameras)
+    local note = generic > 0 and (', ' .. generic .. ' from a generic start') or ''
+    return { message = Camera.count(added, 'camera') .. ' added' .. note }
+end
+
+local function pick(uids)
+    if type(uids) ~= 'table' then return cameras end
+    local want, picked = {}, {}
+    for _, uid in ipairs(uids) do want[uid] = true end
+    for _, c in ipairs(cameras) do
+        if want[c.uid] then picked[#picked + 1] = c end
+    end
+    return picked
+end
+
+-- an empty text lets every camera script decide for itself: the camera gets no jobs
+function actions.setJobs(data)
+    if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
+    local jobs, picked = Camera.jobs(data.jobs), pick(data.uids)
+    for _, c in ipairs(picked) do c.jobs = jobs end
+    local count = #picked
+    if count == 0 then return { error = 'Tick some cameras first' } end
+    store('cameras', cameras)
+    return { message = (jobs and 'Jobs set on ' or 'Jobs removed from ') .. Camera.count(count, 'camera') }
+end
+
+-- which fields the export writes, shared by everyone who uses the editor
+local function ticks()
+    local raw = GetResourceKvpString('exportTicks')
+    local data = raw and json.decode(raw)
+    return type(data) == 'table' and data or {}
+end
+
+-- the first number for new cameras, as typed in the menu: anything unusable means the config value
+local function startId(v)
+    local n = math.tointeger(tonumber(v))
+    return n and n >= 1 and n <= 100000 and n or Config.ExportStartId
+end
+-- said after an action when a typed number was not used. An empty box arrives as 0: nothing to say
+local function startNote(v)
+    if v == nil or v == 0 or startId(v) == v then return '' end
+    return '. New IDs from must be 1 to 100000: used ' .. Config.ExportStartId
+end
+
+-- the first of the given cameras, or an example, exactly as it would be exported
+local function preview(data)
+    local c = pick(data.uids)[1] or cameras[1] or { id = 1, label = 'Example', x = 0.0, y = 0.0, z = 0.0, rx = -25.0, ry = 0.0, rz = 0.0,
+        fov = Config.DefaultFov, canRotate = true, isOnline = true, jobs = { police = 0 } }
+    return Camera.export({ c }, startId(data.startId), ticks())
+end
+
+function actions.preview(data)
+    if type(data) ~= 'table' then return end
+    return { preview = preview(data) }
+end
+
+function actions.exportTicks(data)
+    if type(data) ~= 'table' or type(data.ticks) ~= 'table' then return end
+    local clean = {}
+    for _, choice in ipairs(Camera.choices()) do -- only names the config knows
+        if type(data.ticks[choice.id]) == 'boolean' then clean[choice.id] = data.ticks[choice.id] end
+    end
+    SetResourceKvp('exportTicks', json.encode(clean))
+    return { preview = preview(data) }
+end
+
+-- an empty name takes the cameras out of their group
+function actions.setGroup(data)
+    if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
+    local group, picked = Camera.group(data.group), pick(data.uids)
+    for _, c in ipairs(picked) do c.group = group end
+    local count = #picked
+    if count == 0 then return { error = 'Tick some cameras first' } end
+    store('cameras', cameras)
+    return { message = Camera.count(count, 'camera') .. (group and (' moved to ' .. group) or ' taken out of their group') }
+end
+
+-- "name #n" in distance order; export numbers stay as they are
+function actions.rename(data)
+    if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
+    local name = Camera.group(data.name) -- same trimming and length as a group, so " #n" fits
+    if not name then return { error = 'Type a name first' } end
+    local want, picked, others = {}, {}, {}
+    for _, uid in ipairs(data.uids) do want[uid] = true end
+    for _, c in ipairs(cameras) do
+        local list = want[c.uid] and picked or others
+        list[#list + 1] = c
+    end
+    if #picked == 0 then return { error = 'Tick some cameras first' } end
+    local n = Camera.lastNumber(others, name)
+    for _, c in ipairs(Camera.byDistance(picked)) do
+        n = n + 1
+        c.label = name .. ' #' .. n
+    end
+    store('cameras', cameras)
+    return { message = Camera.count(#picked, 'camera') .. ' named ' .. name }
+end
+
+-- every group gets its own numbers handed out again in distance order, and "group #n" names to
+-- match. Cameras without a group stay as they are
+function actions.numberGroups(data)
+    local grouped = {}
+    for _, c in ipairs(cameras) do
+        if c.group then grouped[#grouped + 1] = c end
+    end
+    if #grouped == 0 then return { error = 'No groups yet: tick cameras and press Group ticked first' } end
+    -- numbers and names are replaced, so keep what was there
+    local backup, n = nil, 0
+    repeat -- an earlier backup is never overwritten
+        n = n + 1
+        if n > Config.MaxBackups then return { error = 'Nothing changed: delete old cameras.before-numbering files first' } end
+        backup = 'cameras.before-numbering-' .. n .. '.json'
+    until not LoadResourceFile(GetCurrentResourceName(), backup)
+    if not SaveResourceFile(GetCurrentResourceName(), backup, json.encode(cameras), -1) then
+        return { error = 'Nothing changed: could not write the backup file' }
+    end
+    local taken, top = {}, startId(type(data) == 'table' and data.startId) - 1
+    for _, c in ipairs(cameras) do
+        if c.id then taken[c.id], top = true, math.max(top, c.id) end
+    end
+    local groups, order = {}, Camera.byGroup(grouped)
+    for _, c in ipairs(order) do
+        local g = groups[c.group]
+        if not g then
+            g = { name = c.group }
+            groups[c.group], groups[#groups + 1] = g, g
+        end
+        g[#g + 1] = c
+    end
+    for _, g in ipairs(groups) do
+        local ids = {}
+        for _, c in ipairs(g) do ids[#ids + 1] = c.id end
+        table.sort(ids)
+        while #ids < #g do -- cameras that never had a number
+            repeat top = top + 1 until not taken[top]
+            ids[#ids + 1] = top
+        end
+        for i, c in ipairs(g) do c.id, c.label = ids[i], g.name .. ' #' .. i end
+    end
+    store('cameras', cameras)
+    return { message = Camera.count(#grouped, 'camera') .. ' numbered. Old list kept in ' .. backup .. startNote(type(data) == 'table' and data.startId) }
+end
+
+function actions.deleteCamera(uid)
+    local i = indexOf(cameras, 'uid', uid)
+    if i then table.remove(cameras, i) end
+    store('cameras', cameras)
+    return { deletedUid = uid }
+end
+
+-- cameras already imported (same number) are left as they are, so edits survive a second import
+function actions.import()
+    local source = LoadResourceFile(GetCurrentResourceName(), Config.ImportFile)
+    if not source then return { error = Config.ImportFile .. ' is not in the resource folder' } end
+    local list, skipped = Camera.import(source, Config.ImportNoLearn)
+    if not list then return { error = 'Import failed: ' .. tostring(skipped) } end
+    local added, kept = 0, 0
+    for _, c in ipairs(list) do
+        if indexOf(cameras, 'id', c.id) then
+            kept = kept + 1
+        elseif addCamera(c) then
+            added = added + 1
+        else
+            skipped = skipped + 1
+        end
+    end
+    store('cameras', cameras)
+    return { message = string.format('%d imported, %d already there, %d unreadable', added, kept, skipped) }
+end
+
+function actions.exportPresets()
+    local models = 0
+    for _ in pairs(presets) do models = models + 1 end
+    if models == 0 then return { error = 'No saved presets to export' } end -- and never empty an existing file
+    local ok = SaveResourceFile(GetCurrentResourceName(), Config.PresetsFile, json.encode(presets, { indent = true }), -1)
+    if not ok then return { error = 'Could not write ' .. Config.PresetsFile } end
+    return { message = 'Presets of ' .. Camera.count(models, 'model') .. ' exported to ' .. Config.PresetsFile }
+end
+
+-- merges: a preset with the same model and name is replaced, all others are kept
+function actions.importPresets()
+    local source = LoadResourceFile(GetCurrentResourceName(), Config.PresetsFile)
+    if not source then return { error = Config.PresetsFile .. ' is not in the resource folder' } end
+    local ok, data = pcall(json.decode, source)
+    if not ok or type(data) ~= 'table' then return { error = Config.PresetsFile .. ' is not valid JSON' } end
+    local added, replaced, skipped, over, total = 0, 0, 0, 0, 0
+    for _, list in pairs(presets) do total = total + #list end
+    for key, incoming in pairs(data) do
+        local model = Camera.text(key)
+        for _, raw in ipairs(type(incoming) == 'table' and incoming or {}) do
+            local p = model ~= '' and Camera.cleanPreset(raw)
+            local list = p and (presets[model] or {})
+            local i = p and indexOf(list, 'name', p.name)
+            if p and not i and total >= Config.MaxPresets then
+                over = over + 1
+            elseif p then
+                presets[model] = list
+                p.default = raw.default == true
+                if p.default then
+                    for _, other in ipairs(list) do other.default = false end
+                end
+                if i then
+                    list[i] = p
+                    replaced = replaced + 1
+                else
+                    list[#list + 1] = p
+                    added, total = added + 1, total + 1
+                end
+            else
+                skipped = skipped + 1
+            end
+        end
+    end
+    local full = 'Preset limit reached (' .. Config.MaxPresets .. ')'
+    if added + replaced == 0 then return { error = over > 0 and full or ('No usable presets in ' .. Config.PresetsFile) } end
+    store('presets', presets)
+    local note = over > 0 and string.format('. %s: %d left out', full, over) or ''
+    return { message = string.format('Presets: %d added, %d replaced, %d unreadable', added, replaced, skipped) .. note }
+end
+
+-- an imported camera gets the prop it sits on; its view is not touched
+function actions.link(data)
+    if type(data) ~= 'table' then return end
+    local count, at = 0, {}
+    for i, c in ipairs(cameras) do at[c.uid] = i end
+    for _, item in ipairs(data) do
+        local i = type(item) == 'table' and item.uid and at[item.uid]
+        local c = i and cameras[i]
+        if c and not c.model then
+            local copy = {}
+            for k, v in pairs(c) do copy[k] = v end
+            copy.model, copy.origin = item.model, item.origin
+            local clean = Camera.cleanCamera(copy)
+            if clean and clean.model then
+                clean.uid = c.uid
+                cameras[i] = clean
+                count = count + 1
+            end
+        end
+    end
+    if count == 0 then return end
+    store('cameras', cameras)
+    return { message = Camera.count(count, 'imported camera') .. ' matched to props' }
+end
+
+-- same name overwrites. A default is only set by hand: without one, props start from the learned set-up
+function actions.savePreset(data)
+    if type(data) ~= 'table' then return end
+    local model, p = Camera.text(data.model), Camera.cleanPreset(data.preset)
+    if model == '' or not p then return { error = 'Preset needs a model and a name' } end
+    local list = presets[model] or {}
+    local i = indexOf(list, 'name', p.name)
+    if not i then
+        local total = 0
+        for _, other in pairs(presets) do total = total + #other end
+        if total >= Config.MaxPresets then return { error = 'Preset limit reached (' .. Config.MaxPresets .. ')' } end
+    end
+    if i then
+        p.default = list[i].default
+        list[i] = p
+    else
+        p.default = false
+        list[#list + 1] = p
+    end
+    presets[model] = list
+    store('presets', presets)
+    return { message = (i and 'Preset overwritten: ' or 'Preset saved: ') .. p.name }
+end
+
+function actions.deletePreset(data)
+    if type(data) ~= 'table' then return end
+    local list = presets[data.model]
+    local i = list and indexOf(list, 'name', data.name)
+    if not i then return end
+    table.remove(list, i)
+    if #list == 0 then presets[data.model] = nil end
+    store('presets', presets)
+end
+
+function actions.defaultPreset(data)
+    if type(data) ~= 'table' then return end
+    local list = presets[data.model]
+    if not list or (data.name and not indexOf(list, 'name', data.name)) then return end -- no name: unset
+    for _, p in ipairs(list) do p.default = p.name == data.name end
+    store('presets', presets)
+end
+
+function actions.export(data)
+    if type(data) ~= 'table' then return end
+    local picked = cameras
+    if type(data.uids) == 'table' then
+        local want = {}
+        for _, uid in ipairs(data.uids) do want[uid] = true end
+        picked = {}
+        for _, c in ipairs(cameras) do
+            if want[c.uid] then picked[#picked + 1] = c end
+        end
+    end
+    if #picked == 0 then return { error = 'Nothing to export' } end
+    local text = Camera.export(picked, startId(data.startId), ticks())
+    SaveResourceFile(GetCurrentResourceName(), Config.ExportFile, text, -1)
+    return { export = text, message = Camera.count(#picked, 'camera') .. ' exported to ' .. Config.ExportFile .. startNote(data.startId) }
+end
+
+if Config.BypassPermission then print('^3[Quack-CCTVEditor] permission check OFF: every player can use the editor^7') end
+
+-- Config.RateLimit, per player. Returns whether to go on, and whether to tell the player it did not:
+-- that is said once a second at most, so a flood is not answered request by request
+local buckets = {}
+local function allow(src)
+    local limit = Config.RateLimit
+    if not limit then return true end
+    local burst, per = limit.burst or 60, limit.perSecond or 5
+    local now = GetGameTimer()
+    local b = buckets[src] or { left = burst, at = now }
+    buckets[src] = b
+    b.left, b.at = math.min(burst, b.left + (now - b.at) * per / 1000), now
+    if b.left >= 1 then
+        b.left = b.left - 1
+        return true
+    end
+    local tell = not b.told or now - b.told >= 1000
+    if tell then b.told = now end
+    return false, tell
+end
+
+RegisterNetEvent('quackcctv:req', function(action, data, intent)
+    local src = source
+    local go, tell = allow(src) -- before anything else: a flood costs next to nothing
+    if not go then
+        if tell then TriggerClientEvent('quackcctv:slow', src) end
+        return
+    end
+    if not Config.BypassPermission and not IsPlayerAceAllowed(src, Config.Ace) and not Framework.allowed(src, Config.Access) then
+        TriggerClientEvent('quackcctv:denied', src)
+        return
+    end
+    local handler = actions[action]
+    if not handler then return end
+    local result = handler(data) or {}
+    result.cameras, result.presets, result.intent = cameras, presets, intent
+    local raw = GetResourceKvpString('exportTicks')
+    result.format = Camera.choices(raw and json.decode(raw))
+    TriggerClientEvent('quackcctv:state', src, result)
+end)

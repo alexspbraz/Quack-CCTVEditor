@@ -1,0 +1,70 @@
+-- Optional framework support: jobs and groups that may use the resource, and framework notifications.
+-- The framework is looked up when needed, because it may start after this resource.
+Framework = {}
+
+local order = { { 'qbox', 'qbx_core' }, { 'qb', 'qb-core' }, { 'esx', 'es_extended' } } -- qbox first: it also answers as qb-core
+
+function Framework.name()
+    local want = Config.Framework or 'auto'
+    if want ~= 'auto' then return want end
+    for _, f in ipairs(order) do
+        if GetResourceState(f[2]) == 'started' then return f[1] end
+    end
+    return 'standalone'
+end
+
+-- client: true when the message was handed to ox_lib or the framework
+function Framework.notify(text)
+    local style = Config.Notifications or 'default'
+    if style == 'ox' and GetResourceState('ox_lib') == 'started' then
+        TriggerEvent('ox_lib:notify', { description = text })
+        return true
+    end
+    if style ~= 'framework' then return false end
+    local name = Framework.name()
+    if name == 'esx' then TriggerEvent('esx:showNotification', text)
+    elseif name == 'qb' then exports['qb-core']:Notify(text)
+    elseif name == 'qbox' then exports.qbx_core:Notify(text)
+    else return false end
+    return true
+end
+
+-- settings missing from a config.lua kept from an older version get these
+local function defaults(into, from)
+    for k, v in pairs(from) do
+        if into[k] == nil then into[k] = v end
+    end
+end
+defaults(Config, {
+    Command = 'cctv', OpenKey = '', Framework = 'auto', Access = { jobs = {}, groups = {} }, Notifications = 'default',
+    NotifyPrefix = '[CCTV] ', UiAccent = '#ff7ac8', UiAccentText = '#2b0a1c', UiSide = 'right', PanelKey = 'Tab',
+    AllowTeleport = true, HideHud = true, RateLimit = { burst = 60, perSecond = 5 },
+    MaxCameras = 5000, MaxPresets = 1000, MaxBackups = 50, ExportFile = 'export.lua',
+    Ace = 'quackcctv', BypassPermission = false, UiScale = 1.0, RotOrder = 2, DefaultFov = 90.0, MinFov = 50.0, MaxFov = 105.0,
+    MinTilt = -50.0, MaxTilt = 0.0, MinTurn = -180.0, MaxTurn = 180.0, DefaultPitch = -25.0, ExportStartId = 1, DefaultJobs = {},
+    ImportFile = 'cctv.lua', CamerasFile = 'cameras.json', PresetsFile = 'presets.json', ImportNoLearn = { '24/7' }, LinkDistance = 3.0,
+    ScanRadius = 30.0, ScanInterval = 2000, MoveSpeed = 0.5, RotSpeed = 20.0, FovStep = 1.0, MouseSpeed = 6.0, Fine = 0.1, Coarse = 5.0,
+    Models = {
+        'prop_cctv_cam_01a', 'prop_cctv_cam_01b', 'prop_cctv_cam_02a', 'prop_cctv_cam_03a',
+        'prop_cctv_cam_04a', 'prop_cctv_cam_04b', 'prop_cctv_cam_04c', 'prop_cctv_cam_05a',
+        'prop_cctv_cam_06a', 'prop_cctv_cam_07a',
+        'prop_cctv_pole_01a', 'prop_cctv_pole_02', 'prop_cctv_pole_03', 'prop_cctv_pole_04',
+        'prop_cs_cctv', 'p_cctv_s',
+        'hei_prop_bank_cctv_01', 'hei_prop_bank_cctv_02',
+        'v_serv_securitycam_1a', 'v_serv_securitycam_03',
+        'ch_prop_ch_cctv_cam_01a', 'ch_prop_ch_cctv_cam_02a', 'tr_prop_tr_cctv_cam_01a',
+    },
+})
+Config.Keys = Config.Keys or {}
+defaults(Config.Keys, {
+    forward = 32, back = 33, left = 34, right = 35, up = 38, down = 44, pitchUp = 172, pitchDown = 173,
+    yawLeft = 174, yawRight = 175, rollLeft = 20, rollRight = 26, fovIn = 241, fovOut = 242, fine = 21, coarse = 36,
+    mouseLook = 25, select = 38, panel = 37, exit = 194, click = 24,
+})
+Config.KeyLabels = Config.KeyLabels or {}
+defaults(Config.KeyLabels, {
+    move = 'W A S D', height = 'E / Q', angle = 'Arrows', roll = 'Z / C', zoom = 'Wheel', look = 'Right mouse',
+    speed = 'Shift / Ctrl', back = 'Click / Tab', panel = 'Tab', click = 'Click', select = 'E', cancel = 'Right click',
+})
+Config.Marker = Config.Marker or {}
+defaults(Config.Marker, { type = 28, size = 0.12, color = { 255, 60, 60, 160 }, aimed = { 60, 255, 60, 160 } })
