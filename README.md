@@ -1,0 +1,431 @@
+# Quack-CCTVEditor: CCTV camera editor for FiveM
+
+An in-game tool for setting up CCTV cameras. Stop winging it: instead of guessing coordinates and rotations, restarting and testing again, you walk up to a camera prop, look through it, adjust the view live, save it, and export ready-to-paste Lua.
+
+It is only an editor. Your CCTV script still runs the cameras, and the editor produces the entries that script reads.
+
+> This is the first release and it has had little testing in game, so try it on a test server first. Changes are listed in the [changelog](CHANGELOG.md).
+
+<p>
+  <img src="docs/saved.png" alt="My cameras: search, group filter, cameras under their group and the buttons for ticked cameras" width="408">
+  <img src="docs/edit.png" alt="Edit panel with name, group, jobs and sliders for position, angle and zoom" width="408">
+</p>
+<p>
+  <img src="docs/format.png" alt="Export format: a tick box for every field and a preview of the exported entry" width="408">
+  <img src="docs/keys.png" alt="Compact key guide shown while moving the camera" width="268">
+</p>
+<p>
+  <img src="docs/nearby.png" alt="Nearby tab listing camera props around the player" width="408">
+  <img src="docs/presets.png" alt="Presets tab with the usual view and named presets of a model" width="408">
+</p>
+
+*Panel screenshots with sample data. A real bird's-eye view.*
+
+## Contents
+
+[Features](#features) · [Install](#install) · [Permissions](#permissions) · [Update](#update) · [Quick start](#quick-start) · [The menu](#the-menu) · [Controls](#controls-while-a-camera-is-open) · [Groups, order and numbering](#groups-order-and-numbering) · [Starting views, learning and presets](#starting-views-learning-and-presets) · [Zoom and view limits](#zoom-and-view-limits) · [Import](#import-your-existing-cameras) · [Export](#export) · [Your data](#your-data) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
+
+## Features
+
+- 🦆 Ducks in a row: finds CCTV camera props already placed in the map; aim at anything the scan misses
+- Live preview through a real scripted camera, with keyboard, mouse, sliders and number inputs
+- Previous / Next camera in edit and view mode, teleporting you along
+- Starting views placed at the lens of 23 stock camera models, which also learn from the cameras you save
+- Named presets per model, exportable as `presets.json`
+- Create cameras for every nearby prop in one step
+- Groups, sorting by distance, bulk naming and renumbering
+- Per-camera zoom, tilt and turn limits
+- Import of an existing camera list; Lua export of selected or all cameras
+- Jobs per camera and an export format you shape: field names, order and your own fields
+- Saved server-side; access by ACE permission or framework job or group, with a bypass for test servers
+- No framework required and no dependencies; nothing runs unless you open it
+
+## Requirements
+
+A FiveM server with Lua 5.4 support. Works with any framework or none: this duck swims in every pond.
+
+## Install
+
+1. Download the zip from the [latest release](https://github.com/alexspbraz/Quack-CCTVEditor/releases/latest) and copy the `Quack-CCTVEditor` folder in it into your server's `resources`.
+2. Add to `server.cfg`:
+   ```
+   ensure Quack-CCTVEditor
+   ```
+3. Give yourself access: see [Permissions](#permissions). Without it nobody can open the editor.
+4. Type `/cctv` in game.
+
+## Permissions
+
+All of this is in `config.lua` and `server.cfg`; restart the resource after changing `config.lua`. Pick one:
+
+**1. ACE permission** (the shipped setting). Add to `server.cfg`, with your own license:
+
+```
+add_ace group.admin quackcctv allow
+add_principal identifier.license:YOUR_LICENSE group.admin
+```
+
+**2. No permission check (test server only).** Every player who joins can teleport to cameras and edit, delete, renumber, import and export them. No `server.cfg` lines needed.
+
+```lua
+Config.BypassPermission = true
+```
+
+**3. Framework jobs or groups, no ACE for this resource.** Anyone matching is let in:
+
+```lua
+Config.Access = {
+    jobs = { police = 2, mechanic = 0 },  -- job = lowest grade; { 'police' } = any grade
+    groups = { 'admin' },                 -- ESX: the player's group. QBCore / Qbox / standalone: an ACE of that name
+}
+```
+
+Jobs need ESX, QBCore or Qbox. For a multi-job script, also set `Config.GetJobs` (see [Configuration](#configuration)). A standalone server has no jobs, so use 1 or 2.
+
+The server limits how fast one player can send requests (`Config.RateLimit`), and stops at `Config.MaxCameras`, `Config.MaxPresets` and `Config.MaxBackups`.
+
+These settings only decide who opens the editor. Who may **view** a camera in your CCTV script is set per camera: [Jobs per camera](#jobs-per-camera).
+
+## Update
+
+1. Back up the `Quack-CCTVEditor` folder on the server.
+2. Copy the new `fxmanifest.lua`, `client/`, `server/`, `shared/` and `html/` over it. Copy them **all together**; mixing versions causes errors.
+3. Copy `config.lua` only if you have not changed yours, or merge your changes into the new one.
+4. Run `refresh`, then `restart Quack-CCTVEditor`.
+
+Never delete the server folder or its `.json` files: they hold your cameras and presets (your whole nest egg).
+
+## Quick start
+
+1. `/cctv`, then **Nearby > Find in world**. The menu hides and found cameras get markers.
+2. Aim at one (its marker turns green) and press **E** or left click. **Right click** or **Backspace** returns to the menu.
+3. Adjust with the sliders, **drag the game view** to look around, use the **wheel** on it to zoom, and move with the keys. `Tab` or **Hide menu** gives a clear view; click to bring it back.
+4. Type a name and press **Save camera**.
+5. In **My cameras**, press **Export ticked** or **Export all**, then **Copy**.
+
+## The menu
+
+`/cctv` opens and closes the editor (rename or disable it with `Config.Command`). Size, side and colours of the menu are in `config.lua`.
+
+### Nearby
+
+| Control | Does |
+|---|---|
+| **Find in world** | walk around, aim at a camera, press E to open it |
+| **Refresh** | scan again |
+| **New from my view** | start a camera with no prop, from where you are looking |
+| **Create all nearby** | add a camera to every listed prop within `Config.ScanRadius` that has none |
+| **Debug markers** | numbered markers on found props while you walk, menu open or closed; prints model sizes in F8 |
+| **Edit** / **View** | open the prop's camera, or start one; you are not teleported |
+
+**Create all nearby** never replaces or deletes. New cameras are marked **to redo** and are not learned from until you save them. They are numbered in distance order. With a group name typed, they go into that group (created if needed), nearby cameras without a group join it, and cameras already in another group stay there.
+
+If a prop is never detected, aim at it and press E anyway, or add its model name to `Config.Models`. Cameras that are part of a building mesh have no prop, so they give only a starting point and are not learned from.
+
+### My cameras
+
+| Control | Does |
+|---|---|
+| Search and group list | filter the cameras |
+| **By distance** | order group by group, nearby cameras next to each other; untick to order by number |
+| **Tick all** / **Untick all** | tick everything listed, or clear every tick |
+| **Edit** / **View** | open the camera and teleport you to it |
+| **Go to** | teleport only; the menu stays open |
+| **x**, then **Sure?** | delete the camera |
+| **Numbering and import** | **Number all groups**, **Import cctv.lua**, **Match props** |
+| **Export format** | tick the fields the export writes, with a preview |
+| **Group ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
+| **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
+| **New IDs from** | first number given to cameras that have none |
+
+With **By distance** on and all groups listed, every group starts closed: click its heading to open or close it. They stay as you left them until the resource restarts. Searching or picking one group shows the matching cameras straight away.
+
+**Tick all** ticks only the cameras on screen. Closing a group, changing the group or searching removes the ticks on cameras it hides, so a button only ever acts on cameras you can see.
+
+### Editing a camera
+
+- **Name**, **Group**, **Jobs**, **Online** and **Users can rotate** at the top.
+- **Presets** buttons load a preset or the model's **Usual view** in one click.
+- **Position**, **Angle** (with quick turn and tilt buttons) and **Zoom**; each slider has its own reset.
+- **View limits** (folded): zoom, tilt and turn limits.
+- **Presets for this model**: save, overwrite, delete, make default.
+- **More**: **Undo all changes**, **Move camera to the prop's lens**, **Normal view** (leave the camera without losing work).
+- **Save camera**, **Save + next**, **Back to list** (discards unsaved changes).
+
+**Previous camera** and **Next camera** follow the order and filter of **My cameras**, open the new camera in the same mode and teleport you to it. They are disabled while you have unsaved changes. Your player stays visible, so it can appear in the shot.
+
+**View** shows a camera as a viewer gets it: drag and zoom inside its limits, without changing it. **Stop viewing** ends it.
+
+Teleports put you on the floor just in front of the camera. If no floor loads there, you are told.
+
+### Presets
+
+Lists each model's **Usual view** (worked out from your saved work) and every named preset, with **Make default** / **Unset default**, **Delete**, **Add all nearby** and, under **presets.json**, export and import.
+
+## Controls while a camera is open
+
+| Key | Does |
+|---|---|
+| Drag the game view / wheel on it | look around / zoom |
+| Tab, or click while the menu is hidden | hide or show the menu |
+| W A S D | move along the camera heading |
+| E / Q | up / down |
+| Arrows | tilt and turn |
+| Z / C | roll |
+| Right mouse (hold) | mouse look |
+| Shift / Ctrl | fine (x0.1) / coarse (x5) |
+| Backspace | show the menu again, or stop viewing; unsaved values are kept |
+
+Keys are set in `Config.Keys`.
+
+## Groups, order and numbering
+
+Groups sort cameras inside the editor; the standard export leaves them out. Set one in the edit panel, or tick cameras, type a name and press **Group ticked** (an empty name removes them from their group).
+
+**By distance** lists cameras group by group, cameras without a group last. Each group is sorted using its own cameras: it starts at its lowest number, cameras within 30 m of one another stay together, and each is followed by the closest one left. In stacked buildings this can step between floors.
+
+**Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Numbers do not change. Old names are lost.
+
+**Number all groups** (press twice) makes nearby cameras consecutive. In every group:
+
+- the group's own numbers are handed out again in distance order (a group holding 2, 3 and 9 still holds 2, 3 and 9);
+- cameras without a number get a new one;
+- names become `group #1`, `#2`...
+
+Cameras without a group are not touched. Because numbers move between cameras, afterwards you must **Export all**, replace the whole list in your CCTV script, update anything else that refers to a camera number, and **not import your old `cctv.lua` again**.
+
+To undo it, stop the resource, copy the matching `cameras.before-numbering-<n>.json` over `cameras.json` in the server folder, and start the resource.
+
+## Starting views, learning and presets
+
+A new camera starts from:
+
+1. a preset you marked with **Make default**;
+2. for the stock models in `Config.Models`: the measured lens position (and, for box cameras, direction), with tilt, zoom and limits learned from your saved work;
+3. for other models: what was learned from your saved cameras and presets of that model;
+4. otherwise the prop's likely lens, guessed in game from the model's size, or a generic view tilted by `Config.DefaultPitch`.
+
+Poles with two cameras start at one of them. If a model starts wrong, place one camera properly, save it as a preset and press **Make default**.
+
+Saved cameras and named presets are stored relative to the prop's full rotation, and a new prop of the same model starts from their median, turned to match how it is mounted. One odd camera does not spoil it. Deleting a camera or preset removes it from what is learned. In the menu this result is called **Usual view**. **Use usual view** or **Unset default** goes back to it. **Add all nearby** configures every unconfigured prop of a model in one step.
+
+To back up presets, copy `presets.json`. It is kept up to date automatically; **Export presets.json** only rewrites it. **Import presets.json** merges a file you replaced while the resource is running (do this before saving anything else, which would overwrite it). A preset with the same model and name is replaced; all others are kept.
+
+## Zoom and view limits
+
+Each camera has a starting **FOV** (`Config.DefaultFov`, 90) and **Closest / Widest allowed** zoom (`Config.MinFov` / `MaxFov`, 50 and 105; a lower FOV is more zoomed in).
+
+**Lowest / Highest tilt** are the angle itself (default -50 to 0); the saved angle is always allowed. **Turn right / Turn left** are degrees from the saved direction (default -180 and 180: no limit). Roll has no limit.
+
+A camera stores only what you change.
+
+## Import your existing cameras
+
+If your CCTV script keeps its list in `Config.SecurityCameras.cameras`:
+
+1. Put a copy of that file, named `cctv.lua`, in the `Quack-CCTVEditor` folder on the server (`Config.ImportFile`). It is not in the manifest, so it is only read when you import.
+2. **My cameras > Numbering and import > Import cctv.lua**. Cameras keep their numbers. Importing again adds only numbers that are not there, which also brings back deleted ones.
+3. The editor matches each camera to the closest camera prop within `Config.LinkDistance` (3 m), moving only the map streaming, not your player. It takes a few minutes for a long list; **Backspace** stops it, and **Match props** runs it again. Rows marked **no prop** found none; they can still be viewed, edited and exported.
+
+Labels listed in `Config.ImportNoLearn` (default `24/7`) are not learned from until you save them in the editor.
+
+## Export
+
+Imported cameras keep their numbers; others take the next free ones from **New IDs from**. The text appears in the panel and is written to `export.lua` (`Config.ExportFile`) in the server folder.
+
+```lua
+-- Corner Shop #1
+[70] = {
+    label = "Corner Shop #1",
+    coords = vector3(120.500000, -450.250000, 30.750000),
+    r = {x = -25.0, y = 0.0, z = 120.00},
+    canRotate = true,
+    isOnline = true
+},
+```
+
+`coords` and `r` are final values: do not add your own offsets.
+
+### Jobs per camera
+
+Type them in the **Jobs** box of a camera (`police, sheriff:2`, the number is the lowest grade), or tick cameras and press **Jobs ticked**. New cameras start with `Config.DefaultJobs`. A camera with jobs is exported with one more line:
+
+```lua
+    jobs = { police = 0, sheriff = 2 },
+```
+
+The editor only writes it; **your camera script has to check it**. A client-side example for QBCore (a modified client can skip it, so check on the server too if that matters):
+
+```lua
+local function mayView(cam)
+    local job = QBCore.Functions.GetPlayerData().job
+    if not job then return false end
+    if not cam.jobs then return job.name:match('^police') ~= nil end -- your rule for cameras without jobs
+    local least = cam.jobs[job.name]
+    return least ~= nil and job.grade.level >= least
+end
+```
+
+Call it after your script has looked up the camera, in place of any earlier "police only" return, and skip cameras it refuses when stepping to the next or previous one.
+
+### Export format
+
+`Config.Export` in `config.lua` decides each field's name, the line order, the shape of `coords`, `r` and `jobs`, and fixed extra fields. **My cameras > Export format** ticks fields on and off and shows a preview; the ticks are saved on the server for everyone. `coords` and the rotation are always written. **Import** reads your names back (and the standard ones). It reads jobs and groups too, but not `model`, because a camera is matched to its prop in game.
+
+`fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` are written only when they differ from `config.lua`. The editor does not change your CCTV script, so your script has to read them:
+
+```lua
+local cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',
+    entry.coords.x, entry.coords.y, entry.coords.z,
+    entry.r.x, entry.r.y, entry.r.z, entry.fov or 90.0, false, 2)
+
+local minFov, maxFov = entry.minFov or 50.0, entry.maxFov or 105.0
+local minTilt, maxTilt = entry.minTilt or -50.0, entry.maxTilt or 0.0
+local minTurn, maxTurn = entry.minTurn or -180.0, entry.maxTurn or 180.0
+-- while viewing: clamp zoom to minFov..maxFov, tilt to minTilt..maxTilt (always allowing entry.r.x),
+-- and the offset from entry.r.z to minTurn..maxTurn
+```
+
+### Match the preview to your script
+
+- `Config.RotOrder`: the rotation order your script passes to `CreateCamWithParams` / `SetCamRot`.
+- `Config.DefaultFov`: the FOV it uses. If it sets none, use the "game default" FOV shown when you tick **Debug markers**.
+
+## Your data
+
+Files in the `Quack-CCTVEditor` folder on the server:
+
+| File | Holds |
+|---|---|
+| `cameras.json` | your cameras, written on every change |
+| `presets.json` | your named presets |
+| `export.lua` | the last export |
+| `cameras.before-numbering-<n>.json` | the list as it was before **Number all groups** |
+
+A second copy of cameras and presets is kept in the server's resource KVP. On start a file wins over that copy. An unreadable file is kept as `.bak` before being rewritten. To move to another server, copy `cameras.json` and `presets.json` into its `Quack-CCTVEditor` folder.
+
+## Configuration
+
+Everything is in `Quack-CCTVEditor/config.lua`. If you keep an older `config.lua` when updating, settings it lacks use their defaults.
+
+Each default is also the recommended value unless the "Change it?" column says otherwise. **Keep** means leave it alone unless you have a reason.
+
+### Opening and access
+
+| Setting | Default | Change it? | What it does |
+|---|---|---|---|
+| `Config.Command` | `'cctv'` | Optional. Change if another resource uses `/cctv` | chat command; `false` = none. With the key also off, use `exports['Quack-CCTVEditor']:Toggle()` |
+| `Config.OpenKey` | `''` | Optional. Set a key such as `F6` if you want one | default key; `''` = players may bind one, `false` = no key binding |
+| `Config.BypassPermission` | `false` | Keep `false`. Use `true` only on a private test server | `true` = no permission check at all |
+| `Config.Ace` | `'quackcctv'` | Keep. If you change it, change your `add_ace` line too | ACE permission that opens the editor |
+| `Config.Framework` | `'auto'` | Keep. Force one only if detection picks wrong | `'qbox'`, `'qb'`, `'esx'` or `'standalone'` |
+| `Config.Access` | empty | Set if staff should get in by job or group | jobs (`{ police = 2 }`, lowest grade, or `{ 'police' }`) and groups allowed besides the ACE |
+| `Config.GetJobs` | not set | Set only with a multi-job script on QBCore or ESX | function returning a player's jobs (`name = grade`). Qbox jobs all count already |
+| `Config.RateLimit` | `{ burst = 60, perSecond = 5 }` | Keep. Raise if normal use shows "Too many requests"; `false` only on a test server | requests one player may send at once, then per second |
+
+### Messages and menu
+
+| Setting | Default | Change it? | What it does |
+|---|---|---|---|
+| `Config.Notifications` | `'default'` | Optional. Match what your server uses | game feed, `'framework'` or `'ox'` |
+| `Config.NotifyPrefix` | `'[CCTV] '` | Optional | text in front of game feed messages |
+| `Config.Notify` | not set | Set only for your own notification system | function that shows a message; replaces the two above |
+| `Config.UiScale` | `1.0` | Optional. 0.9 to 1.2 suits most screens | menu size |
+| `Config.UiSide` | `'right'` | Optional | `'right'` or `'left'` |
+| `Config.UiAccent` | `'#ff7ac8'` | Optional | accent colour |
+| `Config.UiAccentText` | `'#2b0a1c'` | Change together with `UiAccent` so text stays readable | text colour on the accent |
+| `Config.PanelKey` | `'Tab'` | Keep. Change together with `Keys.panel` and `KeyLabels` | browser key that hides the menu |
+| `Config.AllowTeleport` | `true` | Keep. Set `false` if editors must walk to cameras | teleporting to saved cameras |
+| `Config.HideHud` | `true` | Keep | hides HUD and radar in camera view |
+
+### Matching your CCTV script
+
+| Setting | Default | Change it? | What it does |
+|---|---|---|---|
+| `Config.RotOrder` | `2` | Must match your CCTV script | rotation order of the preview |
+| `Config.DefaultFov` | `90.0` | Must match your CCTV script | zoom every new or imported camera starts with |
+| `Config.MinFov` | `50.0` | Match the zoom limits your script uses | closest zoom of new cameras |
+| `Config.MaxFov` | `105.0` | Match the zoom limits your script uses | widest zoom of new cameras |
+| `Config.MinTilt` | `-50.0` | Match your script | lowest tilt a viewer may reach |
+| `Config.MaxTilt` | `0.0` | Match your script | highest tilt |
+| `Config.MinTurn` | `-180.0` | Match your script. `-180` with `180` means no limit | how far a viewer may turn right of the saved direction |
+| `Config.MaxTurn` | `180.0` | Match your script | how far a viewer may turn left |
+| `Config.DefaultPitch` | `-25.0` | Optional | tilt of a camera with nothing to start from |
+
+### Export and import
+
+| Setting | Default | Change it? | What it does |
+|---|---|---|---|
+| `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |
+| `Config.DefaultJobs` | empty | Set if most cameras belong to the same jobs | jobs every new camera starts with |
+| `Config.Export` | standard shape | Change only to fit your script; keep the `key` values | field names, order, shapes and extra fields of the export |
+| `Config.ImportFile` | `'cctv.lua'` | Keep, or set your file name | camera list that Import reads |
+| `Config.ImportNoLearn` | `{ '24/7' }` | Optional. List labels whose imported angles you do not trust | imported cameras not learned from until saved |
+| `Config.LinkDistance` | `3.0` | Keep. Raise a little if imports find no prop | metres between an imported camera and its prop |
+
+### Files and limits
+
+| Setting | Default | Change it? | What it does |
+|---|---|---|---|
+| `Config.CamerasFile` | `'cameras.json'` | Keep. Changing it later means renaming the file on the server | saved cameras |
+| `Config.PresetsFile` | `'presets.json'` | Keep, for the same reason | saved presets |
+| `Config.ExportFile` | `'export.lua'` | Optional | copy of the last export |
+| `Config.MaxCameras` | `5000` | Keep. Raise only if you reach it | most cameras saved |
+| `Config.MaxPresets` | `1000` | Keep | most presets, all models together |
+| `Config.MaxBackups` | `50` | Keep. Delete old backups instead of raising it | most numbering backup files |
+
+### Finding props
+
+| Setting | Default | Change it? | What it does |
+|---|---|---|---|
+| `Config.ScanRadius` | `30.0` | Keep. Raise if props are not listed | metres searched around you |
+| `Config.ScanInterval` | `2000` | Keep. A lower number scans more often and costs more | milliseconds between scans |
+| `Config.Marker` | red and green spheres | Optional | markers while finding cameras |
+| `Config.Models` | 23 stock models | Add your custom camera props; keep the stock ones | prop names to look for |
+
+### Controls
+
+| Setting | Default | Change it? | What it does |
+|---|---|---|---|
+| `Config.MoveSpeed` | `0.5` | Optional, to taste | metres per second |
+| `Config.RotSpeed` | `20.0` | Optional, to taste | degrees per second |
+| `Config.FovStep` | `1.0` | Optional | zoom per wheel notch |
+| `Config.MouseSpeed` | `6.0` | Optional | mouse look speed |
+| `Config.Fine` | `0.1` | Keep | speed factor while Shift is held |
+| `Config.Coarse` | `5.0` | Keep | speed factor while Ctrl is held |
+| `Config.Keys` | W A S D and friends | Change only on a conflict, together with `KeyLabels` | game [control IDs](https://docs.fivem.net/docs/game-references/controls/) |
+| `Config.KeyLabels` | matches Keys | Change whenever you change `Keys` | key names shown in the on-screen help |
+
+## Troubleshooting
+
+| Problem | Check |
+|---|---|
+| "Too many requests" | wait a few seconds; if normal use triggers it, raise `Config.RateLimit` |
+| "Camera limit reached" or "Preset limit reached" | delete some, or raise `Config.MaxCameras` / `Config.MaxPresets` |
+| "Delete old cameras.before-numbering files first" | remove old backups from the server folder, or raise `Config.MaxBackups` |
+| "No permission" | [Permissions](#permissions): the `add_ace` and `add_principal` lines (restart the server), `Config.Access`, or the bypass |
+| `attempt to call a nil value` after updating | files from different versions: copy the whole set again |
+| Menu looks unstyled or scattered after updating | `html/style.css` was not copied |
+| No props found | get closer, raise `Config.ScanRadius`, or aim and press E in **Find in world** |
+| "Unsaved changes" when opening another camera | **Save camera**, **Save + next** or **More > Undo all changes** |
+| A deleted camera is back | **Import cctv.lua** or **Create all nearby** made it again |
+| View differs in your CCTV script | rotation order, FOV, and any offset your script adds to `coords` |
+| Odd starting view | delete the badly saved camera, or set a default preset |
+
+## Support
+
+<div align="center">
+
+### 🦆 Did this save you time? Toss the duck a crumb
+
+A tip helps me keep gobbling bugs and hatching features.
+
+<a href="https://ko-fi.com/alexquack"><img src="https://img.shields.io/badge/Ko--fi-support%20me-ff7ac8?style=for-the-badge&logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a>
+
+**This script is free and I don't sell it.** A tip is a voluntary gift, not payment for the script. It gets you nothing in return: no download, extra features, early access or priority support.
+
+</div>
+
+## License
+
+Copyright (C) 2026 Alex Quack (alexspbraz). [GNU GPL version 3](LICENSE): free to use, change and share. If you share it or a changed version, it stays under the GPL, with source and this notice. It comes with no warranty.

@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0 (2026-12-06)
+
+First release.
+
+- Find CCTV camera props in the map, look through them, adjust and save the view in game.
+- Starting views for 23 stock camera models that learn from your saved cameras, with named presets per model.
+- Groups, sorting by distance, bulk naming and renumbering; per-camera zoom, tilt and turn limits.
+- Import of an existing camera list, and Lua export with your own field names, order and extra fields.
+- Jobs per camera, written to the export for your camera script.
+- Access by ACE permission, framework job or group (ESX, QBCore, Qbox). A bypass for test servers is off as shipped.
+- Command, key, menu look, controls and messages set in `config.lua`.
+- Every option shows its default and whether to change it, and has a fallback if your `config.lua` lacks it.
+- Everything the menu sends is checked on the server; menu messages are ignored until the server has let the player in. Requests are rate limited per player (`Config.RateLimit`), and cameras, presets and backups are capped (`Config.MaxCameras`, `MaxPresets`, `MaxBackups`).

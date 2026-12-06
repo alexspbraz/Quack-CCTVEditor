@@ -1,0 +1,11 @@
+# server data
+cctv.lua
+/camera.lua
+presets.json
+cameras.json
+*.bak
+Quack-CCTVEditor/export.lua
+
+# other files the editor writes on the server
+cameras.before-numbering-*.json
+export.lua
