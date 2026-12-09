@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+- **Show cameras on the map**: one map dot per saved camera, coloured by type and named with its name and type.
+
 ## 1.6.0
 
 - **Check cameras**: lists numbers used twice, cameras in the same place and cameras without a name. Changes nothing.

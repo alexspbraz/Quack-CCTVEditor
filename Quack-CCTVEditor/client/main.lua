@@ -815,6 +815,36 @@ local function drawMarkers(target)
     end
 end
 
+-- map overview: one blip per saved camera, coloured by its type (the order of Config.Types), named
+-- "name (type)". Rebuilt whenever the list changes
+local blips, blipsOn = {}, false
+local BLIP_COLOURS = { 1, 2, 3, 5, 17, 7, 11, 12, 8, 6 } -- red green blue yellow orange violet light green/blue pink light red
+local function clearBlips()
+    for _, b in ipairs(blips) do RemoveBlip(b) end
+    blips = {}
+end
+local function refreshBlips()
+    clearBlips()
+    if not blipsOn then return end
+    local colour = {}
+    for i, t in ipairs(Config.Types or {}) do colour[t] = BLIP_COLOURS[(i - 1) % #BLIP_COLOURS + 1] end
+    for _, c in ipairs(cameras) do
+        local b = AddBlipForCoord(c.x + 0.0, c.y + 0.0, c.z + 0.0)
+        SetBlipSprite(b, 1)
+        SetBlipScale(b, 0.7)
+        SetBlipColour(b, c.type and colour[c.type] or 4)
+        SetBlipAsShortRange(b, true)
+        BeginTextCommandSetBlipName('STRING')
+        AddTextComponentSubstringPlayerName((c.label ~= '' and c.label or 'Camera') .. (c.type and (' (' .. c.type .. ')') or ''))
+        EndTextCommandSetBlipName(b)
+        blips[#blips + 1] = b
+    end
+end
+function ui.blips(d)
+    blipsOn = d.on == true
+    refreshBlips()
+end
+
 -- debug: markers that stay on while you walk around, menu open or not. Hidden while a camera or Find is up
 local debugRun = 0
 local reported = {}
@@ -1013,6 +1043,7 @@ local intents = {
 RegisterNetEvent('quackcctv:state', function(state)
     authorized = true
     cameras, presets = state.cameras, state.presets
+    refreshBlips()
     exportFormat = state.format or exportFormat
     SendNUIMessage({ type = 'config', startId = Config.ExportStartId, types = Config.Types, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
@@ -1067,5 +1098,6 @@ AddEventHandler('onResourceStop', function(resource)
     stopFinding()
     stopSweep()
     leaveView()
+    clearBlips()
     SetNuiFocus(false, false)
 end)

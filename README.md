@@ -132,6 +132,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Edit** / **View** | open the camera and teleport you to it |
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
+| **Show cameras on the map** | a dot for every saved camera, coloured by type in the order of `Config.Types` (red, green, blue, yellow, orange, violet, light green, light blue, pink, light red, then again); white without a type. Hover a dot in the pause map for its name |
 | **Numbering and import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
 | **Group ticked** / **Type ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
