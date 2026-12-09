@@ -375,6 +375,14 @@ Each default is also the recommended value unless the "Change it?" column says o
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
 | `Config.Types` | 11 kinds of place | Change to the places you have | the categories offered in the Type dropdown |
+| `Config.Checks` | all three on | Turn off a check you do not need | `number`, `place`, `name`: which problems **Check cameras** looks for |
+| `Config.CheckDistance` | `0.5` | Raise it if cameras legitimately sit close together, 0 turns the place check off | metres below which two cameras count as the same place |
+| `Config.CheckLines` | `100` | Optional | most problems listed in the result box |
+| `Config.UndoSteps` | `5` | 0 turns Undo off; fewer on very large lists | how many bulk actions Undo can step back (server memory only) |
+| `Config.NearbyMax` | `100` | Raise for dense areas, lower if the server hitches | most cameras **Create all nearby** makes at once |
+| `Config.Blips` | small dot, 10 colours | Change sprite, size or colours to match your map | `sprite`, `scale`, `noType` colour, `shortRange`, `colours` list (by type order) |
+| `Config.TypeColours` | 10 colours near the map dots | Any CSS colour | the type tags in the menu list, by type order |
+| `Config.RememberMenu` | `true` | Set false to always start fresh | the menu keeps its tab, sorting, filters and ticked-cameras action |
 | `Config.TypeJobs` | none | Set per type if each kind of place belongs to other jobs | jobs a camera gets with a type: new cameras of it, and ticked cameras that have no jobs (**Type ticked**). Jobs already set are kept |
 | `Config.Messages` | empty (English) | Fill in to translate the messages shown in game | English message text to your text; see the comment in `config.lua`. Menu buttons and labels stay English |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0
+
+- More settings in `config.lua`: `Config.Checks`, `CheckDistance`, `CheckLines`, `UndoSteps`, `NearbyMax`, `Blips` (sprite, size, colours), `TypeColours`, `RememberMenu`. Each has a fallback, so an older `config.lua` keeps working.
+
 ## 2.1.0
 
 - **Nearby**: a Type box next to the group, so cameras from **Create all nearby** arrive with their type.
