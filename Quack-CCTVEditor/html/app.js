@@ -415,7 +415,7 @@ let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
-  config: m => { applyLook(m); types = m.types || []; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
+  config: m => { applyLook(m); types = Array.isArray(m.types) ? m.types : []; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
   data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too

@@ -239,7 +239,7 @@ Labels listed in `Config.ImportNoLearn` (default `24/7`) are not learned from un
 
 ## Export
 
-Imported cameras keep their numbers. A new camera with a type takes the first free number after the highest number of its type, as long as that is below the next other camera (the gap **Number by type** leaves). Other new cameras take the first free number from **New IDs from**, or above every number once types are in use, so the gaps stay free. Numbers are always worked out over the whole list, so **Export ticked** and **Export by type** give the same numbers as **Export all**.
+Imported cameras keep their numbers. A new camera with a type takes the first free number after the highest number of its type, as long as that is below the next other camera (the gap **Number by type** leaves). Other new cameras take the first free number from **New IDs from**, or above every number once types are in use (the reserved gaps of earlier types stay free; the gap after the last type is used first). Numbers are always worked out over the whole list, so **Export ticked** and **Export by type** give the same numbers as **Export all**.
 
 **Export by type** writes one file per type next to the export file (`export-police-department.lua`, `export-bank.lua`...; cameras without a type go to `export-no-type.lua`), and shows them one after the other in the panel. The text appears in the panel and is written to `export.lua` (`Config.ExportFile`) in the server folder.
 
