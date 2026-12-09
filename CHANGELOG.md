@@ -3,7 +3,7 @@
 ## 2.5.0
 
 - European Portuguese: set `Config.Locale = 'pt-pt'` (`locales/pt-pt.lua`).
-- Update check: at start and then once a day the server (never a player's client) asks GitHub for the latest release. The menu title shows the installed version. When a newer one exists, the console prints a line and a pink "vX.Y.Z available" badge appears next to the title (also in menus that are already open); clicking it opens the release page. One request to api.github.com, nothing about your server or players is sent. Turn it off with `Config.UpdateCheck = { enabled = false }`; point `repo` at your own fork if you have one.
+- Update check: at start and then once a day the server (never a player's client) asks GitHub for the latest release. The menu title shows the installed version. When a newer one exists, the console prints a line and a pink "Update available" badge replaces the version next to the title (also in menus that are already open); hovering shows both versions and clicking opens the release page. One request to api.github.com, nothing about your server or players is sent. Turn it off with `Config.UpdateCheck = { enabled = false }`; point `repo` at your own fork if you have one.
 
 ## 2.4.1
 

@@ -514,8 +514,9 @@ const handlers = {
   update: m => {
     const u = m.update, b = $('updateBadge')
     b.hidden = !u
+    $('ver').hidden = !!u
     if (!u) return
-    b.textContent = t('%s available', 'v' + u.version)
+    b.textContent = t('Update available')
     b.title = t('New version %s available (you have %s)', u.version, u.current)
     b.onclick = () => (window.invokeNative ? window.invokeNative('openUrl', u.url) : window.open(u.url, '_blank'))
   },
