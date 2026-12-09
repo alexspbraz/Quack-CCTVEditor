@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-09)
+
+### New features
+
+- **Move up / down**: untick **By distance** and every camera gets ▲ and ▼ buttons. A camera trades numbers with the one above or below it in the list, so you choose the order they are numbered. **Undo** reverts it. Both cameras need a number; the buttons are greyed out for a camera that has none yet.
+
 ## 1.2.0 (2026-12-09)
 
 ### New features

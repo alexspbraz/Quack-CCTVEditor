@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (299 texts).
+-- English: every text the editor shows, in game and in the menu (304 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -46,6 +46,7 @@ return {
     ['Back / forward'] = 'Back / forward',
     ['Back to list'] = 'Back to list',
     ['back to the menu'] = 'back to the menu',
+    ['Both cameras need a number first'] = 'Both cameras need a number first',
     ['Brings back the cameras as they were before the last bulk action (Type, Group, Name, Jobs, Numbering, Import, Delete...). Possible until another change is made'] = 'Brings back the cameras as they were before the last bulk action (Type, Group, Name, Jobs, Numbering, Import, Delete...). Possible until another change is made',
     ['By distance'] = 'By distance',
     ['By type'] = 'By type',
@@ -98,7 +99,7 @@ return {
     ['Group'] = 'Group',
     ['Group (optional)'] = 'Group (optional)',
     ['group %s'] = 'group %s',
-    ['Group by group, each camera next to its closest in the same group'] = 'Group by group, each camera next to its closest in the same group',
+    ['Group by group, each camera next to its closest in the same group. Untick to list by number, with buttons to move a camera up or down'] = 'Group by group, each camera next to its closest in the same group. Untick to list by number, with buttons to move a camera up or down',
     ['Group for new cameras'] = 'Group for new cameras',
     ['Group name'] = 'Group name',
     ['Group name (empty removes)'] = 'Group name (empty removes)',
@@ -147,6 +148,8 @@ return {
     ['More'] = 'More',
     ['move'] = 'move',
     ['Move camera to the prop\'s lens'] = 'Move camera to the prop\'s lens',
+    ['Move down'] = 'Move down',
+    ['Move up'] = 'Move up',
     ['My cameras'] = 'My cameras',
     ['My cameras (%d)'] = 'My cameras (%d)',
     ['Name'] = 'Name',
@@ -201,6 +204,7 @@ return {
     ['One file per type next to the export file, with the same numbers as Export all (ticked cameras only, if any are ticked)'] = 'One file per type next to the export file, with the same numbers as Export all (ticked cameras only, if any are ticked)',
     ['online'] = 'online',
     ['Online'] = 'Online',
+    ['Order'] = 'Order',
     ['Overwrite'] = 'Overwrite',
     ['police, sheriff:2'] = 'police, sheriff:2',
     ['police, sheriff:2 (empty removes)'] = 'police, sheriff:2 (empty removes)',
@@ -250,6 +254,7 @@ return {
     ['Started from: %s'] = 'Started from: %s',
     ['Stop viewing'] = 'Stop viewing',
     ['Sure?'] = 'Sure?',
+    ['Swapped #%d and #%d'] = 'Swapped #%d and #%d',
     ['Teleported, but found no floor there'] = 'Teleported, but found no floor there',
     ['The cameras changed since: this can no longer be undone'] = 'The cameras changed since: this can no longer be undone',
     ['The kind of place. Choices are Config.Types'] = 'The kind of place. Choices are Config.Types',

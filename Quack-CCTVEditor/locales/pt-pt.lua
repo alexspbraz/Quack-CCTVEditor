@@ -91,7 +91,7 @@ return {
     ['Group'] = 'Grupo',
     ['Group (optional)'] = 'Grupo (opcional)',
     ['group %s'] = 'grupo %s',
-    ['Group by group, each camera next to its closest in the same group'] = 'Grupo a grupo, cada câmara junto da mais próxima do mesmo grupo',
+    ['Group by group, each camera next to its closest in the same group. Untick to list by number, with buttons to move a camera up or down'] = 'Grupo a grupo, cada câmara junto da mais próxima do mesmo grupo. Desmarque para listar por número, com botões para subir ou descer uma câmara',
     ['Group for new cameras'] = 'Grupo para as câmaras novas',
     ['Group name'] = 'Nome do grupo',
     ['Group name (empty removes)'] = 'Nome do grupo (vazio remove)',
@@ -300,4 +300,9 @@ return {
     ['Delete %d cameras?'] = 'Eliminar %d câmaras?',
     ['Delete ticked'] = 'Eliminar marcadas',
     ['Delete ticked (%d)'] = 'Eliminar marcadas (%d)',
+    ['Move up'] = 'Subir',
+    ['Move down'] = 'Descer',
+    ['Both cameras need a number first'] = 'As duas câmaras precisam primeiro de um número',
+    ['Swapped #%d and #%d'] = 'Trocados #%d e #%d',
+    ['Order'] = 'Ordem',
 }

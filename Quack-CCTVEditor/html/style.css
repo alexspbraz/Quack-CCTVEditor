@@ -126,3 +126,5 @@ footer label { font-size: .875rem; color: var(--muted); }
 #panel.keyboard #hud { display: block; }
 #panel.keyboard #stepper, #panel.keyboard .scroll, #panel.keyboard footer, #panel.keyboard header button { display: none; }
 .buttons label { margin-right: .75rem; font-size: .875rem; cursor: pointer; }
+button.move { padding: .25rem .1875rem; font-size: .625rem; min-width: 1.25rem; }
+button.move + button.move { margin-left: -.375rem; }
