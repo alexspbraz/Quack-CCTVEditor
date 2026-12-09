@@ -100,6 +100,13 @@ Config.ExportStartId = 1
 -- [default: empty] Set if most cameras belong to the same jobs.
 Config.DefaultJobs = {}
 
+-- the categories a camera can be given in the menu (a dropdown, also used to filter the list)
+-- [default: the list below] Change to the kinds of place you have; a camera whose type is no longer here loses it when saved.
+Config.Types = {
+    'Police department', 'Courthouse', 'Hospital', 'Prison', 'Bank', 'Jewelry store',
+    'Store', 'Gas station', 'Government', 'Other',
+}
+
 -- what one exported camera looks like. The lines are written in this order.
 --   key    what the value is (do not change)       name   the field's name in your script
 --   on     false = unticked by default             when   zoom/limits: 'changed' (only if not the default) or 'always'
@@ -124,6 +131,7 @@ Config.Export = {
         { key = 'canRotate', name = 'canRotate' },
         { key = 'isOnline', name = 'isOnline' },
         { key = 'group', name = 'group', on = false },
+        { key = 'type', name = 'type', on = false },
         { key = 'model', name = 'model', on = false },
     },
     extra = {},                           -- fixed fields added to every camera, e.g. { type = 'cctv', hideRadar = true }

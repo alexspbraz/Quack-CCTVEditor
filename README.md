@@ -134,7 +134,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **x**, then **Sure?** | delete the camera |
 | **Numbering and import** | **Number all groups**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
-| **Group ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
+| **Group ticked** / **Type ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
 | **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
 | **New IDs from** | first number given to cameras that have none |
 
@@ -183,6 +183,8 @@ Keys are set in `Config.Keys`.
 Groups sort cameras inside the editor; the standard export leaves them out. Set one in the edit panel, or tick cameras, type a name and press **Group ticked** (an empty name removes them from their group).
 
 **By distance** lists cameras group by group, cameras without a group last. Each group is sorted using its own cameras: it starts at its lowest number, cameras within 30 m of one another stay together, and each is followed by the closest one left. In stacked buildings this can step between floors.
+
+**Type** is a fixed category (`Config.Types`) set in the camera panel or on ticked cameras with **Type ticked**; the list next to the group filter shows only one type. Unlike a group, it is a choice from a list, so it can be filtered and exported (tick `type` in the export format) without typos. A type removed from `Config.Types` is dropped from a camera the next time it is saved.
 
 **Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Numbers do not change. Old names are lost.
 
@@ -356,6 +358,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
+| `Config.Types` | 10 kinds of place | Change to the places you have | the categories offered in the Type dropdown |
 | `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |
 | `Config.DefaultJobs` | empty | Set if most cameras belong to the same jobs | jobs every new camera starts with |
 | `Config.Export` | standard shape | Change only to fit your script; keep the `key` values | field names, order, shapes and extra fields of the export |
