@@ -172,11 +172,12 @@ const groupNames = () => [...new Set(cameras.map(c => c.group).filter(Boolean))]
 
 // the type lists follow Config.Types; the filter also shows how many cameras each holds
 function renderTypes() {
-  const was = $('typeFilter').value
+  const was = $('typeFilter').value, wasMove = $('moveType').value
   const count = t => cameras.filter(c => c.type === t).length
   const choices = first => [el('option', { value: '', textContent: first }), ...types.map(t => el('option', { value: t, textContent: t }))]
   $('type').replaceChildren(...choices('None'))
   $('moveType').replaceChildren(...choices('No type (removes)'))
+  $('moveType').value = wasMove
   $('typeFilter').replaceChildren(el('option', { value: '', textContent: 'All types' }),
     ...types.map(t => el('option', { value: t, textContent: `${t} (${count(t)})` })),
     el('option', { value: '\n', textContent: 'No type' }))
@@ -314,7 +315,7 @@ $('group').oninput = () => send('set', { field: 'group', value: $('group').value
 $('jobs').oninput = () => send('set', { field: 'jobs', value: $('jobs').value })
 $('groupFilter').onchange = widen
 $('typeFilter').onchange = widen
-$('move2type').onclick = () => send('setType', { uids: [...selected], type: $('moveType').value })
+$('move2type').onclick = () => send('setType', { uids: [...selected], kind: $('moveType').value }) // not "type": that is the message name
 $('byDistance').onchange = widen
 // two clicks: this replaces names typed by hand
 $('rename').onclick = () => {

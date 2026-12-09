@@ -664,7 +664,7 @@ function ui.applyAll(d)
 end
 function ui.createNearby(d) createNearby(nil, Camera.group(d.group)) end
 function ui.setGroup(d) request('setGroup', { uids = d.uids, group = d.group }) end
-function ui.setType(d) request('setType', { uids = d.uids, type = d.type }) end
+function ui.setType(d) request('setType', { uids = d.uids, type = d.kind }) end
 function ui.setJobs(d) request('setJobs', { uids = d.uids, jobs = d.jobs }) end
 function ui.preview(d) request('preview', { uids = d.uids, startId = d.startId }) end
 function ui.exportTicks(d) request('exportTicks', { ticks = d.ticks, uids = d.uids, startId = d.startId }) end
