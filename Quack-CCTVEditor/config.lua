@@ -110,14 +110,18 @@ Config.Types = {
     'Store', 'Gas station', 'Government', 'Other',
 }
 
--- every text the editor shows: the messages in game and the menu's buttons, labels, hints and placeholders.
--- Key = the English text exactly as it is now, value = your text. messages-template.lua next to this file lists
--- all of them: copy the lines you want here and change what follows the =.
--- Keep the %s / %d markers (the same number of them, in the same order); a text with a different number of
--- them is ignored and the English one is shown. Counts use the words 'camera' / 'cameras' (and 'model',
--- 'preset', 'camera prop'...), as in the template. The key names shown on screen are Config.KeyLabels.
--- [default: empty = English] Fill in to translate, for example:
---   Config.Messages = { ['Camera saved'] = 'Cámara guardada', ['My cameras (%d)'] = 'Mis cámaras (%d)', ['camera'] = 'cámara', ['cameras'] = 'cámaras' }
+-- the language: the name of a file in the locales folder, without .lua. locales/en.lua lists every text the
+-- editor shows (in game and in the menu); to add a language copy it to, say, locales/pt.lua, translate what
+-- follows each =, and set Config.Locale = 'pt'. Keep the %s / %d markers (the same number of them, in the
+-- same order): a text with a different number is ignored and the English one is shown.
+-- [default: 'en'] English, built in. Set to the name of a file in locales to change language.
+Config.Locale = 'en'
+-- single texts worded your way, on top of the language file (this wins over it). Same format: English text
+-- = your text, for example
+--   Config.Messages = { ['Camera saved'] = 'Cámara guardada', ['camera'] = 'cámara', ['cameras'] = 'cámaras' }
+-- Counts use the words 'camera' / 'cameras' (and 'model', 'preset', 'camera prop'...), as in locales/en.lua.
+-- The key names shown on screen are Config.KeyLabels.
+-- [default: empty] Leave empty unless one text needs a different wording.
 Config.Messages = {}
 
 -- Check cameras: which problems are looked for, how close two cameras may be, and how many lines are listed

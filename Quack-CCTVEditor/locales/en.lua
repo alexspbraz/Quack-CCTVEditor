@@ -1,7 +1,8 @@
--- Every text that can be translated. Copy the lines you want into Config.Messages in config.lua and change
--- the part after the = . Keep the %s and %d markers: the same number of them, in the same order.
--- Generated: 291 texts.
-Config.Messages = {
+-- English: every text the editor shows, in game and in the menu (291 texts).
+-- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
+-- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
+-- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
+return {
     [' and '] = ' and ',
     [', %d from a generic start'] = ', %d from a generic start',
     [', %d ticked'] = ', %d ticked',
