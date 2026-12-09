@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.3
+
+- **Tick all** ticks every camera, also in closed groups. Group headings show how many of their cameras are ticked. Closing a group no longer unticks its cameras.
+
 ## 1.9.2
 
 - Shorter text in the problem bar.

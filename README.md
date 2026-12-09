@@ -142,7 +142,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 
 With **By distance** on and all groups listed, every group starts closed: click its heading to open or close it. They stay as you left them until the resource restarts. Searching or picking one group shows the matching cameras straight away.
 
-**Tick all** ticks only the cameras on screen. Closing a group, changing the group or searching removes the ticks on cameras it hides, so a button only ever acts on cameras you can see.
+**Tick all** ticks every camera that matches the search and filters, also those in closed groups; each group heading shows how many of its cameras are ticked, and the buttons show the total. Changing the group or type filter or searching unticks the cameras it hides, so a button never acts on a camera the current filters hide.
 
 ### Editing a camera
 
