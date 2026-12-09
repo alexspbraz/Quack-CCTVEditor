@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0
+
+- **Undo** for bulk actions (Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete, Renumber): up to 5 steps, while nothing else has changed the list.
+- **Renumber** button on cameras with a repeated number in the problem list; the list refreshes afterwards.
+- The type of each camera shows as a coloured tag in My cameras.
+
 ## 1.9.3
 
 - **Tick all** ticks every camera, also in closed groups. Group headings show how many of their cameras are ticked. Closing a group no longer unticks its cameras.

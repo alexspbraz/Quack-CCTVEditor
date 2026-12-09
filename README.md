@@ -132,6 +132,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Edit** / **View** | open the camera and teleport you to it |
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
+| **Type tag** | each camera in the list shows its type as a small coloured tag, close to its map dot colour |
 | **Show cameras on the map** | a dot for every saved camera, coloured by type in the order of `Config.Types` (red, green, blue, yellow, orange, violet, light green, light blue, pink, light red, then again); white without a type. Hover a dot in the pause map for its name |
 | **Numbering and import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
@@ -190,7 +191,9 @@ Groups sort cameras inside the editor; the standard export leaves them out. Set 
 
 **Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Numbers do not change. Old names are lost.
 
-**Check cameras** lists numbers used twice, cameras less than half a metre apart (the same place twice) and cameras without a name, in the result box below the list (the first 100). It changes nothing. The list below then shows only the cameras with a problem, each tagged with the reason (`same number`, `same place`, `no name`), so you can **Edit** them straight away. A bar above the list has **Check again** (after fixing) and **Show all**.
+**Check cameras** lists numbers used twice, cameras less than half a metre apart (the same place twice) and cameras without a name, in the result box below the list (the first 100). It changes nothing. The list below then shows only the cameras with a problem, each tagged with the reason (`same number`, `same place`, `no name`), so you can **Edit** them straight away. A bar above the list has **Check again** (after fixing) and **Show all**. A camera with a repeated number has a **Renumber** button that gives it a free number (in its type's gap if it has a type) and refreshes the list.
+
+**Undo** (next to Tick all) brings back the cameras as they were before the last bulk action: Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete, Renumber. Up to 5 steps, kept in the server's memory only (gone after a restart), and only while nothing else has changed the list: saving a camera in between ends it. The button names what it will undo.
 
 **Number by type** (press twice) numbers every camera that has a type or a group:
 
