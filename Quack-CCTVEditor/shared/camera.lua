@@ -707,9 +707,15 @@ function Camera.assign(all, startId)
 end
 
 -- problems worth a look: a number used twice, two cameras closer than 0.5 m (same place twice), a
--- camera without a name. Returns lines, at most `cap`, and how many problems there were
+-- camera without a name. Returns lines (at most `cap`), how many problems there were, and every camera
+-- with a problem as { uid, why } so the menu can show just those
 function Camera.check(list, cap)
-    local lines, total = {}, 0
+    local lines, total, why, flagged = {}, 0, {}, {}
+    local function flag(c, text)
+        local f = why[c]
+        if not f then f = { uid = c.uid, why = text }; why[c] = f; flagged[#flagged + 1] = f
+        elseif not f.why:find(text, 1, true) then f.why = f.why .. ', ' .. text end
+    end
     local function add(text)
         total = total + 1
         if #lines < cap then lines[#lines + 1] = text end
@@ -717,10 +723,13 @@ function Camera.check(list, cap)
     local function name(c) return (c.id and ('#' .. c.id .. ' ') or '') .. (c.label ~= '' and c.label or Camera.say('no name')) end
     local byId = {}
     for _, c in ipairs(list) do
-        if c.label == '' then add(Camera.say('No name: %s', name(c))) end
+        if c.label == '' then add(Camera.say('No name: %s', name(c))); flag(c, Camera.say('no name')) end
         if c.id then
             local other = byId[c.id]
-            if other then add(Camera.say('Same number %d: %s and %s', c.id, name(other), name(c))) else byId[c.id] = c end
+            if other then
+                add(Camera.say('Same number %d: %s and %s', c.id, name(other), name(c)))
+                flag(other, Camera.say('same number')); flag(c, Camera.say('same number'))
+            else byId[c.id] = c end
         end
     end
     for i = 1, #list do
@@ -728,10 +737,13 @@ function Camera.check(list, cap)
         for j = i + 1, #list do
             local b = list[j]
             local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
-            if dx * dx + dy * dy + dz * dz < 0.25 then add(Camera.say('Same place: %s and %s', name(a), name(b))) end
+            if dx * dx + dy * dy + dz * dz < 0.25 then
+                add(Camera.say('Same place: %s and %s', name(a), name(b)))
+                flag(a, Camera.say('same place')); flag(b, Camera.say('same place'))
+            end
         end
     end
-    return lines, total
+    return lines, total, flagged
 end
 
 -- cameras: what is written. all: the whole list the numbers are worked out against (default: cameras)
