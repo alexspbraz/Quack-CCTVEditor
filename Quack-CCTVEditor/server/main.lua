@@ -252,14 +252,15 @@ function actions.rename(data)
     return { message = Camera.count(#picked, 'camera') .. ' named ' .. name }
 end
 
--- grouped cameras are numbered one after another from "New IDs from", group by group, in distance order, and "group #n" names to
--- match. Cameras without a group stay as they are
+-- cameras with a type or a group are numbered type by type, in the order of Config.Types, and a
+-- block of Config.NumberGap numbers is left free after each type for cameras added later. Inside a
+-- type, group by group in distance order; names become "group #n". Cameras with neither are not touched
 function actions.numberGroups(data)
-    local grouped = {}
+    local pool = {}
     for _, c in ipairs(cameras) do
-        if c.group then grouped[#grouped + 1] = c end
+        if c.group or c.type then pool[#pool + 1] = c end
     end
-    if #grouped == 0 then return { error = 'No groups yet: tick cameras and press Group ticked first' } end
+    if #pool == 0 then return { error = 'Give cameras a type or a group first: tick cameras and press Type ticked or Group ticked' } end
     -- numbers and names are replaced, so keep what was there
     local backup, n = nil, 0
     repeat -- an earlier backup is never overwritten
@@ -270,27 +271,36 @@ function actions.numberGroups(data)
     if not SaveResourceFile(GetCurrentResourceName(), backup, json.encode(cameras), -1) then
         return { error = 'Nothing changed: could not write the backup file' }
     end
+    local gap = math.tointeger(Config.NumberGap)
+    if not gap or gap < 0 or gap > 1000 then gap = 10 end
     local taken, top = {}, startId(type(data) == 'table' and data.startId) - 1
-    for _, c in ipairs(cameras) do -- numbers of cameras without a group stay theirs
-        if c.id and not c.group then taken[c.id] = true end
+    for _, c in ipairs(cameras) do -- numbers of cameras with neither stay theirs
+        if c.id and not (c.group or c.type) then taken[c.id] = true end
     end
-    local groups, order = {}, Camera.byGroup(grouped)
-    for _, c in ipairs(order) do
-        local g = groups[c.group]
-        if not g then
-            g = { name = c.group }
-            groups[c.group], groups[#groups + 1] = g, g
-        end
-        g[#g + 1] = c
+    local rank, blocks = {}, {}
+    for i, t in ipairs(Config.Types or {}) do rank[t] = i end
+    for _, c in ipairs(pool) do -- no type, or one no longer in the list: last
+        local r = rank[c.type] or math.huge
+        blocks[r] = blocks[r] or {}
+        table.insert(blocks[r], c)
     end
-    for _, g in ipairs(groups) do
-        for i, c in ipairs(g) do
+    local order = {}
+    for r in pairs(blocks) do order[#order + 1] = r end
+    table.sort(order)
+    local count = {}
+    for _, r in ipairs(order) do
+        for _, c in ipairs(Camera.byGroup(blocks[r])) do
             repeat top = top + 1 until not taken[top]
-            c.id, c.label = top, g.name .. ' #' .. i
+            c.id = top
+            if c.group then
+                count[c.group] = (count[c.group] or 0) + 1
+                c.label = c.group .. ' #' .. count[c.group]
+            end
         end
+        top = top + gap
     end
     store('cameras', cameras)
-    return { message = Camera.count(#grouped, 'camera') .. ' numbered. Old list kept in ' .. backup .. startNote(type(data) == 'table' and data.startId) }
+    return { message = Camera.count(#pool, 'camera') .. ' numbered. Old list kept in ' .. backup .. startNote(type(data) == 'table' and data.startId) }
 end
 
 -- an empty type takes the cameras out of their category

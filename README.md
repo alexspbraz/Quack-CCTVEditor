@@ -132,7 +132,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Edit** / **View** | open the camera and teleport you to it |
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
-| **Numbering and import** | **Number all groups**, **Import cctv.lua**, **Match props** |
+| **Numbering and import** | **Number by type**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
 | **Group ticked** / **Type ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
 | **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
@@ -188,13 +188,15 @@ Groups sort cameras inside the editor; the standard export leaves them out. Set 
 
 **Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Numbers do not change. Old names are lost.
 
-**Number all groups** (press twice) makes nearby cameras consecutive. In every group:
+**Number by type** (press twice) numbers every camera that has a type or a group:
 
-- cameras are numbered in distance order, one group after another, counting up from **New IDs from** (default 1), so the first group starts at 1;
-- a number held by a camera without a group is skipped;
-- names become `group #1`, `#2`...
+- types go in the order of `Config.Types`, counting up from **New IDs from** (default 1);
+- after each type, `Config.NumberGap` numbers (default 10) are left free, so you can add more police or bank cameras later without renumbering;
+- inside a type, group by group, each group in distance order; names of grouped cameras become `group #1`, `#2`...;
+- cameras with a group but no type (or a type no longer in `Config.Types`) come last;
+- a number held by a camera with neither type nor group is skipped.
 
-Cameras without a group are not touched. Because numbers move between cameras, afterwards you must **Export all**, replace the whole list in your CCTV script, update anything else that refers to a camera number, and **not import your old `cctv.lua` again**.
+Give cameras a type first (tick them, pick a type, **Type ticked**). Cameras with neither a type nor a group are not touched. Because numbers move between cameras, afterwards you must **Export all**, replace the whole list in your CCTV script, update anything else that refers to a camera number, and **not import your old `cctv.lua` again**.
 
 To undo it, stop the resource, copy the matching `cameras.before-numbering-<n>.json` over `cameras.json` in the server folder, and start the resource.
 
@@ -302,7 +304,7 @@ Files in the `Quack-CCTVEditor` folder on the server:
 | `cameras.json` | your cameras, written on every change |
 | `presets.json` | your named presets |
 | `export.lua` | the last export |
-| `cameras.before-numbering-<n>.json` | the list as it was before **Number all groups** |
+| `cameras.before-numbering-<n>.json` | the list as it was before **Number by type** |
 
 A second copy of cameras and presets is kept in the server's resource KVP. On start a file wins over that copy. An unreadable file is kept as `.bak` before being rewritten. To move to another server, copy `cameras.json` and `presets.json` into its `Quack-CCTVEditor` folder.
 
@@ -359,6 +361,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
 | `Config.Types` | 10 kinds of place | Change to the places you have | the categories offered in the Type dropdown |
+| `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
 | `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |
 | `Config.DefaultJobs` | empty | Set if most cameras belong to the same jobs | jobs every new camera starts with |
 | `Config.Export` | standard shape | Change only to fit your script; keep the `key` values | field names, order, shapes and extra fields of the export |

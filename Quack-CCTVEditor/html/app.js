@@ -229,8 +229,8 @@ function exportCount() {
   $('rename').textContent = `Name ticked (${selected.size})`
   $('rename').disabled = !selected.size
   $('rename').classList.remove('armed')
-  $('numberGroups').textContent = 'Number all groups'
-  $('numberGroups').disabled = !cameras.some(c => c.group)
+  $('numberGroups').textContent = 'Number by type'
+  $('numberGroups').disabled = !cameras.some(c => c.group || c.type)
   $('numberGroups').classList.remove('armed')
 }
 
@@ -330,7 +330,7 @@ $('newName').oninput = exportCount
 $('numberGroups').onclick = () => {
   if (!$('numberGroups').classList.contains('armed')) {
     $('numberGroups').classList.add('armed')
-    $('numberGroups').textContent = 'Replace numbers and names in every group?'
+    $('numberGroups').textContent = 'Replace numbers (and group names) of typed and grouped cameras?'
     return
   }
   selected.clear()

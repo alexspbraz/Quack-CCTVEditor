@@ -95,6 +95,9 @@ Config.MaxTurn = 180.0
 Config.DefaultPitch = -25.0
 -- [default: 1] Set above the highest number in your script's list.
 Config.ExportStartId = 1
+-- how many numbers Number by type leaves free after each type, for cameras you add later
+-- [default: 10] Raise it if you expect many more cameras of one kind. 0 = no gaps.
+Config.NumberGap = 10
 
 -- jobs every new camera starts with, e.g. { 'police' } or { police = 0, sheriff = 2 }
 -- [default: empty] Set if most cameras belong to the same jobs.

@@ -41,7 +41,7 @@ defaults(Config, {
     AllowTeleport = true, HideHud = true, RateLimit = { burst = 60, perSecond = 5 },
     MaxCameras = 5000, MaxPresets = 1000, MaxBackups = 50, ExportFile = 'export.lua',
     Ace = 'quackcctv', BypassPermission = false, UiScale = 1.0, RotOrder = 2, DefaultFov = 90.0, MinFov = 50.0, MaxFov = 105.0,
-    MinTilt = -50.0, MaxTilt = 0.0, MinTurn = -180.0, MaxTurn = 180.0, DefaultPitch = -25.0, ExportStartId = 1, DefaultJobs = {},
+    MinTilt = -50.0, MaxTilt = 0.0, MinTurn = -180.0, MaxTurn = 180.0, DefaultPitch = -25.0, ExportStartId = 1, NumberGap = 10, DefaultJobs = {},
     Types = { 'Police department', 'Courthouse', 'Hospital', 'Prison', 'Bank', 'Jewelry store', 'Store', 'Gas station', 'Government', 'Other' },
     ImportFile = 'cctv.lua', CamerasFile = 'cameras.json', PresetsFile = 'presets.json', ImportNoLearn = { '24/7' }, LinkDistance = 3.0,
     ScanRadius = 30.0, ScanInterval = 2000, MoveSpeed = 0.5, RotSpeed = 20.0, FovStep = 1.0, MouseSpeed = 6.0, Fine = 0.1, Coarse = 5.0,
