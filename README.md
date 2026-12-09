@@ -132,7 +132,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Edit** / **View** | open the camera and teleport you to it |
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
-| **Numbering and import** | **Number by type**, **Import cctv.lua**, **Match props** |
+| **Numbering and import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
 | **Group ticked** / **Type ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
 | **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
@@ -188,6 +188,8 @@ Groups sort cameras inside the editor; the standard export leaves them out. Set 
 **Type** is a fixed category (`Config.Types`) set in the camera panel or on ticked cameras with **Type ticked**; the list next to the group filter shows only one type. Unlike a group, it is a choice from a list, so it can be filtered and exported (tick `type` in the export format) without typos. A type removed from `Config.Types` is dropped from a camera the next time it is saved.
 
 **Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Numbers do not change. Old names are lost.
+
+**Check cameras** lists numbers used twice, cameras less than half a metre apart (the same place twice) and cameras without a name, in the result box below the list (the first 100). It changes nothing.
 
 **Number by type** (press twice) numbers every camera that has a type or a group:
 

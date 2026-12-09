@@ -696,6 +696,34 @@ function Camera.assign(all, startId)
     return ids
 end
 
+-- problems worth a look: a number used twice, two cameras closer than 0.5 m (same place twice), a
+-- camera without a name. Returns lines, at most `cap`, and how many problems there were
+function Camera.check(list, cap)
+    local lines, total = {}, 0
+    local function add(text)
+        total = total + 1
+        if #lines < cap then lines[#lines + 1] = text end
+    end
+    local function name(c) return (c.id and ('#' .. c.id .. ' ') or '') .. (c.label ~= '' and c.label or 'no name') end
+    local byId = {}
+    for _, c in ipairs(list) do
+        if c.label == '' then add('No name: ' .. name(c)) end
+        if c.id then
+            local other = byId[c.id]
+            if other then add('Same number ' .. c.id .. ': ' .. name(other) .. ' and ' .. name(c)) else byId[c.id] = c end
+        end
+    end
+    for i = 1, #list do
+        local a = list[i]
+        for j = i + 1, #list do
+            local b = list[j]
+            local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
+            if dx * dx + dy * dy + dz * dz < 0.25 then add('Same place: ' .. name(a) .. ' and ' .. name(b)) end
+        end
+    end
+    return lines, total
+end
+
 -- cameras: what is written. all: the whole list the numbers are worked out against (default: cameras)
 function Camera.export(cameras, startId, ticks, all)
     local list = all or cameras
