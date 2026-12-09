@@ -136,6 +136,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Export format** | tick the fields the export writes, with a preview |
 | **Group ticked** / **Type ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
 | **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
+| **Export by type** | one file per type (all cameras, or the ticked ones), numbered like **Export all** |
 | **New IDs from** | first number given to cameras that have none |
 
 With **By distance** on and all groups listed, every group starts closed: click its heading to open or close it. They stay as you left them until the resource restarts. Searching or picking one group shows the matching cameras straight away.
@@ -235,7 +236,9 @@ Labels listed in `Config.ImportNoLearn` (default `24/7`) are not learned from un
 
 ## Export
 
-Imported cameras keep their numbers; others take the next free ones from **New IDs from**. The text appears in the panel and is written to `export.lua` (`Config.ExportFile`) in the server folder.
+Imported cameras keep their numbers. A new camera with a type takes the first free number after the highest number of its type, as long as that is below the next other camera (the gap **Number by type** leaves). Other new cameras take the first free number from **New IDs from**, or above every number once types are in use, so the gaps stay free. Numbers are always worked out over the whole list, so **Export ticked** and **Export by type** give the same numbers as **Export all**.
+
+**Export by type** writes one file per type next to the export file (`export-police-department.lua`, `export-bank.lua`...; cameras without a type go to `export-no-type.lua`), and shows them one after the other in the panel. The text appears in the panel and is written to `export.lua` (`Config.ExportFile`) in the server folder.
 
 ```lua
 -- Corner Shop #1
@@ -304,6 +307,7 @@ Files in the `Quack-CCTVEditor` folder on the server:
 | `cameras.json` | your cameras, written on every change |
 | `presets.json` | your named presets |
 | `export.lua` | the last export |
+| `export-<type>.lua` | the last **Export by type**, one file per type |
 | `cameras.before-numbering-<n>.json` | the list as it was before **Number by type** |
 
 A second copy of cameras and presets is kept in the server's resource KVP. On start a file wins over that copy. An unreadable file is kept as `.bak` before being rewritten. To move to another server, copy `cameras.json` and `presets.json` into its `Quack-CCTVEditor` folder.

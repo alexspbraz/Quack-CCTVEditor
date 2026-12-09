@@ -220,6 +220,7 @@ function exportCount() {
   $('exportSelected').disabled = !selected.size
   $('ticked').hidden = !selected.size // nothing to act on, nothing to show
   $('exportAll').disabled = !cameras.length
+  $('exportByType').disabled = !cameras.length
   $('jobsTicked').textContent = `Jobs ticked (${selected.size})`
   $('jobsTicked').disabled = !selected.size
   $('move2group').textContent = `Group ticked (${selected.size})`
@@ -349,6 +350,7 @@ $('debug').onchange = () => send('debug', { on: $('debug').checked })
 $('tickAll').onclick = () => { for (const c of unfolded(shown())) selected.add(c.uid); renderSaved() }
 $('untickAll').onclick = () => { selected.clear(); renderSaved() }
 $('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
+$('exportByType').onclick = () => send('exportByType', { ...(selected.size ? { uids: [...selected] } : {}), startId: Number($('startId').value) })
 $('exportAll').onclick = () => send('export', { startId: Number($('startId').value) })
 $('copy').onclick = () => { $('output').select(); document.execCommand('copy') }
 

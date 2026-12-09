@@ -202,7 +202,7 @@ end
 local function preview(data)
     local c = pick(data.uids)[1] or cameras[1] or { id = 1, label = 'Example', x = 0.0, y = 0.0, z = 0.0, rx = -25.0, ry = 0.0, rz = 0.0,
         fov = Config.DefaultFov, canRotate = true, isOnline = true, jobs = { police = 0 } }
-    return Camera.export({ c }, startId(data.startId), ticks())
+    return Camera.export({ c }, startId(data.startId), ticks(), cameras)
 end
 
 function actions.preview(data)
@@ -464,19 +464,54 @@ function actions.defaultPreset(data)
     store('presets', presets)
 end
 
-function actions.export(data)
+-- all cameras, or the ticked ones
+local function toExport(data)
+    if type(data.uids) ~= 'table' then return cameras end
+    local want, picked = {}, {}
+    for _, uid in ipairs(data.uids) do want[uid] = true end
+    for _, c in ipairs(cameras) do
+        if want[c.uid] then picked[#picked + 1] = c end
+    end
+    return picked
+end
+
+-- one file per type, next to the main export: export.lua gives export-banks.lua, export-no-type.lua...
+-- Numbers are worked out over the whole list, so they are the same as in a single export
+function actions.exportByType(data)
     if type(data) ~= 'table' then return end
-    local picked = cameras
-    if type(data.uids) == 'table' then
-        local want = {}
-        for _, uid in ipairs(data.uids) do want[uid] = true end
-        picked = {}
-        for _, c in ipairs(cameras) do
-            if want[c.uid] then picked[#picked + 1] = c end
+    local picked = toExport(data)
+    if #picked == 0 then return { error = 'Nothing to export' } end
+    local order, files, byFile = {}, {}, {}
+    for _, t in ipairs(Config.Types or {}) do order[#order + 1] = t end
+    order[#order + 1] = false
+    for _, t in ipairs(order) do
+        for _, c in ipairs(picked) do
+            if (c.type or false) == t then
+                local slug = t and t:lower():gsub('[^%w]+', '-'):gsub('^%-+', ''):gsub('%-+$', '') or 'no-type'
+                if slug == '' then slug = 'type' end
+                local file = Config.ExportFile:gsub('(%.[^.]*)$', '-' .. slug .. '%1')
+                if file == Config.ExportFile then file = file .. '-' .. slug end
+                if not byFile[file] then byFile[file] = {}; files[#files + 1] = file end
+                table.insert(byFile[file], c)
+            end
         end
     end
+    local text, startAt = {}, startId(data.startId)
+    for _, file in ipairs(files) do
+        local part = Camera.export(byFile[file], startAt, ticks(), cameras)
+        if not SaveResourceFile(GetCurrentResourceName(), file, part, -1) then
+            return { error = 'Could not write ' .. file }
+        end
+        text[#text + 1] = '-- ' .. file .. '\n' .. part
+    end
+    return { export = table.concat(text, '\n'), message = Camera.count(#picked, 'camera') .. ' exported to ' .. #files .. ' files: ' .. table.concat(files, ', ') .. startNote(data.startId) }
+end
+
+function actions.export(data)
+    if type(data) ~= 'table' then return end
+    local picked = toExport(data)
     if #picked == 0 then return { error = 'Nothing to export' } end
-    local text = Camera.export(picked, startId(data.startId), ticks())
+    local text = Camera.export(picked, startId(data.startId), ticks(), cameras)
     SaveResourceFile(GetCurrentResourceName(), Config.ExportFile, text, -1)
     return { export = text, message = Camera.count(#picked, 'camera') .. ' exported to ' .. Config.ExportFile .. startNote(data.startId) }
 end

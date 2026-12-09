@@ -657,18 +657,53 @@ local function value(field, c, label)
     if v and math.abs(v - standardValue) > 0.05 then return string.format('%.1f', v) end
 end
 
-function Camera.export(cameras, startId, ticks)
-    -- imported cameras keep their number; new ones take the next free numbers from startId
-    local taken, rows, free = {}, {}, startId
-    for _, c in ipairs(cameras) do
-        if c.id then taken[c.id] = true end
-    end
-    for _, c in ipairs(cameras) do
-        local id = c.id
-        if not id then
-            while taken[free] do free = free + 1 end
-            id, taken[free] = free, true
+-- the numbers cameras without one are given, against the whole list (so a part of it never reuses a
+-- number): a camera with a type takes the first free number after its type's highest, as long as that
+-- stays below the next other camera (the gap left by Number by type). Anything else takes the first free
+-- number from startId, or above everything once types are in use, so reserved gaps stay free
+function Camera.assign(all, startId)
+    local taken, top, typed, ids = {}, {}, false, {} -- ids: by position in all
+    local highest = 0
+    for _, c in ipairs(all) do
+        if c.id then
+            taken[c.id], highest = true, math.max(highest, c.id)
+            if c.type then top[c.type] = math.max(top[c.type] or 0, c.id) end
         end
+        typed = typed or c.type ~= nil
+    end
+    local free = typed and math.max(startId, highest + 1) or startId
+    for i, c in ipairs(all) do
+        if not c.id then
+            local id
+            if c.type and top[c.type] then
+                local limit = math.huge -- the lowest number of another camera above this type's block
+                for j, o in ipairs(all) do
+                    local oid = o.id or ids[j]
+                    if oid and oid > top[c.type] and o.type ~= c.type then limit = math.min(limit, oid) end
+                end
+                id = top[c.type] + 1
+                while taken[id] do id = id + 1 end
+                if id >= limit then id = nil end
+            end
+            if not id then
+                while taken[free] do free = free + 1 end
+                id, free = free, free + 1
+            end
+            taken[id], ids[i] = true, id
+            if c.type then top[c.type] = math.max(top[c.type] or 0, id) end
+        end
+    end
+    return ids
+end
+
+-- cameras: what is written. all: the whole list the numbers are worked out against (default: cameras)
+function Camera.export(cameras, startId, ticks, all)
+    local list = all or cameras
+    local ids, place, rows = Camera.assign(list, startId), {}, {}
+    for i, c in ipairs(list) do place[c] = place[c] or i end
+    for i, c in ipairs(cameras) do
+        local id = c.id or ids[all and place[c] or i]
+        if not id then id = Camera.assign({ c }, startId)[1] end -- not part of all
         rows[#rows + 1] = { id = id, camera = c }
     end
     table.sort(rows, function(a, b) return a.id < b.id end)

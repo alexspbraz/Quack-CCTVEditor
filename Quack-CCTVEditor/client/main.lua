@@ -653,6 +653,7 @@ function ui.teleport(d)
 end
 function ui.delete(d) request('deleteCamera', d.uid) end
 function ui.export(d) request('export', { uids = d.uids, startId = d.startId }) end
+function ui.exportByType(d) request('exportByType', { uids = d.uids, startId = d.startId }) end
 function ui.deletePreset(d) request('deletePreset', { model = d.model, name = d.name }) end
 function ui.defaultPreset(d) request('defaultPreset', { model = d.model, name = d.name }) end
 function ui.applyAll(d)
