@@ -346,6 +346,7 @@ $('move2group').onclick = () => {
 for (const id of ['canRotate', 'isOnline']) $(id).onchange = () => send('set', { field: id, value: $(id).checked })
 $('savePreset').onclick = () => send('savePreset', { name: $('presetName').value.trim() || 'default' })
 $('search').oninput = widen
+$('blips').onchange = () => send('blips', { on: $('blips').checked })
 $('debug').onchange = () => send('debug', { on: $('debug').checked })
 $('tickAll').onclick = () => { for (const c of unfolded(shown())) selected.add(c.uid); renderSaved() }
 $('untickAll').onclick = () => { selected.clear(); renderSaved() }
