@@ -110,13 +110,12 @@ Config.Types = {
     'Store', 'Gas station', 'Government', 'Other',
 }
 
--- the update check: now and then the server asks GitHub for the latest release of this editor and, when it is
+-- the update check: when the resource starts, the server (never a player's client) asks GitHub for the latest release of this editor and, when it is
 -- newer than this one, tells you in the console and in the menu. One request to api.github.com with a generic
 -- user agent; nothing about your server or players is sent.
 --   enabled  [default: true] false turns the check off.
 --   repo     [default: 'alexspbraz/Quack-CCTVEditor'] 'owner/name' of the GitHub repository; change it for your own fork.
---   hours    [default: 12] how often to ask, 1 to 168.
-Config.UpdateCheck = { enabled = true, repo = 'alexspbraz/Quack-CCTVEditor', hours = 12 }
+Config.UpdateCheck = { enabled = true, repo = 'alexspbraz/Quack-CCTVEditor' }
 
 -- the language: the name of a file in the locales folder, without .lua. locales/en.lua lists every text the
 -- editor shows (in game and in the menu); to add a language copy it to, say, locales/pt.lua, translate what

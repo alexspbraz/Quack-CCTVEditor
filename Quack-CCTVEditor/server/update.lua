@@ -1,13 +1,12 @@
--- Looks on GitHub for a newer release, now and then (Config.UpdateCheck). Only one request goes out: a
+-- Looks on GitHub once, when the resource starts (Config.UpdateCheck), and only from the server. Only one request goes out: a
 -- GET of the repository's latest release at api.github.com, with a generic user agent. Nothing about the
--- server or the players is sent. The result reaches the menu through the replies of the server.
+-- server or the players is sent. Menus learn the result from the server's replies.
 Updates = { latest = nil }
 
 local function settings()
     local s = type(Config.UpdateCheck) == 'table' and Config.UpdateCheck or {}
     local repo = type(s.repo) == 'string' and s.repo:match('^[%w%-_%.]+/[%w%-_%.]+$') or nil
-    local hours = tonumber(s.hours)
-    return s.enabled ~= false and repo, hours and hours >= 1 and hours <= 168 and hours or 12
+    return s.enabled ~= false and repo
 end
 
 -- status and body of the GitHub answer. A newer release is kept in Updates.latest, anything else clears it
@@ -34,13 +33,10 @@ end
 if type(CreateThread) == 'function' then
     CreateThread(function()
         Wait(15000) -- the server has other things to do at start
-        while true do
-            local repo, hours = settings()
-            if not repo then return end
-            PerformHttpRequest('https://api.github.com/repos/' .. repo .. '/releases/latest', function(status, body)
-                Updates.apply(status, body)
-            end, 'GET', '', { ['User-Agent'] = 'Quack-CCTVEditor-update-check', Accept = 'application/vnd.github+json' })
-            Wait(math.floor(hours * 3600000))
-        end
+        local repo = settings()
+        if not repo then return end
+        PerformHttpRequest('https://api.github.com/repos/' .. repo .. '/releases/latest', function(status, body)
+            Updates.apply(status, body)
+        end, 'GET', '', { ['User-Agent'] = 'Quack-CCTVEditor-update-check', Accept = 'application/vnd.github+json' })
     end)
 end
