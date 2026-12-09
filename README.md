@@ -188,8 +188,8 @@ Groups sort cameras inside the editor; the standard export leaves them out. Set 
 
 **Number all groups** (press twice) makes nearby cameras consecutive. In every group:
 
-- the group's own numbers are handed out again in distance order (a group holding 2, 3 and 9 still holds 2, 3 and 9);
-- cameras without a number get a new one;
+- cameras are numbered in distance order, one group after another, counting up from **New IDs from** (default 1), so the first group starts at 1;
+- a number held by a camera without a group is skipped;
 - names become `group #1`, `#2`...
 
 Cameras without a group are not touched. Because numbers move between cameras, afterwards you must **Export all**, replace the whole list in your CCTV script, update anything else that refers to a camera number, and **not import your old `cctv.lua` again**.
