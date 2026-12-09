@@ -350,6 +350,7 @@ $('debug').onchange = () => send('debug', { on: $('debug').checked })
 $('tickAll').onclick = () => { for (const c of unfolded(shown())) selected.add(c.uid); renderSaved() }
 $('untickAll').onclick = () => { selected.clear(); renderSaved() }
 $('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
+$('checkCameras').onclick = () => send('check')
 $('exportByType').onclick = () => send('exportByType', { ...(selected.size ? { uids: [...selected] } : {}), startId: Number($('startId').value) })
 $('exportAll').onclick = () => send('export', { startId: Number($('startId').value) })
 $('copy').onclick = () => { $('output').select(); document.execCommand('copy') }

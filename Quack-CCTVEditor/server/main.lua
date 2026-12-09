@@ -464,6 +464,13 @@ function actions.defaultPreset(data)
     store('presets', presets)
 end
 
+function actions.check()
+    local lines, total = Camera.check(cameras, 100)
+    if total == 0 then return { message = 'No problems found in ' .. Camera.count(#cameras, 'camera') } end
+    if total > #lines then lines[#lines + 1] = '... and ' .. (total - #lines) .. ' more' end
+    return { export = table.concat(lines, '\n'), message = total .. (total == 1 and ' problem' or ' problems') .. ' found, listed below' }
+end
+
 -- all cameras, or the ticked ones
 local function toExport(data)
     if type(data.uids) ~= 'table' then return cameras end

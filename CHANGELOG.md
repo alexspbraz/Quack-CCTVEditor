@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- **Check cameras**: lists numbers used twice, cameras in the same place and cameras without a name. Changes nothing.
+
 ## 1.5.0
 
 - **Export by type**: one file per type (`export-bank.lua`...), with the same numbers as a single export.
