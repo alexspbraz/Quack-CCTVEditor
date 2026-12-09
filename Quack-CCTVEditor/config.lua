@@ -118,6 +118,32 @@ Config.Types = {
 --   Config.Messages = { ['Camera saved'] = 'Cámara guardada', ['camera'] = 'cámara', ['cameras'] = 'cámaras' }
 Config.Messages = {}
 
+-- Check cameras: which problems are looked for, how close two cameras may be, and how many lines are listed
+-- [default: all on, 0.5 m, 100 lines] Turn off a check you do not need; raise the distance if your cameras
+-- legitimately sit close together (the same pole), lower it to 0.1 for exact duplicates only. 0 = no place check.
+Config.Checks = { number = true, place = true, name = true }
+Config.CheckDistance = 0.5
+Config.CheckLines = 100
+-- how many bulk actions Undo can step back (kept in the server's memory only)
+-- [default: 5] 0 turns Undo off. Each step keeps a copy of the whole list, so very large lists want fewer.
+Config.UndoSteps = 5
+-- the most cameras Create all nearby makes in one go
+-- [default: 100] Raise it for dense areas; lower it if the server hitches.
+Config.NearbyMax = 100
+-- the map dots of Show cameras on the map. Types take the colours in order, then start over
+-- [default: small dot, colours red green blue yellow orange violet light green light blue pink light red]
+-- sprite and colour ids: https://docs.fivem.net/docs/game-references/blips/
+Config.Blips = {
+    sprite = 1, scale = 0.7, noType = 4, shortRange = true,
+    colours = { 1, 2, 3, 5, 17, 7, 11, 12, 8, 6 },
+}
+-- the colour tag of each type in the menu list, in the order of Config.Types, then start over
+-- [default: close to the map dot colours] Any CSS colour.
+Config.TypeColours = { '#e03232', '#71cb72', '#5db6e5', '#f0c800', '#f2a02b', '#a083ff', '#9be37a', '#8fd0f0', '#e66dc3', '#e87b7b' }
+-- the menu remembers its tab, sorting, filters and ticked-cameras action, also after a game restart
+-- [default: true] Set false to always start fresh.
+Config.RememberMenu = true
+
 -- jobs given to a camera when it gets a type: new cameras of that type, and ticked cameras that have no
 -- jobs yet (Type ticked). A camera that already has jobs keeps them. Same shape as Config.DefaultJobs.
 -- [default: none] Set per type if each kind of place belongs to different jobs, for example:

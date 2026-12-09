@@ -9,7 +9,10 @@ local files = { cameras = Config.CamerasFile, presets = Config.PresetsFile }
 -- Undo: before a bulk action the list is kept as text. It can be undone while nothing else has changed
 -- the list since (rev counts every save). Kept in memory only, the last few
 local rev, undoStack, pending = 0, {}, nil
-local UNDO_STEPS = 5
+local function undoSteps() -- Config.UndoSteps: 0 = no undo
+    local n = math.tointeger(Config.UndoSteps)
+    return n and n >= 0 and n <= 50 and n or 5
+end
 
 local function store(key, value)
     if key == 'cameras' then
@@ -17,7 +20,7 @@ local function store(key, value)
         if pending then
             pending.rev = rev
             undoStack[#undoStack + 1] = pending
-            if #undoStack > UNDO_STEPS then table.remove(undoStack, 1) end
+            while #undoStack > undoSteps() do table.remove(undoStack, 1) end
             pending = nil
         end
     end
@@ -487,7 +490,7 @@ function actions.defaultPreset(data)
 end
 
 function actions.check(data)
-    local lines, total, flagged = Camera.check(cameras, 100)
+    local lines, total, flagged = Camera.check(cameras, math.tointeger(Config.CheckLines) or 100)
     if type(data) == 'table' and data.quiet then return { problems = flagged } end -- refreshing the list, no message
     if total == 0 then return { problems = {}, message = say('No problems found in %s', Camera.count(#cameras, 'camera')) } end
     if total > #lines then lines[#lines + 1] = say('... and %d more', total - #lines) end
@@ -637,7 +640,7 @@ RegisterNetEvent('quackcctv:req', function(action, data, intent)
     end
     local handler = actions[action]
     if not handler then return end
-    local label = undoable[action]
+    local label = undoSteps() > 0 and undoable[action]
     pending = label and { name = say(label), before = json.encode(cameras), from = rev } or nil
     local result = handler(data) or {}
     pending = nil

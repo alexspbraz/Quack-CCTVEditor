@@ -565,7 +565,7 @@ local function createNearby(model, group, kind)
     for _, item in ipairs(nearby) do
         -- listed models only: something picked by hand may be any object
         local wanted = item.model and (model and item.model == model or not model and names[item.hash])
-        if wanted and #list < 100 and not savedFor(item) then
+        if wanted and #list < (math.tointeger(Config.NearbyMax) or 100) and not savedFor(item) then
             local p = startFor(item)
             local entry = record({ model = item.model, origin = item.origin, isOnline = true, group = group, type = kind, jobs = Camera.jobs(Config.DefaultJobs),
                 cam = Camera.fromPreset(item.origin, p) })
@@ -827,7 +827,6 @@ end
 -- map overview: one blip per saved camera, coloured by its type (the order of Config.Types), named
 -- "name (type)". Rebuilt whenever the list changes
 local blips, blipsOn = {}, false
-local BLIP_COLOURS = { 1, 2, 3, 5, 17, 7, 11, 12, 8, 6 } -- red green blue yellow orange violet light green/blue pink light red
 local function clearBlips()
     for _, b in ipairs(blips) do RemoveBlip(b) end
     blips = {}
@@ -836,13 +835,14 @@ local function refreshBlips()
     clearBlips()
     if not blipsOn then return end
     local colour = {}
-    for i, t in ipairs(Config.Types or {}) do colour[t] = BLIP_COLOURS[(i - 1) % #BLIP_COLOURS + 1] end
+    local look = Config.Blips
+    for i, t in ipairs(Config.Types or {}) do colour[t] = look.colours[(i - 1) % #look.colours + 1] end
     for _, c in ipairs(cameras) do
         local b = AddBlipForCoord(c.x + 0.0, c.y + 0.0, c.z + 0.0)
-        SetBlipSprite(b, 1)
-        SetBlipScale(b, 0.7)
-        SetBlipColour(b, c.type and colour[c.type] or 4)
-        SetBlipAsShortRange(b, true)
+        SetBlipSprite(b, look.sprite)
+        SetBlipScale(b, look.scale + 0.0)
+        SetBlipColour(b, c.type and colour[c.type] or look.noType)
+        SetBlipAsShortRange(b, look.shortRange == true)
         BeginTextCommandSetBlipName('STRING')
         AddTextComponentSubstringPlayerName((c.label ~= '' and c.label or 'Camera') .. (c.type and (' (' .. c.type .. ')') or ''))
         EndTextCommandSetBlipName(b)
@@ -1054,7 +1054,7 @@ RegisterNetEvent('quackcctv:state', function(state)
     cameras, presets, undoName = state.cameras, state.presets, state.undo or false
     refreshBlips()
     exportFormat = state.format or exportFormat
-    SendNUIMessage({ type = 'config', startId = Config.ExportStartId, types = Config.Types, defaultFov = Config.DefaultFov, gameFov = gameFov(),
+    SendNUIMessage({ type = 'config', startId = Config.ExportStartId, types = Config.Types, typeColours = Config.TypeColours, remember = Config.RememberMenu ~= false, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
         panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport })
     sendData()

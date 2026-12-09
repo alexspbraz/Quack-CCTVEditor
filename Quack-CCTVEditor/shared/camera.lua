@@ -722,10 +722,12 @@ function Camera.check(list, cap)
         if #lines < cap then lines[#lines + 1] = text end
     end
     local function name(c) return (c.id and ('#' .. c.id .. ' ') or '') .. (c.label ~= '' and c.label or Camera.say('no name')) end
+    local on = type(Config.Checks) == 'table' and Config.Checks or {} -- a check set to false is skipped
+    local near = tonumber(Config.CheckDistance) or 0.5
     local byId = {}
     for _, c in ipairs(list) do
-        if c.label == '' then add(Camera.say('No name: %s', name(c))); flag(c, Camera.say('no name'), 'name') end
-        if c.id then
+        if c.label == '' and on.name ~= false then add(Camera.say('No name: %s', name(c))); flag(c, Camera.say('no name'), 'name') end
+        if c.id and on.number ~= false then
             local other = byId[c.id]
             if other then
                 add(Camera.say('Same number %d: %s and %s', c.id, name(other), name(c)))
@@ -733,12 +735,12 @@ function Camera.check(list, cap)
             else byId[c.id] = c end
         end
     end
-    for i = 1, #list do
+    for i = 1, (on.place ~= false and near > 0) and #list or 0 do
         local a = list[i]
         for j = i + 1, #list do
             local b = list[j]
             local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
-            if dx * dx + dy * dy + dz * dz < 0.25 then
+            if dx * dx + dy * dy + dz * dz < near * near then
                 add(Camera.say('Same place: %s and %s', name(a), name(b)))
                 flag(a, Camera.say('same place'), 'place'); flag(b, Camera.say('same place'), 'place')
             end

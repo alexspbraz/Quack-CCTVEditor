@@ -5,9 +5,11 @@ let panelKey = 'Tab', teleport = true
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
 // the menu's own settings survive a restart of the game: tab, sorting, filters, the action for ticked cameras
+let looked = false // the saved menu settings are read once the config is known
 const LOOK = 'quackcctv.look'
 const wanted = { group: '', type: '' } // filters to put back once their lists exist
 function saveLook() {
+  if (!remember) return
   try {
     localStorage.setItem(LOOK, JSON.stringify({ tab, byDistance: $('byDistance').checked, group: $('groupFilter').value, type: $('typeFilter').value, action: $('tickedAction').value }))
   } catch {}
@@ -23,9 +25,8 @@ function loadLook() {
   } catch {}
 }
 let undo = false // name of the last bulk action that can be undone
-// close to the map dots' colours, in the order of Config.Types
-const TYPE_COLOURS = ['#e03232', '#71cb72', '#5db6e5', '#f0c800', '#f2a02b', '#a083ff', '#9be37a', '#8fd0f0', '#e66dc3', '#e87b7b']
-const typeColour = t => TYPE_COLOURS[types.indexOf(t) % TYPE_COLOURS.length]
+let typeColours = ['#888'], remember = true // from Config.TypeColours and Config.RememberMenu
+const typeColour = t => typeColours[types.indexOf(t) % typeColours.length]
 let problems = null // uid -> what is wrong, while the list shows only cameras with a problem
 
 // [section, field, text, small step, slider half-range around the opened value (0 = fixed range), min, max]
@@ -392,7 +393,6 @@ $('untickAll').onclick = () => { selected.clear(); renderSaved() }
 $('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
 const showAction = () => { for (const row of $('ticked').querySelectorAll('[data-action]')) row.hidden = row.dataset.action !== $('tickedAction').value }
 $('tickedAction').onchange = () => { showAction(); saveLook() }
-loadLook()
 showAction()
 $('undo').onclick = () => send('undo')
 $('limitsTicked').onclick = () => {
@@ -471,7 +471,7 @@ let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
-  config: m => { applyLook(m); types = Array.isArray(m.types) ? m.types : []; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
+  config: m => { applyLook(m); types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
   data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; undo = m.undo || false; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too
