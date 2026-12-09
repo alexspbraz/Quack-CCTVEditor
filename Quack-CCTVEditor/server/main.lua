@@ -254,7 +254,8 @@ end
 
 -- cameras with a type or a group are numbered type by type, in the order of Config.Types, and a
 -- block of Config.NumberGap numbers is left free after each type for cameras added later. Inside a
--- type, group by group in distance order; names become "group #n". Cameras with neither are not touched
+-- type: groups A to Z (cameras without a group last), then the cameras' names, "Bank #2" before
+-- "Bank #10". Names are not changed. Cameras with neither type nor group are not touched
 function actions.numberGroups(data)
     local pool = {}
     for _, c in ipairs(cameras) do
@@ -287,15 +288,21 @@ function actions.numberGroups(data)
     local order = {}
     for r in pairs(blocks) do order[#order + 1] = r end
     table.sort(order)
-    local count = {}
+    local function key(c) -- numbers inside a name count as numbers
+        return ((c.label or ''):lower():gsub('%d+', function(d) return ('0'):rep(12 - #d) .. d end))
+    end
     for _, r in ipairs(order) do
-        for _, c in ipairs(Camera.byGroup(blocks[r])) do
+        table.sort(blocks[r], function(a, b)
+            local ga, gb = a.group and a.group:lower() or '\255', b.group and b.group:lower() or '\255'
+            if ga ~= gb then return ga < gb end
+            local ka, kb = key(a), key(b)
+            if ka ~= kb then return ka < kb end
+            if (a.id or math.huge) ~= (b.id or math.huge) then return (a.id or math.huge) < (b.id or math.huge) end
+            return a.uid < b.uid
+        end)
+        for _, c in ipairs(blocks[r]) do
             repeat top = top + 1 until not taken[top]
             c.id = top
-            if c.group then
-                count[c.group] = (count[c.group] or 0) + 1
-                c.label = c.group .. ' #' .. count[c.group]
-            end
         end
         top = top + gap
     end

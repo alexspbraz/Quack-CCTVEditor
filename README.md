@@ -192,7 +192,7 @@ Groups sort cameras inside the editor; the standard export leaves them out. Set 
 
 - types go in the order of `Config.Types`, counting up from **New IDs from** (default 1);
 - after each type, `Config.NumberGap` numbers (default 10) are left free, so you can add more police or bank cameras later without renumbering;
-- inside a type, group by group, each group in distance order; names of grouped cameras become `group #1`, `#2`...;
+- inside a type, groups A to Z (cameras without a group last), and inside a group by name, with numbers read as numbers (`Bank #2` before `Bank #10`). Names are not changed;
 - cameras with a group but no type (or a type no longer in `Config.Types`) come last;
 - a number held by a camera with neither type nor group is skipped.
 
@@ -360,7 +360,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
-| `Config.Types` | 10 kinds of place | Change to the places you have | the categories offered in the Type dropdown |
+| `Config.Types` | 11 kinds of place | Change to the places you have | the categories offered in the Type dropdown |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
 | `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |
 | `Config.DefaultJobs` | empty | Set if most cameras belong to the same jobs | jobs every new camera starts with |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- **Number by type** orders cameras inside a type by group (A to Z), then by name (`Bank #2` before `Bank #10`), and no longer renames cameras.
+- `Robberies` added to the default `Config.Types`.
+
 ## 1.3.0
 
 - **Number all groups** is now **Number by type**: cameras are numbered type by type in the order of `Config.Types`, leaving `Config.NumberGap` (default 10) free numbers after each type for cameras added later. Groups stay together inside a type.
