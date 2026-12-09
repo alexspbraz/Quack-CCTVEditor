@@ -330,7 +330,7 @@ $('newName').oninput = exportCount
 $('numberGroups').onclick = () => {
   if (!$('numberGroups').classList.contains('armed')) {
     $('numberGroups').classList.add('armed')
-    $('numberGroups').textContent = 'Replace numbers (and group names) of typed and grouped cameras?'
+    $('numberGroups').textContent = 'Replace the numbers of typed and grouped cameras?'
     return
   }
   selected.clear()

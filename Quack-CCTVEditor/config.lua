@@ -106,7 +106,7 @@ Config.DefaultJobs = {}
 -- the categories a camera can be given in the menu (a dropdown, also used to filter the list)
 -- [default: the list below] Change to the kinds of place you have; a camera whose type is no longer here loses it when saved.
 Config.Types = {
-    'Police department', 'Courthouse', 'Hospital', 'Prison', 'Bank', 'Jewelry store',
+    'Robberies', 'Police department', 'Courthouse', 'Hospital', 'Prison', 'Bank', 'Jewelry store',
     'Store', 'Gas station', 'Government', 'Other',
 }
 
