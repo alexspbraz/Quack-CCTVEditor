@@ -79,7 +79,7 @@ Config.Blips = type(Config.Blips) == 'table' and Config.Blips or {}
 defaults(Config.Blips, { sprite = 1, scale = 0.7, colours = { 1, 2, 3, 5, 17, 7, 11, 12, 8, 6 }, noType = 4, shortRange = true })
 if type(Config.Blips.colours) ~= 'table' or #Config.Blips.colours == 0 then Config.Blips.colours = { 1 } end
 Config.UpdateCheck = type(Config.UpdateCheck) == 'table' and Config.UpdateCheck or {}
-defaults(Config.UpdateCheck, { enabled = true, repo = 'alexspbraz/Quack-CCTVEditor', hours = 12 })
+defaults(Config.UpdateCheck, { enabled = true, repo = 'alexspbraz/Quack-CCTVEditor' })
 Config.Checks = type(Config.Checks) == 'table' and Config.Checks or {}
 defaults(Config.Checks, { number = true, place = true, name = true })
 Config.Keys = Config.Keys or {}
