@@ -22,6 +22,7 @@
 
 ### Changes
 
+- Numbering counts up from **New IDs from** (default 1). **Number all groups** used to hand each group its own old numbers again, so a list imported with numbers around 60 kept starting there. Numbers held by cameras with neither type nor group are skipped.
 - My cameras is less crowded. Search has its own row, the group and type filters share the next one, ticked cameras get one action row chosen from a list (Group, Type, Name, Jobs, Limits), and **New IDs from** moved into Tools.
 - New cameras show up in the list: their group opens by itself, and if the search or a filter hides a new camera, a note says so.
 - The menu title shows the installed version.
@@ -30,8 +31,7 @@
 
 ### Bug fixes
 
-- Numbering started at 60 or so instead of at 1, because each group kept its old numbers. **Number by type** counts up from **New IDs from**. Numbers held by cameras with neither type nor group are skipped.
-- **Export ticked** and the previews numbered new cameras against the ticked ones only, so two cameras could get the same number. They now number against the whole list and match **Export all**.
+- **Export ticked** and the export preview gave a camera that had no number yet a number that could already belong to a camera you had not ticked, so two cameras could end up with the same number. New numbers are now worked out over the whole list, and the result matches **Export all**.
 
 ## 1.0.0 (2026-12-06)
 
