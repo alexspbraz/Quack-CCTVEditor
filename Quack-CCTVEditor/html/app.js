@@ -435,7 +435,7 @@ const handlers = {
     const list = Object.values(m.list || {})
     problems = list.length ? new Map(list.map(p => [p.uid, p.why])) : null
     $('problemBar').hidden = !list.length
-    $('problemText').textContent = `${list.length} ${list.length === 1 ? 'camera has' : 'cameras have'} a problem. Only they are listed, with the reason. Edit, fix, then Check again`
+    $('problemText').textContent = `${list.length} ${list.length === 1 ? 'camera has' : 'cameras have'} a problem`
     renderSaved()
   },
   export: m => { $('output').value = m.text; $('result').hidden = false; $('result').scrollIntoView() },

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2
+
+- Shorter text in the problem bar.
+
 ## 1.9.1
 
 - My cameras is less crowded: search has its own row, the group and type filters share the next one; ticked cameras get one action row picked from a list (Group, Type, Name, Jobs) instead of four; **Export ticked** only shows once something is ticked; **New IDs from** moved into Tools.
