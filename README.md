@@ -7,52 +7,28 @@ It is only an editor. Your CCTV script still runs the cameras, and the editor pr
 > It has had little testing in game, so try it on a test server first. Changes are listed in the [changelog](CHANGELOG.md).
 
 <p>
-  <img src="docs/saved.png" alt="My cameras: search, group and type filters, cameras under their group with type tags, and the buttons for ticked cameras" width="408">
-  <img src="docs/edit.png" alt="Edit panel with name, group, type, jobs and sliders for position, angle and zoom" width="408">
-</p>
-<p>
-  <img src="docs/type.png" alt="Three cameras ticked, with the Type action ready to set a type on all of them" width="408">
-  <img src="docs/problems.png" alt="Check cameras result: only the cameras with a problem are listed, each with its reason and a Renumber button" width="408">
-</p>
-<p>
-  <img src="docs/tools.png" alt="Tools: check cameras, number by type, import and match props" width="408">
-  <img src="docs/format.png" alt="Export format: a tick box for every field and a preview of the exported entry" width="408">
-</p>
-<p>
-  <img src="docs/nearby.png" alt="Nearby tab listing camera props around the player" width="408">
-  <img src="docs/presets.png" alt="Presets tab with the usual view and named presets of a model" width="408">
-</p>
-<p>
-  <img src="docs/update.png" alt="A pink Update available badge next to the menu title" width="408">
-  <img src="docs/keys.png" alt="Compact key guide shown while moving the camera" width="268">
+  <img src="docs/saved.png" alt="My cameras: filters, cameras under their group with type tags, and the actions for ticked cameras" width="270">
+  <img src="docs/edit.png" alt="Edit panel with name, group, type, jobs and sliders for position, angle and zoom" width="270">
+  <img src="docs/problems.png" alt="Check cameras lists only the cameras with a problem, each with its reason" width="270">
 </p>
 
 Screenshots of the panel with sample data.
 
 ## Contents
 
-[Features](#features) · [Install](#install) · [Permissions](#permissions) · [Update](#update) · [Quick start](#quick-start) · [The menu](#the-menu) · [Controls](#controls-while-a-camera-is-open) · [Groups, order and numbering](#groups-order-and-numbering) · [Starting views, learning and presets](#starting-views-learning-and-presets) · [Zoom and view limits](#zoom-and-view-limits) · [Import](#import-your-existing-cameras) · [Export](#export) · [Your data](#your-data) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
+[Features](#features) · [Install](#install) · [Permissions](#permissions) · [Update](#update) · [Quick start](#quick-start) · [The menu](#the-menu) · [Controls](#controls-while-a-camera-is-open) · [Groups, order and numbering](#groups-types-and-numbering) · [Starting views, learning and presets](#starting-views-learning-and-presets) · [Zoom and view limits](#zoom-and-view-limits) · [Import](#import-your-existing-cameras) · [Export](#export) · [Your data](#your-data) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
 
 ## Features
 
-- 🦆 Ducks in a row: finds CCTV camera props already placed in the map; aim at anything the scan misses
-- Live preview through a real scripted camera, with keyboard, mouse, sliders and number inputs
-- Previous / Next camera in edit and view mode, teleporting you along
-- Starting views placed at the lens of 23 stock camera models, which also learn from the cameras you save
-- Named presets per model, exportable as `presets.json`
-- Create cameras for every nearby prop in one step
-- Groups, a fixed camera type (police, bank, hospital and so on), sorting by distance, bulk naming and renumbering
-- Number by type leaves free numbers after each type, so you can add cameras later without renumbering
-- Check cameras finds repeated numbers, cameras in the same place and cameras without a name, and lists only those for fixing
-- Undo for bulk actions, and an export per type
-- Map dots coloured by type
-- Per-camera zoom, tilt and turn limits
-- Import of an existing camera list; Lua export of selected or all cameras
-- Jobs per camera and an export format you shape: field names, order and your own fields
-- Saved server-side; access by ACE permission or framework job or group, with a bypass for test servers
-- Menu and messages in your language: English and European Portuguese are included, and a language is one file
-- A badge in the menu title when a newer version is out (the server checks GitHub; you can turn it off)
-- No framework required and no dependencies; nothing runs unless you open it
+- Finds CCTV camera props already in the map; aim at anything the scan misses
+- Live preview through a real scripted camera, with keys, mouse, sliders and number inputs
+- Starting views for 23 stock camera models that learn from the cameras you save; named presets per model
+- Groups, a fixed camera type (police, bank, hospital...), and numbering by type that leaves free numbers for later
+- Check cameras finds repeated numbers, cameras in the same place and cameras without a name
+- Undo for bulk actions; import of an existing camera list; Lua export of all, ticked or per-type cameras
+- Jobs, zoom, tilt and turn limits per camera, and an export format you shape
+- English and European Portuguese included; a language is one file
+- Access by ACE permission or framework job or group; no framework needed and no dependencies
 
 ## Requirements
 
@@ -142,44 +118,32 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 
 | Control | Does |
 |---|---|
-| Search, group list and type list | filter the cameras; search also finds types |
-| **By distance** | order group by group, nearby cameras next to each other; untick to order by number |
-| **Tick all** / **Untick all** | tick everything listed, or clear every tick |
+| Search, group list, type list | filter the cameras; search also finds types |
+| **By distance** | order group by group with nearby cameras together; untick to order by number |
+| **Tick all** / **Untick all** | tick or clear every camera that matches the filters, also in closed groups |
+| Group heading checkbox | ticks or unticks the whole group |
+| **Undo** | brings back the cameras as they were before the last bulk action |
 | **Edit** / **View** | open the camera and teleport you to it |
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
-| **Type tag** | each camera in the list shows its type as a small coloured tag, close to its map dot colour |
-| **Show cameras on the map** | a dot for every saved camera, coloured by type in the order of `Config.Types` (red, green, blue, yellow, orange, violet, light green, light blue, pink, light red, then again); white without a type. Hover a dot in the pause map for its name |
-| **Tools: check, number, import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
+| **Tools** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props**, and **New IDs from** (the first number for cameras that have none) |
 | **Export format** | tick the fields the export writes, with a preview |
-| **Group / Type / Name / Jobs / Limits** (ticked) | one row appears once something is ticked: pick what to set in the list, fill it in, press the button. **Limits** sets minimum and maximum zoom, tilt and turn on every ticked camera; empty boxes are left as they are |
-| **Group heading checkbox** | ticks or unticks every camera of that group (half-filled when only some are ticked) |
-| **Type** next to the group box on **Nearby** | cameras made by **Create all nearby** get this type; nearby cameras that join the group get it too if they have none |
-| **Next problem** | while the list shows only problem cameras, the Previous/Next buttons in the camera panel step through just those; saving a camera refreshes the list |
-| the menu's settings | tab, sorting, group and type filter and the ticked-cameras action are remembered, also after a game restart |
-| **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
-| **Export by type** | one file per type (all cameras, or the ticked ones), numbered like **Export all** |
-| **New IDs from** (in Tools) | first number given to cameras that have none |
+| **Group / Type / Name / Jobs / Limits** | once something is ticked, pick what to set, fill it in and press the button. Empty boxes in **Limits** are left as they are |
+| **Export ticked** / **Export all** / **Export by type** | produce the Lua; **Copy** puts it on the clipboard |
+| **Show cameras on the map** (on **Nearby**) | one map dot per saved camera, coloured by type |
 
-With **By distance** on and all groups listed, every group starts closed: click its heading to open or close it. They stay as you left them until the resource restarts. Searching or picking one group shows the matching cameras straight away.
-
-**Tick all** ticks every camera that matches the search and filters, also those in closed groups; each group heading shows how many of its cameras are ticked, and the buttons show the total. Changing the group or type filter or searching unticks the cameras it hides, so a button never acts on a camera the current filters hide.
+With **By distance** on, every group starts closed: click its heading to open it. Searching or picking one group shows the matching cameras straight away. Changing a filter or the search unticks the cameras it hides, so a button never acts on a camera you cannot see. The menu remembers its tab, sorting, filters and ticked-cameras action, also after a game restart.
 
 ### Editing a camera
 
-- **Name**, **Group**, **Type**, **Jobs**, **Online** and **Users can rotate** at the top.
-- **Presets** buttons load a preset or the model's **Usual view** in one click.
+- **Name**, **Group**, **Type**, **Jobs**, **Online** and **Users can rotate** at the top, then **Presets** (one click loads a preset or the model's **Usual view**).
 - **Position**, **Angle** (with quick turn and tilt buttons) and **Zoom**; each slider has its own reset.
-- **View limits** (folded): zoom, tilt and turn limits.
-- **Presets for this model**: save, overwrite, delete, make default.
-- **More**: **Undo all changes**, **Move camera to the prop's lens**, **Normal view** (leave the camera without losing work).
+- **View limits**, **Presets for this model** (save, overwrite, delete, make default) and **More** (**Undo all changes**, **Move camera to the prop's lens**, **Normal view**) are folded.
 - **Save camera**, **Save + next**, **Back to list** (discards unsaved changes).
 
-**Previous camera** and **Next camera** follow the order and filter of **My cameras**, open the new camera in the same mode and teleport you to it. They are disabled while you have unsaved changes. Your player stays visible, so it can appear in the shot.
+**Previous camera** and **Next camera** follow the order and filter of **My cameras**, open the next camera in the same mode and teleport you to it. They are disabled while you have unsaved changes. After **Check cameras** they step through the problem cameras only.
 
-**View** shows a camera as a viewer gets it: drag and zoom inside its limits, without changing it. **Stop viewing** ends it.
-
-Teleports put you on the floor just in front of the camera. If no floor loads there, you are told.
+**View** shows a camera as a viewer gets it: drag and zoom inside its limits, without changing it. **Stop viewing** ends it. Teleports put you on the floor just in front of the camera; if no floor loads there, you are told.
 
 ### Presets
 
@@ -201,46 +165,39 @@ Lists each model's **Usual view** (worked out from your saved work) and every na
 
 Keys are set in `Config.Keys`.
 
-## Groups, order and numbering
+## Groups, types and numbering
 
-Groups sort cameras inside the editor; the standard export leaves them out. Set one in the edit panel, or tick cameras, type a name and press **Group ticked** (an empty name removes them from their group).
+Groups sort cameras inside the editor; the standard export leaves them out. Set one in the edit panel, or tick cameras, type a name and press **Group ticked** (an empty name removes the group).
 
-**By distance** lists cameras group by group, cameras without a group last. Each group is sorted using its own cameras: it starts at its lowest number, cameras within 30 m of one another stay together, and each is followed by the closest one left. In stacked buildings this can step between floors.
+**Type** is a fixed category from `Config.Types`, set in the camera panel or on ticked cameras with **Type ticked**. Because it is a choice from a list, it can be filtered and exported without typos (tick `type` in the export format).
 
-**Type** is a fixed category (`Config.Types`) set in the camera panel or on ticked cameras with **Type ticked**; the list next to the group filter shows only one type. Unlike a group, it is a choice from a list, so it can be filtered and exported (tick `type` in the export format) without typos. A type removed from `Config.Types` is dropped from a camera the next time it is saved.
+**Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Old names are lost; numbers do not change.
 
-**Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Numbers do not change. Old names are lost.
+**Check cameras** looks for numbers used twice, cameras less than half a metre apart and cameras without a name. It changes nothing. My cameras then lists only the cameras with a problem, each with its reason, so you can **Edit** them straight away; **Check again** and **Show all** sit above the list. A repeated number gets a **Renumber** button that gives it a free number.
 
-**Check cameras** lists numbers used twice, cameras less than half a metre apart (the same place twice) and cameras without a name, in the result box below the list (the first 100). It changes nothing. The list below then shows only the cameras with a problem, each tagged with the reason (`same number`, `same place`, `no name`), so you can **Edit** them straight away. A bar above the list has **Check again** (after fixing) and **Show all**. A camera with a repeated number has a **Renumber** button that gives it a free number (in its type's gap if it has a type) and refreshes the list.
-
-**Undo** (next to Tick all) brings back the cameras as they were before the last bulk action: Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete, Renumber. Up to 5 steps, kept in the server's memory only (gone after a restart), and only while nothing else has changed the list: saving a camera in between ends it. The button names what it will undo.
+**Undo** covers Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete and Renumber. It keeps up to 5 steps in the server's memory (gone after a restart), and only while nothing else has changed the list: saving a camera ends it.
 
 **Number by type** (press twice) numbers every camera that has a type or a group:
 
 - types go in the order of `Config.Types`, counting up from **New IDs from** (default 1);
-- after each type, `Config.NumberGap` numbers (default 10) are left free, so you can add more police or bank cameras later without renumbering;
-- inside a type, groups A to Z (cameras without a group last), and inside a group by name, with numbers read as numbers (`Bank #2` before `Bank #10`). Names are not changed;
-- cameras with a group but no type (or a type no longer in `Config.Types`) come last;
-- a number held by a camera with neither type nor group is skipped.
+- `Config.NumberGap` numbers (default 10) are left free after each type, so you can add cameras later without renumbering;
+- inside a type: groups A to Z, then names, with numbers read as numbers (`Bank #2` before `Bank #10`). Names are not changed;
+- cameras with a group but no type come last. Cameras with neither are not touched.
 
-Give cameras a type first (tick them, pick a type, **Type ticked**). Cameras with neither a type nor a group are not touched. Because numbers move between cameras, afterwards you must **Export all**, replace the whole list in your CCTV script, update anything else that refers to a camera number, and **not import your old `cctv.lua` again**.
-
-To undo it, stop the resource, copy the matching `cameras.before-numbering-<n>.json` over `cameras.json` in the server folder, and start the resource.
+Numbers move between cameras, so afterwards **Export all**, replace the whole list in your CCTV script, update anything else that refers to a camera number, and **do not import your old `cctv.lua` again**. To undo it, stop the resource, copy the matching `cameras.before-numbering-<n>.json` over `cameras.json` in the server folder, and start the resource.
 
 ## Starting views, learning and presets
 
-A new camera starts from:
+A new camera starts from, in this order:
 
 1. a preset you marked with **Make default**;
-2. for the stock models in `Config.Models`: the measured lens position (and, for box cameras, direction), with tilt, zoom and limits learned from your saved work;
+2. for the stock models in `Config.Models`: the measured lens position, with tilt, zoom and limits learned from your saved work;
 3. for other models: what was learned from your saved cameras and presets of that model;
-4. otherwise the prop's likely lens, guessed in game from the model's size, or a generic view tilted by `Config.DefaultPitch`.
+4. otherwise the prop's likely lens, guessed from the model's size, or a generic view tilted by `Config.DefaultPitch`.
 
-Poles with two cameras start at one of them. If a model starts wrong, place one camera properly, save it as a preset and press **Make default**.
+If a model starts wrong, place one camera properly, save it as a preset and press **Make default**. Saved cameras and presets are stored relative to the prop's rotation, and a new prop of the same model starts from their median, so one odd camera does not spoil it. Deleting a camera or preset removes it from what is learned. The result is called **Usual view**; **Use usual view** or **Unset default** goes back to it. **Add all nearby** configures every unconfigured prop of a model at once.
 
-Saved cameras and named presets are stored relative to the prop's full rotation, and a new prop of the same model starts from their median, turned to match how it is mounted. One odd camera does not spoil it. Deleting a camera or preset removes it from what is learned. In the menu this result is called **Usual view**. **Use usual view** or **Unset default** goes back to it. **Add all nearby** configures every unconfigured prop of a model in one step.
-
-To back up presets, copy `presets.json`. It is kept up to date automatically; **Export presets.json** only rewrites it. **Import presets.json** merges a file you replaced while the resource is running (do this before saving anything else, which would overwrite it). A preset with the same model and name is replaced; all others are kept.
+`presets.json` is kept up to date automatically; **Export presets.json** only rewrites it. **Import presets.json** merges a file you replaced while the resource runs (do this before saving anything else). A preset with the same model and name is replaced.
 
 ## Zoom and view limits
 
@@ -262,9 +219,9 @@ Labels listed in `Config.ImportNoLearn` (default `24/7`) are not learned from un
 
 ## Export
 
-Imported cameras keep their numbers. A new camera with a type takes the first free number after the highest number of its type, as long as that is below the next other camera (the gap **Number by type** leaves). Other new cameras take the first free number from **New IDs from**, or above every number once types are in use (the reserved gaps of earlier types stay free; the gap after the last type is used first). Numbers are always worked out over the whole list, so **Export ticked** and **Export by type** give the same numbers as **Export all**.
+Imported cameras keep their numbers. A new camera with a type takes the first free number after the highest number of its type, as long as that is below the next other camera. Other new cameras take the first free number from **New IDs from**, or go above every number once types are in use. Numbers are always worked out over the whole list, so **Export ticked** and **Export by type** match **Export all**.
 
-**Export by type** writes one file per type next to the export file (`export-police-department.lua`, `export-bank.lua`...; cameras without a type go to `export-no-type.lua`), and shows them one after the other in the panel. The text appears in the panel and is written to `export.lua` (`Config.ExportFile`) in the server folder.
+**Export by type** writes one file per type next to the export file (`export-bank.lua`...; cameras without a type go to `export-no-type.lua`). The text also appears in the panel and is written to `export.lua` (`Config.ExportFile`).
 
 ```lua
 -- Corner Shop #1
