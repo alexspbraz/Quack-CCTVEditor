@@ -368,6 +368,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
 | `Config.Types` | 11 kinds of place | Change to the places you have | the categories offered in the Type dropdown |
+| `Config.Messages` | empty (English) | Fill in to translate the messages shown in game | English message text to your text; see the comment in `config.lua`. Menu buttons and labels stay English |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
 | `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |
 | `Config.DefaultJobs` | empty | Set if most cameras belong to the same jobs | jobs every new camera starts with |

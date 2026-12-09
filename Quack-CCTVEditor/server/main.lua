@@ -2,6 +2,8 @@
 -- the folder being replaced). A file wins over KVP on start.
 local function warn(text) print('^3[Quack-CCTVEditor] ' .. text .. '^7') end
 
+local say = Camera.say
+
 local files = { cameras = Config.CamerasFile, presets = Config.PresetsFile }
 
 local function store(key, value)
@@ -123,7 +125,7 @@ function actions.sync() end
 
 function actions.saveCamera(data)
     local c = Camera.cleanCamera(data)
-    if not c then return { error = 'Invalid camera' } end
+    if not c then return { error = say('Invalid camera') } end
     local i = data.uid and indexOf(cameras, 'uid', data.uid)
     if i then
         c.uid = data.uid
@@ -132,7 +134,7 @@ function actions.saveCamera(data)
         if not c.model and old.model then c.model, c.origin = old.model, old.origin end -- linked while being edited
         cameras[i] = c
     elseif not addCamera(c) then
-        return { error = 'Camera limit reached (' .. Config.MaxCameras .. ')' }
+        return { error = say('Camera limit reached (%d)', Config.MaxCameras) }
     end
     store('cameras', cameras)
     return { savedUid = c.uid }
@@ -155,8 +157,8 @@ function actions.addMany(data)
         end
     end
     store('cameras', cameras)
-    local note = generic > 0 and (', ' .. generic .. ' from a generic start') or ''
-    return { message = Camera.count(added, 'camera') .. ' added' .. note }
+    local note = generic > 0 and say(', %d from a generic start', generic) or ''
+    return { message = say('%s added', Camera.count(added, 'camera')) .. note }
 end
 
 local function pick(uids)
@@ -175,9 +177,9 @@ function actions.setJobs(data)
     local jobs, picked = Camera.jobs(data.jobs), pick(data.uids)
     for _, c in ipairs(picked) do c.jobs = jobs end
     local count = #picked
-    if count == 0 then return { error = 'Tick some cameras first' } end
+    if count == 0 then return { error = say('Tick some cameras first') } end
     store('cameras', cameras)
-    return { message = (jobs and 'Jobs set on ' or 'Jobs removed from ') .. Camera.count(count, 'camera') }
+    return { message = (jobs and say('Jobs set on %s', Camera.count(count, 'camera')) or say('Jobs removed from %s', Camera.count(count, 'camera'))) }
 end
 
 -- which fields the export writes, shared by everyone who uses the editor
@@ -195,7 +197,7 @@ end
 -- said after an action when a typed number was not used. An empty box arrives as 0: nothing to say
 local function startNote(v)
     if v == nil or v == 0 or startId(v) == v then return '' end
-    return '. New IDs from must be 1 to 100000: used ' .. Config.ExportStartId
+    return say('. New IDs from must be 1 to 100000: used %d', Config.ExportStartId)
 end
 
 -- the first of the given cameras, or an example, exactly as it would be exported
@@ -226,30 +228,30 @@ function actions.setGroup(data)
     local group, picked = Camera.group(data.group), pick(data.uids)
     for _, c in ipairs(picked) do c.group = group end
     local count = #picked
-    if count == 0 then return { error = 'Tick some cameras first' } end
+    if count == 0 then return { error = say('Tick some cameras first') } end
     store('cameras', cameras)
-    return { message = Camera.count(count, 'camera') .. (group and (' moved to ' .. group) or ' taken out of their group') }
+    return { message = (group and say('%s moved to %s', Camera.count(count, 'camera'), group) or say('%s taken out of their group', Camera.count(count, 'camera'))) }
 end
 
 -- "name #n" in distance order; export numbers stay as they are
 function actions.rename(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local name = Camera.group(data.name) -- same trimming and length as a group, so " #n" fits
-    if not name then return { error = 'Type a name first' } end
+    if not name then return { error = say('Type a name first') } end
     local want, picked, others = {}, {}, {}
     for _, uid in ipairs(data.uids) do want[uid] = true end
     for _, c in ipairs(cameras) do
         local list = want[c.uid] and picked or others
         list[#list + 1] = c
     end
-    if #picked == 0 then return { error = 'Tick some cameras first' } end
+    if #picked == 0 then return { error = say('Tick some cameras first') } end
     local n = Camera.lastNumber(others, name)
     for _, c in ipairs(Camera.byDistance(picked)) do
         n = n + 1
         c.label = name .. ' #' .. n
     end
     store('cameras', cameras)
-    return { message = Camera.count(#picked, 'camera') .. ' named ' .. name }
+    return { message = say('%s named %s', Camera.count(#picked, 'camera'), name) }
 end
 
 -- cameras with a type or a group are numbered type by type, in the order of Config.Types, and a
@@ -261,16 +263,16 @@ function actions.numberGroups(data)
     for _, c in ipairs(cameras) do
         if c.group or c.type then pool[#pool + 1] = c end
     end
-    if #pool == 0 then return { error = 'Give cameras a type or a group first: tick cameras and press Type ticked or Group ticked' } end
+    if #pool == 0 then return { error = say('Give cameras a type or a group first: tick cameras and press Type ticked or Group ticked') } end
     -- numbers and names are replaced, so keep what was there
     local backup, n = nil, 0
     repeat -- an earlier backup is never overwritten
         n = n + 1
-        if n > Config.MaxBackups then return { error = 'Nothing changed: delete old cameras.before-numbering files first' } end
+        if n > Config.MaxBackups then return { error = say('Nothing changed: delete old cameras.before-numbering files first') } end
         backup = 'cameras.before-numbering-' .. n .. '.json'
     until not LoadResourceFile(GetCurrentResourceName(), backup)
     if not SaveResourceFile(GetCurrentResourceName(), backup, json.encode(cameras), -1) then
-        return { error = 'Nothing changed: could not write the backup file' }
+        return { error = say('Nothing changed: could not write the backup file') }
     end
     local gap = math.tointeger(Config.NumberGap)
     if not gap or gap < 0 or gap > 1000 then gap = 10 end
@@ -307,17 +309,17 @@ function actions.numberGroups(data)
         top = top + gap
     end
     store('cameras', cameras)
-    return { message = Camera.count(#pool, 'camera') .. ' numbered. Old list kept in ' .. backup .. startNote(type(data) == 'table' and data.startId) }
+    return { message = say('%s numbered. Old list kept in %s', Camera.count(#pool, 'camera'), backup) .. startNote(type(data) == 'table' and data.startId) }
 end
 
 -- an empty type takes the cameras out of their category
 function actions.setType(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local kind, picked = Camera.type(data.type), pick(data.uids)
-    if #picked == 0 then return { error = 'Tick some cameras first' } end
+    if #picked == 0 then return { error = say('Tick some cameras first') } end
     for _, c in ipairs(picked) do c.type = kind end
     store('cameras', cameras)
-    return { message = Camera.count(#picked, 'camera') .. (kind and (' set to ' .. kind) or ' left without a type') }
+    return { message = (kind and say('%s set to %s', Camera.count(#picked, 'camera'), kind) or say('%s left without a type', Camera.count(#picked, 'camera'))) }
 end
 
 function actions.deleteCamera(uid)
@@ -332,7 +334,7 @@ function actions.import()
     local source = LoadResourceFile(GetCurrentResourceName(), Config.ImportFile)
     if not source then return { error = Config.ImportFile .. ' is not in the resource folder' } end
     local list, skipped = Camera.import(source, Config.ImportNoLearn)
-    if not list then return { error = 'Import failed: ' .. tostring(skipped) } end
+    if not list then return { error = say('Import failed: %s', tostring(skipped)) } end
     local added, kept = 0, 0
     for _, c in ipairs(list) do
         if indexOf(cameras, 'id', c.id) then
@@ -344,16 +346,16 @@ function actions.import()
         end
     end
     store('cameras', cameras)
-    return { message = string.format('%d imported, %d already there, %d unreadable', added, kept, skipped) }
+    return { message = say('%d imported, %d already there, %d unreadable', added, kept, skipped) }
 end
 
 function actions.exportPresets()
     local models = 0
     for _ in pairs(presets) do models = models + 1 end
-    if models == 0 then return { error = 'No saved presets to export' } end -- and never empty an existing file
+    if models == 0 then return { error = say('No saved presets to export') } end -- and never empty an existing file
     local ok = SaveResourceFile(GetCurrentResourceName(), Config.PresetsFile, json.encode(presets, { indent = true }), -1)
-    if not ok then return { error = 'Could not write ' .. Config.PresetsFile } end
-    return { message = 'Presets of ' .. Camera.count(models, 'model') .. ' exported to ' .. Config.PresetsFile }
+    if not ok then return { error = say('Could not write %s', Config.PresetsFile) } end
+    return { message = say('Presets of %s exported to %s', Camera.count(models, 'model'), Config.PresetsFile) }
 end
 
 -- merges: a preset with the same model and name is replaced, all others are kept
@@ -393,8 +395,8 @@ function actions.importPresets()
     local full = 'Preset limit reached (' .. Config.MaxPresets .. ')'
     if added + replaced == 0 then return { error = over > 0 and full or ('No usable presets in ' .. Config.PresetsFile) } end
     store('presets', presets)
-    local note = over > 0 and string.format('. %s: %d left out', full, over) or ''
-    return { message = string.format('Presets: %d added, %d replaced, %d unreadable', added, replaced, skipped) .. note }
+    local note = over > 0 and say('. %s: %d left out', full, over) or ''
+    return { message = say('Presets: %d added, %d replaced, %d unreadable', added, replaced, skipped) .. note }
 end
 
 -- an imported camera gets the prop it sits on; its view is not touched
@@ -419,20 +421,20 @@ function actions.link(data)
     end
     if count == 0 then return end
     store('cameras', cameras)
-    return { message = Camera.count(count, 'imported camera') .. ' matched to props' }
+    return { message = say('%s matched to props', Camera.count(count, 'imported camera')) }
 end
 
 -- same name overwrites. A default is only set by hand: without one, props start from the learned set-up
 function actions.savePreset(data)
     if type(data) ~= 'table' then return end
     local model, p = Camera.text(data.model), Camera.cleanPreset(data.preset)
-    if model == '' or not p then return { error = 'Preset needs a model and a name' } end
+    if model == '' or not p then return { error = say('Preset needs a model and a name') } end
     local list = presets[model] or {}
     local i = indexOf(list, 'name', p.name)
     if not i then
         local total = 0
         for _, other in pairs(presets) do total = total + #other end
-        if total >= Config.MaxPresets then return { error = 'Preset limit reached (' .. Config.MaxPresets .. ')' } end
+        if total >= Config.MaxPresets then return { error = say('Preset limit reached (%d)', Config.MaxPresets) } end
     end
     if i then
         p.default = list[i].default
@@ -443,7 +445,7 @@ function actions.savePreset(data)
     end
     presets[model] = list
     store('presets', presets)
-    return { message = (i and 'Preset overwritten: ' or 'Preset saved: ') .. p.name }
+    return { message = i and say('Preset overwritten: %s', p.name) or say('Preset saved: %s', p.name) }
 end
 
 function actions.deletePreset(data)
@@ -466,9 +468,9 @@ end
 
 function actions.check()
     local lines, total = Camera.check(cameras, 100)
-    if total == 0 then return { message = 'No problems found in ' .. Camera.count(#cameras, 'camera') } end
-    if total > #lines then lines[#lines + 1] = '... and ' .. (total - #lines) .. ' more' end
-    return { export = table.concat(lines, '\n'), message = total .. (total == 1 and ' problem' or ' problems') .. ' found, listed below' }
+    if total == 0 then return { message = say('No problems found in %s', Camera.count(#cameras, 'camera')) } end
+    if total > #lines then lines[#lines + 1] = say('... and %d more', total - #lines) end
+    return { export = table.concat(lines, '\n'), message = say(total == 1 and '1 problem found, listed below' or '%d problems found, listed below', total) }
 end
 
 -- all cameras, or the ticked ones
@@ -487,7 +489,7 @@ end
 function actions.exportByType(data)
     if type(data) ~= 'table' then return end
     local picked = toExport(data)
-    if #picked == 0 then return { error = 'Nothing to export' } end
+    if #picked == 0 then return { error = say('Nothing to export') } end
     local order, files, byFile = {}, {}, {}
     for _, t in ipairs(Config.Types or {}) do order[#order + 1] = t end
     order[#order + 1] = false
@@ -507,20 +509,20 @@ function actions.exportByType(data)
     for _, file in ipairs(files) do
         local part = Camera.export(byFile[file], startAt, ticks(), cameras)
         if not SaveResourceFile(GetCurrentResourceName(), file, part, -1) then
-            return { error = 'Could not write ' .. file }
+            return { error = say('Could not write %s', file) }
         end
         text[#text + 1] = '-- ' .. file .. '\n' .. part
     end
-    return { export = table.concat(text, '\n'), message = Camera.count(#picked, 'camera') .. ' exported to ' .. #files .. ' files: ' .. table.concat(files, ', ') .. startNote(data.startId) }
+    return { export = table.concat(text, '\n'), message = say('%s exported to %d files: %s', Camera.count(#picked, 'camera'), #files, table.concat(files, ', ')) .. startNote(data.startId) }
 end
 
 function actions.export(data)
     if type(data) ~= 'table' then return end
     local picked = toExport(data)
-    if #picked == 0 then return { error = 'Nothing to export' } end
+    if #picked == 0 then return { error = say('Nothing to export') } end
     local text = Camera.export(picked, startId(data.startId), ticks(), cameras)
     SaveResourceFile(GetCurrentResourceName(), Config.ExportFile, text, -1)
-    return { export = text, message = Camera.count(#picked, 'camera') .. ' exported to ' .. Config.ExportFile .. startNote(data.startId) }
+    return { export = text, message = say('%s exported to %s', Camera.count(#picked, 'camera'), Config.ExportFile) .. startNote(data.startId) }
 end
 
 if Config.BypassPermission then print('^3[Quack-CCTVEditor] permission check OFF: every player can use the editor^7') end

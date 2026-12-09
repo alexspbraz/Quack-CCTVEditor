@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+
+- Messages shown in game (notifications and results) can be translated or reworded with `Config.Messages`. Menu buttons and labels stay English. A translation with the wrong placeholders falls back to English.
+
 ## 1.7.0
 
 - **Show cameras on the map**: one map dot per saved camera, coloured by type and named with its name and type.
