@@ -204,7 +204,6 @@ const headed = list => $('byDistance').checked && !$('groupFilter').value && lis
 const opened = new Set() // groups start shut; by name, '' is "No group"
 // a search opens every group, or its matches could not be seen
 const foldable = list => headed(list) && !$('search').value.trim() && !problems
-const unfolded = list => foldable(list) ? list.filter(c => opened.has(c.group || '')) : list
 
 // a wider view must not fold away, and so untick, what was ticked in the narrower one
 function widen() {
@@ -215,7 +214,7 @@ function widen() {
 const allTicked = list => list.length > 0 && list.every(c => selected.has(c.uid))
 
 function exportCount() {
-  const list = unfolded(shown())
+  const list = shown() // closed groups count: Tick all ticks every camera that matches
   $('tickAll').textContent = `Tick all (${list.length})`
   $('tickAll').disabled = !list.length || allTicked(list)
   $('untickAll').disabled = !selected.size
@@ -244,8 +243,8 @@ function renderSaved() {
   renderGroups()
   renderTypes()
   const list = shown()
-  // only what you can see stays ticked, so no button acts on a hidden camera
-  const visible = new Set(unfolded(list).map(c => c.uid))
+  // a camera the filters hide is unticked, so no button acts on one you cannot find; one in a closed group stays
+  const visible = new Set(list.map(c => c.uid))
   for (const uid of selected) if (!visible.has(uid)) selected.delete(uid)
   document.querySelector('[data-tab=saved]').textContent = `My cameras (${cameras.length})`
   exportCount()
@@ -256,7 +255,8 @@ function renderSaved() {
     const head = []
     if (titled && (c.group || '') !== group) {
       const name = group = c.group || ''
-      const title = button(`${name || 'No group'} (${list.filter(x => (x.group || '') === name).length})`,
+      const members = list.filter(x => (x.group || '') === name), ticked = members.filter(x => selected.has(x.uid)).length
+      const title = button(`${name || 'No group'} (${members.length})${ticked ? `, ${ticked} ticked` : ''}`,
         () => { opened.delete(name) || opened.add(name); renderSaved() })
       title.disabled = !folds
       title.setAttribute('aria-expanded', !folds || opened.has(name))
@@ -353,7 +353,7 @@ $('savePreset').onclick = () => send('savePreset', { name: $('presetName').value
 $('search').oninput = widen
 $('blips').onchange = () => send('blips', { on: $('blips').checked })
 $('debug').onchange = () => send('debug', { on: $('debug').checked })
-$('tickAll').onclick = () => { for (const c of unfolded(shown())) selected.add(c.uid); renderSaved() }
+$('tickAll').onclick = () => { for (const c of shown()) selected.add(c.uid); renderSaved() }
 $('untickAll').onclick = () => { selected.clear(); renderSaved() }
 $('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
 const showAction = () => { for (const row of $('ticked').querySelectorAll('[data-action]')) row.hidden = row.dataset.action !== $('tickedAction').value }
