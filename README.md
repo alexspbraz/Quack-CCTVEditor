@@ -343,7 +343,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 
 ### Messages and menu
 
-**Languages.** Every text the editor shows, in game and in the menu, comes from a file in the `locales` folder. `locales/en.lua` lists all of them in English. To add a language, copy it to `locales/<name>.lua` (for example `pt.lua`), change what follows each `=` to your text, and set `Config.Locale = '<name>'`. Keep the `%s` and `%d` markers in the same number and order; a line you leave out, or with other markers, shows in English. Use `Config.Messages` for a few single texts on top of the file. Copy the whole folder, `locales` included, when you update.
+**Languages.** Every text the editor shows, in game and in the menu, comes from a file in the `locales` folder. `locales/en.lua` lists all of them in English. To add a language, copy it to `locales/<name>.lua` (for example `de.lua`), change what follows each `=` to your text, and set `Config.Locale = '<name>'`. Keep the `%s` and `%d` markers in the same number and order; a line you leave out, or with other markers, shows in English. Included: `en` (built in) and `pt-pt` (European Portuguese). Use `Config.Messages` for a few single texts on top of the file. Copy the whole folder, `locales` included, when you update.
 
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
@@ -386,6 +386,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.TypeColours` | 10 colours near the map dots | Any CSS colour | the type tags in the menu list, by type order |
 | `Config.RememberMenu` | `true` | Set false to always start fresh | the menu keeps its tab, sorting, filters and ticked-cameras action |
 | `Config.TypeJobs` | none | Set per type if each kind of place belongs to other jobs | jobs a camera gets with a type: new cameras of it, and ticked cameras that have no jobs (**Type ticked**). Jobs already set are kept |
+| `Config.UpdateCheck` | `{ enabled = true, repo = 'alexspbraz/Quack-CCTVEditor', hours = 12 }` | `enabled = false` to turn off; `repo` is `'owner/name'`; `hours` 1 to 168 | asks GitHub for the latest release now and then and shows a bar in the menu and a console line when a newer one exists. One request to api.github.com, nothing about your server is sent |
 | `Config.Locale` | `'en'` | Set to the name of a file in `locales` | the language: `locales/<name>.lua` gives every text the editor shows, in game and in the menu. `'en'` is the built-in English |
 | `Config.Messages` | empty | Leave empty unless one text needs other wording | single texts on top of the language file (this wins): English text to your text. Key names on screen: `Config.KeyLabels` |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |

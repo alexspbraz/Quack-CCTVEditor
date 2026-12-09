@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (291 texts).
+-- English: every text the editor shows, in game and in the menu (296 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -70,6 +70,7 @@ return {
     ['Debug on. Game default FOV %.1f, Config.DefaultFov %.1f'] = 'Debug on. Game default FOV %.1f, Config.DefaultFov %.1f',
     ['Delete'] = 'Delete',
     ['Down / up'] = 'Down / up',
+    ['Download'] = 'Download',
     ['Drag the view to look, wheel to zoom, keys always move'] = 'Drag the view to look, wheel to zoom, keys always move',
     ['Edit'] = 'Edit',
     ['Editing #%d'] = 'Editing #%d',
@@ -100,7 +101,9 @@ return {
     ['Group ticked'] = 'Group ticked',
     ['Group ticked (%d)'] = 'Group ticked (%d)',
     ['Height'] = 'Height',
+    ['Hide'] = 'Hide',
     ['Hide menu ('] = 'Hide menu (',
+    ['Hide this until the next version'] = 'Hide this until the next version',
     ['Highest tilt'] = 'Highest tilt',
     ['Highest zoom (FOV)'] = 'Highest zoom (FOV)',
     ['How far a viewer may zoom, tilt and turn. Turn is from the saved direction; -180 and 180 is no limit'] = 'How far a viewer may zoom, tilt and turn. Turn is from the saved direction; -180 and 180 is no limit',
@@ -156,6 +159,7 @@ return {
     ['New name'] = 'New name',
     ['New name for ticked cameras'] = 'New name for ticked cameras',
     ['New number'] = 'New number',
+    ['New version %s available (you have %s)'] = 'New version %s available (you have %s)',
     ['Next camera'] = 'Next camera',
     ['Next problem'] = 'Next problem',
     ['No camera props found nearby. Get closer, use Find in world, or start one from your view.'] = 'No camera props found nearby. Get closer, use Find in world, or start one from your view.',
@@ -281,6 +285,7 @@ return {
     ['used for new props'] = 'used for new props',
     ['Users can rotate'] = 'Users can rotate',
     ['Usual view'] = 'Usual view',
+    ['Version %s is available (you have %s): %s'] = 'Version %s is available (you have %s): %s',
     ['View'] = 'View',
     ['View limits'] = 'View limits',
     ['Viewing %s'] = 'Viewing %s',

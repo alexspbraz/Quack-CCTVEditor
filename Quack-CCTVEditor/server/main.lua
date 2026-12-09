@@ -646,6 +646,7 @@ RegisterNetEvent('quackcctv:req', function(action, data, intent)
     pending = nil
     local top = undoStack[#undoStack]
     result.undo = top and top.rev == rev and top.name or false
+    result.update = Updates and Updates.latest or nil
     result.cameras, result.presets, result.intent = cameras, presets, intent
     local raw = GetResourceKvpString('exportTicks')
     result.format = Camera.choices(raw and json.decode(raw))
