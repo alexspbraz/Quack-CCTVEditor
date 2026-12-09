@@ -41,7 +41,7 @@ defaults(Config, {
     AllowTeleport = true, HideHud = true, RateLimit = { burst = 60, perSecond = 5 },
     MaxCameras = 5000, MaxPresets = 1000, MaxBackups = 50, ExportFile = 'export.lua',
     Ace = 'quackcctv', BypassPermission = false, UiScale = 1.0, RotOrder = 2, DefaultFov = 90.0, MinFov = 50.0, MaxFov = 105.0,
-    MinTilt = -50.0, MaxTilt = 0.0, MinTurn = -180.0, MaxTurn = 180.0, DefaultPitch = -25.0, ExportStartId = 1, NumberGap = 10, Messages = {}, TypeJobs = {}, UndoSteps = 5, CheckDistance = 0.5, CheckLines = 100, NearbyMax = 100, RememberMenu = true,
+    MinTilt = -50.0, MaxTilt = 0.0, MinTurn = -180.0, MaxTurn = 180.0, DefaultPitch = -25.0, ExportStartId = 1, NumberGap = 10, Locale = 'en', Messages = {}, TypeJobs = {}, UndoSteps = 5, CheckDistance = 0.5, CheckLines = 100, NearbyMax = 100, RememberMenu = true,
     TypeColours = { '#e03232', '#71cb72', '#5db6e5', '#f0c800', '#f2a02b', '#a083ff', '#9be37a', '#8fd0f0', '#e66dc3', '#e87b7b' }, DefaultJobs = {},
     Types = { 'Robberies', 'Police department', 'Courthouse', 'Hospital', 'Prison', 'Bank', 'Jewelry store', 'Store', 'Gas station', 'Government', 'Other' },
     ImportFile = 'cctv.lua', CamerasFile = 'cameras.json', PresetsFile = 'presets.json', ImportNoLearn = { '24/7' }, LinkDistance = 3.0,
@@ -57,6 +57,24 @@ defaults(Config, {
         'ch_prop_ch_cctv_cam_01a', 'ch_prop_ch_cctv_cam_02a', 'tr_prop_tr_cctv_cam_01a',
     },
 })
+-- Config.Locale: locales/<name>.lua gives the texts in another language. 'en' is the built-in English.
+-- Config.Messages is added on top, so a line there wins over the file.
+local function loadLocale()
+    local name = Config.Locale
+    if type(name) ~= 'string' or name == '' or name == 'en' then return end
+    if not name:match('^[%w_%-]+$') then return print('[Quack-CCTVEditor] Config.Locale must be a file name without a path: ' .. tostring(name)) end
+    local text = LoadResourceFile(GetCurrentResourceName(), 'locales/' .. name .. '.lua')
+    local chunk = text and load(text, 'locales/' .. name .. '.lua', 't', {})
+    local ok, list = pcall(chunk or function() end)
+    if not ok or type(list) ~= 'table' then
+        return print('[Quack-CCTVEditor] locales/' .. name .. '.lua not found or not readable: English is used')
+    end
+    Config.Messages = type(Config.Messages) == 'table' and Config.Messages or {}
+    for k, v in pairs(list) do
+        if type(k) == 'string' and type(v) == 'string' and Config.Messages[k] == nil then Config.Messages[k] = v end
+    end
+end
+loadLocale()
 Config.Blips = type(Config.Blips) == 'table' and Config.Blips or {}
 defaults(Config.Blips, { sprite = 1, scale = 0.7, colours = { 1, 2, 3, 5, 17, 7, 11, 12, 8, 6 }, noType = 4, shortRange = true })
 if type(Config.Blips.colours) ~= 'table' or #Config.Blips.colours == 0 then Config.Blips.colours = { 1 } end

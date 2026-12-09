@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0
+
+- Languages are files: `Config.Locale = 'pt'` loads `locales/pt.lua`. `locales/en.lua` lists every text (copy it to start a new language). `Config.Messages` stays for single texts and wins over the file. Replaces `messages-template.lua`.
+
 ## 2.3.1
 
 - New cameras show up in My cameras: their group opens by itself, and if the search or a filter hides a new camera you get a note saying so.
