@@ -110,12 +110,14 @@ Config.Types = {
     'Store', 'Gas station', 'Government', 'Other',
 }
 
--- the messages shown in game, in your language. Key = the English text exactly as in the code, value = your text.
--- Keep the %s / %d markers (the same number of them, in the same order). Wrong ones fall back to English.
--- Words for counts: 'camera' / 'cameras', 'model' / 'models', 'imported camera(s)', 'camera prop(s)'.
--- The menu's own buttons and labels stay English.
+-- every text the editor shows: the messages in game and the menu's buttons, labels, hints and placeholders.
+-- Key = the English text exactly as it is now, value = your text. messages-template.lua next to this file lists
+-- all of them: copy the lines you want here and change what follows the =.
+-- Keep the %s / %d markers (the same number of them, in the same order); a text with a different number of
+-- them is ignored and the English one is shown. Counts use the words 'camera' / 'cameras' (and 'model',
+-- 'preset', 'camera prop'...), as in the template. The key names shown on screen are Config.KeyLabels.
 -- [default: empty = English] Fill in to translate, for example:
---   Config.Messages = { ['Camera saved'] = 'Cámara guardada', ['camera'] = 'cámara', ['cameras'] = 'cámaras' }
+--   Config.Messages = { ['Camera saved'] = 'Cámara guardada', ['My cameras (%d)'] = 'Mis cámaras (%d)', ['camera'] = 'cámara', ['cameras'] = 'cámaras' }
 Config.Messages = {}
 
 -- Check cameras: which problems are looked for, how close two cameras may be, and how many lines are listed

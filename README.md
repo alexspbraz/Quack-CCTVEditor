@@ -384,7 +384,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.TypeColours` | 10 colours near the map dots | Any CSS colour | the type tags in the menu list, by type order |
 | `Config.RememberMenu` | `true` | Set false to always start fresh | the menu keeps its tab, sorting, filters and ticked-cameras action |
 | `Config.TypeJobs` | none | Set per type if each kind of place belongs to other jobs | jobs a camera gets with a type: new cameras of it, and ticked cameras that have no jobs (**Type ticked**). Jobs already set are kept |
-| `Config.Messages` | empty (English) | Fill in to translate the messages shown in game | English message text to your text; see the comment in `config.lua`. Menu buttons and labels stay English |
+| `Config.Messages` | empty (English) | Fill in to translate or reword | every text the editor shows, in game and in the menu: English text to your text. Copy the lines you want from `messages-template.lua`, keep the `%s` / `%d` markers. Key names on screen: `Config.KeyLabels` |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
 | `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |
 | `Config.DefaultJobs` | empty | Set if most cameras belong to the same jobs | jobs every new camera starts with |

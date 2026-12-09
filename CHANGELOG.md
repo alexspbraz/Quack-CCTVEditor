@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0
+
+- The menu is translatable: buttons, labels, hints, placeholders and lists now go through `Config.Messages`, like the in-game messages. `messages-template.lua` lists all 289 texts, ready to copy into `config.lua`.
+
 ## 2.2.0
 
 - More settings in `config.lua`: `Config.Checks`, `CheckDistance`, `CheckLines`, `UndoSteps`, `NearbyMax`, `Blips` (sprite, size, colours), `TypeColours`, `RememberMenu`. Each has a fallback, so an older `config.lua` keeps working.

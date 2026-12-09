@@ -2,6 +2,33 @@ const $ = id => document.getElementById(id)
 const send = (type, data = {}) => fetch(`https://${GetParentResourceName()}/ui`, { method: 'POST', body: JSON.stringify({ type, ...data }) })
 
 let panelKey = 'Tab', teleport = true
+
+// Menu texts. The English text is the key: Config.Messages can give another text for it, with %s and %d
+// standing for the values in order. A translation with another number of them is ignored.
+let messages = {}
+function t(text, ...args) {
+  const count = s => (s.match(/%[sd]/g) || []).length
+  const custom = messages[text]
+  const out = typeof custom === 'string' && count(custom) === count(text) ? custom : text
+  let i = 0
+  return out.replace(/%[sd]/g, () => (i < args.length ? args[i++] : ''))
+}
+// the texts written in index.html: text, placeholders, tooltips and labels, translated once
+let staticDone = false
+function translateStatic() {
+  if (staticDone) return
+  staticDone = true
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while (walker.nextNode()) nodes.push(walker.currentNode)
+  for (const node of nodes) {
+    const key = node.nodeValue.trim()
+    if (key && typeof messages[key] === 'string') node.nodeValue = node.nodeValue.replace(key, t(key))
+  }
+  for (const node of document.querySelectorAll('[title],[placeholder],[aria-label]')) {
+    for (const attr of ['title', 'placeholder', 'aria-label']) if (node.hasAttribute(attr)) node.setAttribute(attr, t(node.getAttribute(attr)))
+  }
+}
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
 // the menu's own settings survive a restart of the game: tab, sorting, filters, the action for ticked cameras
@@ -44,20 +71,22 @@ function el(tag, props = {}, ...children) {
   node.append(...children)
   return node
 }
-const button = (text, onclick) => el('button', { textContent: text, onclick })
+const button = (text, onclick) => el('button', { textContent: t(text), onclick })
 // two clicks to delete: the game browser has no reliable confirm()
 function danger(text, run) {
   const b = button(text, () => {
     if (b.classList.contains('armed')) return run()
     b.classList.add('armed')
-    b.textContent = 'Sure?'
+    b.textContent = t('Sure?')
   })
   b.classList.add('danger')
-  b.title = 'Delete'
+  b.title = t('Delete')
   return b
 }
 
-for (const [section, field, text, step, half, min, max] of fields) {
+function buildFields() {
+for (const [section, field, key, step, half, min, max] of fields) {
+  const text = t(key)
   const range = el('input', { type: 'range', step })
   const number = el('input', { type: 'number', step })
   range.onpointerup = () => range.blur() // so the arrow keys go back to the camera
@@ -65,11 +94,12 @@ for (const [section, field, text, step, half, min, max] of fields) {
   number.setAttribute('aria-label', text)
   range.oninput = () => { number.value = range.value; send('set', { field, value: Number(range.value) }) }
   number.onchange = () => { if (number.value !== '') send('set', { field, value: Number(number.value) }) }
-  const reset = el('button', { className: 'icon', title: 'Reset ' + text, onclick: () => send('reset', { field }) })
-  reset.setAttribute('aria-label', 'Reset ' + text)
+  const reset = el('button', { className: 'icon', title: t('Reset %s', text), onclick: () => send('reset', { field }) })
+  reset.setAttribute('aria-label', t('Reset %s', text))
   reset.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v5h5"/></svg>'
   $(section).append(el('div', { className: 'row slider' }, el('span', { textContent: text }), range, number, reset))
   inputs[field] = { range, number, half, min, max, digits: step < 0.1 ? 2 : 1 } // one format per kind of value
+}
 }
 
 const f = (n, d = 2) => Number(n).toFixed(d)
@@ -96,23 +126,23 @@ function renderSession() {
   $('lists').hidden = !!session && !session.preview
   $('stop').hidden = !(session && session.preview)
   $('stepper').hidden = !session || !cameras.length
-  $('stepBack').textContent = problems ? '\u2039 Previous problem' : '\u2039 Previous camera'
-  $('stepOn').textContent = problems ? 'Next problem \u203a' : 'Next camera \u203a'
-  $('mode').textContent = session && session.preview ? 'Viewing ' + (session.id ? '#' + session.id : session.label || '') : session ? (session.id ? `Editing #${session.id}` : session.uid ? 'Editing a saved camera' : 'New camera') + (session.dirty ? ', not saved' : '') : ''
+  $('stepBack').textContent = '\u2039 ' + t(problems ? 'Previous problem' : 'Previous camera')
+  $('stepOn').textContent = t(problems ? 'Next problem' : 'Next camera') + ' \u203a'
+  $('mode').textContent = session && session.preview ? t('Viewing %s', session.id ? '#' + session.id : session.label || '') : session ? (session.id ? t('Editing #%d', session.id) : session.uid ? t('Editing a saved camera') : t('New camera')) + (session.dirty ? t(', not saved') : '') : ''
   for (const b of document.querySelectorAll('[data-step]')) {
     b.disabled = !!(session && session.dirty && !session.preview)
-    b.title = b.disabled ? 'Unsaved changes: use Save + next, or More > Undo all changes' : ''
+    b.title = b.disabled ? t('Unsaved changes: use Save + next, or More > Undo all changes') : ''
   }
   if (!session) return renderLists()
   const c = session.cam, o = session.origin
-  $('info').textContent = session.model || 'No prop'
-  $('source').textContent = session.source ? `Started from: ${session.source}` : ''
-  $('details').textContent = `Camera ${f(c.x, 3)}, ${f(c.y, 3)}, ${f(c.z, 3)}. Prop ${f(o.x, 3)}, ${f(o.y, 3)}, ${f(o.z, 3)}, rotation ${f(o.rx || 0)}, ${f(o.ry || 0)}, ${f(o.h)}`
+  $('info').textContent = session.model || t('No prop')
+  $('source').textContent = session.source ? t('Started from: %s', session.source) : ''
+  $('details').textContent = t('Camera %s, %s, %s. Prop %s, %s, %s, rotation %s, %s, %s', f(c.x, 3), f(c.y, 3), f(c.z, 3), f(o.x, 3), f(o.y, 3), f(o.z, 3), f(o.rx || 0), f(o.ry || 0), f(o.h))
   $('hudValues').replaceChildren(...[['Turn', f(c.rz, 1)], ['Tilt', f(c.rx, 1)], ['Zoom', f(c.fov, 1)], ['Height', f(session.offset.z, 2)]]
-    .map(([name, value]) => el('span', {}, name, el('b', { textContent: value }))))
+    .map(([name, value]) => el('span', {}, t(name), el('b', { textContent: value }))))
   const differs = Math.abs(c.fov - defaultFov) > 0.05
   $('fovWarn').hidden = !differs
-  $('fovWarn').textContent = `Zoom ${f(c.fov, 1)} differs from the default ${f(defaultFov, 1)}. The export adds a fov field, and your CCTV script shows it only if it reads it.`
+  $('fovWarn').textContent = t('Zoom %s differs from the default %s. The export adds a fov field, and your CCTV script shows it only if it reads it.', f(c.fov, 1), f(defaultFov, 1))
   const values = { ox: session.offset.x, oy: session.offset.y, oz: session.offset.z, rx: c.rx, ry: c.ry, rz: c.rz, fov: c.fov, minFov: c.minFov, maxFov: c.maxFov, minTilt: c.minTilt, maxTilt: c.maxTilt, minTurn: c.minTurn, maxTurn: c.maxTurn }
   for (const [field, { range, number, half, min, max, digits }] of Object.entries(inputs)) {
     if (document.activeElement !== range) {
@@ -128,7 +158,7 @@ function renderSession() {
   if (document.activeElement !== $('jobs')) $('jobs').value = jobsText(session.jobs)
   $('canRotate').checked = c.canRotate
   $('isOnline').checked = session.isOnline
-  $('view').textContent = session.viewing ? 'Normal view' : 'Camera view'
+  $('view').textContent = t(session.viewing ? 'Normal view' : 'Camera view')
   $('modelPresets').hidden = !session.model
   $('move').hidden = !session.viewing
   $('sessionPresets').replaceChildren(...presetRows(session.model, true))
@@ -149,30 +179,30 @@ function presetRow(model, p, inSession) {
   }
   const used = auto ? !hasDefault : p.default
   if (!inSession && used) buttons.append(button('Add all nearby', () => send('applyAll', { model })))
-  const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
-  const title = auto ? 'Usual view' : p.name
-  const from = auto ? 'Average of ' + [p.count && count(p.count, 'saved camera'), p.presetCount && count(p.presetCount, 'preset')].filter(Boolean).join(' and ') : ''
-  const zoom = p.minFov ? `, from ${f(p.minFov, 1)} to ${f(p.maxFov, 1)}` : ''
+  const count = (n, word) => `${n} ${t(n === 1 ? word : word + 's')}`
+  const title = auto ? t('Usual view') : p.name
+  const from = auto ? t('Average of %s', [p.count && count(p.count, 'saved camera'), p.presetCount && count(p.presetCount, 'preset')].filter(Boolean).join(t(' and '))) : ''
+  const zoom = p.minFov ? t(', from %s to %s', f(p.minFov, 1), f(p.maxFov, 1)) : ''
   return el('li', {}, el('b', { textContent: title }),
-    el('small', { textContent: [inSession ? '' : model, used ? 'used for new props' : ''].filter(Boolean).join(', ') }),
+    el('small', { textContent: [inSession ? '' : model, used ? t('used for new props') : ''].filter(Boolean).join(', ') }),
     ...(from ? [el('small', { textContent: from })] : []),
-    el('small', { textContent: `Turn ${f(p.headingOffset, 1)}, tilt ${f(p.pitch, 1)}, roll ${f(p.roll, 1)}, zoom ${f(p.fov, 1)}${zoom}. Offset ${f(p.offset.x)}, ${f(p.offset.y)}, ${f(p.offset.z)}` }), buttons)
+    el('small', { textContent: t('Turn %s, tilt %s, roll %s, zoom %s%s. Offset %s, %s, %s', f(p.headingOffset, 1), f(p.pitch, 1), f(p.roll, 1), f(p.fov, 1), zoom, f(p.offset.x), f(p.offset.y), f(p.offset.z)) }), buttons)
 }
 
 // one click loads a preset
 function renderQuick(model) {
   const list = [
     ...(learned[model] ? [button('Usual view', () => send('applyPreset', { learned: true }))] : []),
-    ...(presets[model] || []).map(p => button(p.default ? p.name + ' (default)' : p.name, () => send('applyPreset', { name: p.name }))),
+    ...(presets[model] || []).map(p => button(p.default ? t('%s (default)', p.name) : p.name, () => send('applyPreset', { name: p.name }))),
   ]
-  $('quick').replaceChildren(el('span', { textContent: 'Presets' }),
-    ...(list.length ? list : [el('small', { textContent: model ? 'None for this model yet' : 'No prop attached' })]))
+  $('quick').replaceChildren(el('span', { textContent: t('Presets') }),
+    ...(list.length ? list : [el('small', { textContent: t(model ? 'None for this model yet' : 'No prop attached') })]))
 }
 
 const presetRows = (model, inSession) =>
   [...(learned[model] ? [learned[model]] : []), ...(presets[model] || [])].map(p => presetRow(model, p, inSession))
 
-const empty = text => el('li', { className: 'empty', textContent: text })
+const empty = text => el('li', { className: 'empty', textContent: t(text) })
 
 const ordered = () => [...cameras].sort($('byDistance').checked ? (a, b) => a.near - b.near : (a, b) => (a.id || 1e9) - (b.id || 1e9))
 
@@ -202,15 +232,15 @@ function renderTypes() {
   const was = $('typeFilter').value || wanted.type, wasMove = $('moveType').value, wasNew = $('newType').value
   wanted.type = ''
   const count = t => cameras.filter(c => c.type === t).length
-  const choices = first => [el('option', { value: '', textContent: first }), ...types.map(t => el('option', { value: t, textContent: t }))]
+  const choices = first => [el('option', { value: '', textContent: t(first) }), ...types.map(t => el('option', { value: t, textContent: t }))]
   $('type').replaceChildren(...choices('None'))
   $('moveType').replaceChildren(...choices('No type (removes)'))
   $('moveType').value = wasMove
   $('newType').replaceChildren(...choices('No type'))
   $('newType').value = wasNew
-  $('typeFilter').replaceChildren(el('option', { value: '', textContent: 'All types' }),
+  $('typeFilter').replaceChildren(el('option', { value: '', textContent: t('All types') }),
     ...types.map(t => el('option', { value: t, textContent: `${t} (${count(t)})` })),
-    el('option', { value: '\n', textContent: 'No type' }))
+    el('option', { value: '\n', textContent: t('No type') }))
   $('typeFilter').value = was
   if ($('typeFilter').selectedIndex < 0) $('typeFilter').value = ''
   $('type').value = session && session.type || ''
@@ -221,9 +251,9 @@ function renderGroups() {
   wanted.group = ''
   $('groups').replaceChildren(...names.map(name => el('option', { value: name })))
   const count = name => cameras.filter(c => c.group === name).length
-  $('groupFilter').replaceChildren(el('option', { value: '', textContent: 'All groups' }),
+  $('groupFilter').replaceChildren(el('option', { value: '', textContent: t('All groups') }),
     ...names.map(name => el('option', { value: name, textContent: `${name} (${count(name)})` })),
-    ...(names.length ? [el('option', { value: '\n', textContent: 'No group' })] : []))
+    ...(names.length ? [el('option', { value: '\n', textContent: t('No group') })] : []))
   $('groupFilter').value = was
   if ($('groupFilter').selectedIndex < 0) $('groupFilter').value = ''
 }
@@ -245,28 +275,28 @@ const allTicked = list => list.length > 0 && list.every(c => selected.has(c.uid)
 
 function exportCount() {
   const list = shown() // closed groups count: Tick all ticks every camera that matches
-  $('tickAll').textContent = `Tick all (${list.length})`
+  $('tickAll').textContent = t('Tick all (%d)', list.length)
   $('tickAll').disabled = !list.length || allTicked(list)
   $('untickAll').disabled = !selected.size
-  $('exportSelected').textContent = `Export ticked (${selected.size})`
+  $('exportSelected').textContent = t('Export ticked (%d)', selected.size)
   $('exportSelected').disabled = !selected.size
   $('exportSelected').hidden = !selected.size // one Export button until something is ticked
-  $('tickedTitle').textContent = `${selected.size} ticked: set`
+  $('tickedTitle').textContent = t('%d ticked: set', selected.size)
   $('ticked').hidden = !selected.size // nothing to act on, nothing to show
   $('exportAll').disabled = !cameras.length
   $('undo').disabled = !undo
-  $('undo').textContent = undo ? `Undo ${undo}` : 'Undo'
+  $('undo').textContent = undo ? t('Undo %s', undo) : t('Undo')
   $('exportByType').disabled = !cameras.length
-  $('jobsTicked').textContent = `Jobs ticked (${selected.size})`
+  $('jobsTicked').textContent = t('Jobs ticked (%d)', selected.size)
   $('jobsTicked').disabled = !selected.size
-  $('move2group').textContent = `Group ticked (${selected.size})`
+  $('move2group').textContent = t('Group ticked (%d)', selected.size)
   $('move2group').disabled = !selected.size
-  $('move2type').textContent = `Type ticked (${selected.size})`
+  $('move2type').textContent = t('Type ticked (%d)', selected.size)
   $('move2type').disabled = !selected.size
-  $('rename').textContent = `Name ticked (${selected.size})`
+  $('rename').textContent = t('Name ticked (%d)', selected.size)
   $('rename').disabled = !selected.size
   $('rename').classList.remove('armed')
-  $('numberGroups').textContent = 'Number by type'
+  $('numberGroups').textContent = t('Number by type')
   $('numberGroups').disabled = !cameras.some(c => c.group || c.type)
   $('numberGroups').classList.remove('armed')
 }
@@ -278,7 +308,7 @@ function renderSaved() {
   // a camera the filters hide is unticked, so no button acts on one you cannot find; one in a closed group stays
   const visible = new Set(list.map(c => c.uid))
   for (const uid of selected) if (!visible.has(uid)) selected.delete(uid)
-  document.querySelector('[data-tab=saved]').textContent = `My cameras (${cameras.length})`
+  document.querySelector('[data-tab=saved]').textContent = t('My cameras (%d)', cameras.length)
   exportCount()
   // in distance order a group's cameras are together, so it is named once above them
   const titled = headed(list), folds = foldable(list)
@@ -288,11 +318,11 @@ function renderSaved() {
     if (titled && (c.group || '') !== group) {
       const name = group = c.group || ''
       const members = list.filter(x => (x.group || '') === name), ticked = members.filter(x => selected.has(x.uid)).length
-      const title = button(`${name || 'No group'} (${members.length})${ticked ? `, ${ticked} ticked` : ''}`,
+      const title = button(t('%s (%d)', name || t('No group'), members.length) + (ticked ? t(', %d ticked', ticked) : ''),
         () => { opened.delete(name) || opened.add(name); renderSaved() })
       title.disabled = !folds
       title.setAttribute('aria-expanded', !folds || opened.has(name))
-      const all = el('input', { type: 'checkbox', checked: ticked === members.length, title: 'Tick or untick every camera of this group', ariaLabel: 'Tick the group' })
+      const all = el('input', { type: 'checkbox', checked: ticked === members.length, title: t('Tick or untick every camera of this group'), ariaLabel: t('Tick the group') })
       all.indeterminate = ticked > 0 && ticked < members.length
       all.onchange = () => { for (const x of members) all.checked ? selected.add(x.uid) : selected.delete(x.uid); renderSaved() }
       head.push(el('li', { className: 'heading' }, all, title))
@@ -300,26 +330,26 @@ function renderSaved() {
     if (folds && !opened.has(c.group || '')) return head
     const box = el('input', { type: 'checkbox', checked: selected.has(c.uid) })
     box.onchange = () => { box.checked ? selected.add(c.uid) : selected.delete(c.uid); exportCount() }
-    const notes = [c.label || 'No name', c.isOnline ? 'online' : 'offline', c.model || 'no prop matched yet', c.group ? 'group ' + c.group : '', c.jobs ? 'jobs ' + jobsText(c.jobs) : '', c.auto ? 'not learned from yet' : ''].filter(Boolean).join(', ')
-    const tags = [titled || $('groupFilter').value ? '' : c.group, c.auto ? 'to redo' : '', c.model ? '' : 'no prop', problems && problems.get(c.uid)?.why].filter(Boolean).join(', ')
+    const notes = [c.label || t('No name'), t(c.isOnline ? 'online' : 'offline'), c.model || t('no prop matched yet'), c.group ? t('group %s', c.group) : '', c.jobs ? t('jobs %s', jobsText(c.jobs)) : '', c.auto ? t('not learned from yet') : ''].filter(Boolean).join(', ')
+    const tags = [titled || $('groupFilter').value ? '' : c.group, c.auto ? t('to redo') : '', c.model ? '' : t('no prop'), problems && problems.get(c.uid)?.why].filter(Boolean).join(', ')
     return [...head, el('li', { className: 'line' },
       el('label', { className: 'title', title: notes }, box, el('span', { className: c.isOnline ? 'dot' : 'dot off' }),
-        el('span', { className: 'number', textContent: c.id || 'new' }), el('span', { className: 'name' }, el('b', { textContent: c.label || 'No name' }), ...(c.type ? [Object.assign(el('i', { className: 'chip', textContent: c.type }), { style: `background:${typeColour(c.type)}` })] : []), ...(tags ? [el('small', { textContent: tags })] : []))),
-      el('div', { className: 'buttons' }, ...(problems?.get(c.uid)?.kinds?.number ? [Object.assign(button('Renumber', () => send('fixNumber', { uid: c.uid })), { title: 'Gives it a free number (in its type\'s gap if it has a type)' })] : []), button('Edit', () => send('edit', { uid: c.uid, go: true })),
+        el('span', { className: 'number', textContent: c.id || t('new') }), el('span', { className: 'name' }, el('b', { textContent: c.label || t('No name') }), ...(c.type ? [Object.assign(el('i', { className: 'chip', textContent: c.type }), { style: `background:${typeColour(c.type)}` })] : []), ...(tags ? [el('small', { textContent: tags })] : []))),
+      el('div', { className: 'buttons' }, ...(problems?.get(c.uid)?.kinds?.number ? [Object.assign(button('Renumber', () => send('fixNumber', { uid: c.uid })), { title: t('Gives it a free number (in its type\'s gap if it has a type)') })] : []), button('Edit', () => send('edit', { uid: c.uid, go: true })),
         button('View', () => send('edit', { uid: c.uid, preview: true, go: true })),
         ...(teleport ? [button('Go to', () => send('teleport', { uid: c.uid }))] : []),
         danger('\u00d7', () => { selected.delete(c.uid); send('delete', { uid: c.uid }) })))]
   }) : [empty(cameras.length ? 'Nothing matches the search' : 'Nothing saved yet. Use Import below, or save a camera.')]))
-  for (const b of $('saved').querySelectorAll('.danger')) b.setAttribute('aria-label', 'Delete')
+  for (const b of $('saved').querySelectorAll('.danger')) b.setAttribute('aria-label', t('Delete'))
 }
 
 // on its own: a scan every few seconds must not rebuild the other lists and undo a "Sure?"
 function renderNearby() {
   $('nearby').replaceChildren(...(nearby.length ? nearby.map(n => el('li', {
     className: 'line',
-    title: `At ${f(n.origin.x)}, ${f(n.origin.y)}, ${f(n.origin.z)}` + (n.hash !== undefined ? `, hash ${n.hash}` : ''),
+    title: t('At %s, %s, %s', f(n.origin.x), f(n.origin.y), f(n.origin.z)) + (n.hash !== undefined ? t(', hash %s', n.hash) : ''),
   },
-    el('span', { className: 'title' }, el('b', { textContent: `${n.model || 'map point'} (${f(n.distance, 1)} m)` })),
+    el('span', { className: 'title' }, el('b', { textContent: t('%s (%s m)', n.model || t('map point'), f(n.distance, 1)) })),
     el('div', { className: 'buttons' }, button('Edit', () => send('edit', { key: n.key })),
       button('View', () => send('edit', { key: n.key, preview: true }))))) : [empty('No camera props found nearby. Get closer, use Find in world, or start one from your view.')]))
 }
@@ -361,7 +391,7 @@ $('rename').onclick = () => {
   if (!$('newName').value.trim()) return $('newName').focus()
   if (!$('rename').classList.contains('armed')) {
     $('rename').classList.add('armed')
-    $('rename').textContent = `Replace ${selected.size} name${selected.size === 1 ? '' : 's'}?`
+    $('rename').textContent = t(selected.size === 1 ? 'Replace %d name?' : 'Replace %d names?', selected.size)
     return
   }
   send('rename', { uids: [...selected], name: $('newName').value })
@@ -371,7 +401,7 @@ $('newName').oninput = exportCount
 $('numberGroups').onclick = () => {
   if (!$('numberGroups').classList.contains('armed')) {
     $('numberGroups').classList.add('armed')
-    $('numberGroups').textContent = 'Replace the numbers of typed and grouped cameras?'
+    $('numberGroups').textContent = t('Replace the numbers of typed and grouped cameras?')
     return
   }
   selected.clear()
@@ -401,7 +431,7 @@ $('limitsTicked').onclick = () => {
     const v = $('lim' + f).value.trim()
     if (v !== '' && Number.isFinite(Number(v))) limits[f[0].toLowerCase() + f.slice(1)] = Number(v)
   }
-  if (!Object.keys(limits).length) return toast('Type at least one limit first')
+  if (!Object.keys(limits).length) return toast(t('Type at least one limit first'))
   send('setLimits', { uids: [...selected], limits })
 }
 $('checkCameras').onclick = () => send('check')
@@ -471,7 +501,7 @@ let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
-  config: m => { applyLook(m); types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
+  config: m => { applyLook(m); if (!staticDone) { messages = m.messages || {}; buildFields(); translateStatic() } types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = t('Zoom (FOV): editor default %s, game default %s', f(m.defaultFov, 1), f(m.gameFov, 1)); if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
   data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; undo = m.undo || false; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too
@@ -482,7 +512,7 @@ const handlers = {
     problems = list.length ? new Map(list.map(p => [p.uid, p])) : null
     $('problemBar').hidden = !list.length
     send('problemsOn', { on: !!problems })
-    $('problemText').textContent = `${list.length} ${list.length === 1 ? 'camera has' : 'cameras have'} a problem`
+    $('problemText').textContent = list.length === 1 ? t('1 camera has a problem') : t('%d cameras have a problem', list.length)
     renderSaved()
   },
   export: m => { $('output').value = m.text; $('result').hidden = false; $('result').scrollIntoView() },
