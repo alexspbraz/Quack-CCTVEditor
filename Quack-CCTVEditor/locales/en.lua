@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (296 texts).
+-- English: every text the editor shows, in game and in the menu (294 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -22,6 +22,7 @@ return {
     ['%s (%s m)'] = '%s (%s m)',
     ['%s (default)'] = '%s (default)',
     ['%s added'] = '%s added',
+    ['%s available'] = '%s available',
     ['%s exported to %d files: %s'] = '%s exported to %d files: %s',
     ['%s exported to %s'] = '%s exported to %s',
     ['%s left without a type'] = '%s left without a type',
@@ -70,7 +71,6 @@ return {
     ['Debug on. Game default FOV %.1f, Config.DefaultFov %.1f'] = 'Debug on. Game default FOV %.1f, Config.DefaultFov %.1f',
     ['Delete'] = 'Delete',
     ['Down / up'] = 'Down / up',
-    ['Download'] = 'Download',
     ['Drag the view to look, wheel to zoom, keys always move'] = 'Drag the view to look, wheel to zoom, keys always move',
     ['Edit'] = 'Edit',
     ['Editing #%d'] = 'Editing #%d',
@@ -101,9 +101,7 @@ return {
     ['Group ticked'] = 'Group ticked',
     ['Group ticked (%d)'] = 'Group ticked (%d)',
     ['Height'] = 'Height',
-    ['Hide'] = 'Hide',
     ['Hide menu ('] = 'Hide menu (',
-    ['Hide this until the next version'] = 'Hide this until the next version',
     ['Highest tilt'] = 'Highest tilt',
     ['Highest zoom (FOV)'] = 'Highest zoom (FOV)',
     ['How far a viewer may zoom, tilt and turn. Turn is from the saved direction; -180 and 180 is no limit'] = 'How far a viewer may zoom, tilt and turn. Turn is from the saved direction; -180 and 180 is no limit',

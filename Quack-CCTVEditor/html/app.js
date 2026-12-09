@@ -501,7 +501,7 @@ let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
-  config: m => { applyLook(m); if (!staticDone) { messages = m.messages || {}; buildFields(); translateStatic() } types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = t('Zoom (FOV): editor default %s, game default %s', f(m.defaultFov, 1), f(m.gameFov, 1)); if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
+  config: m => { if (m.version) $('ver').textContent = 'v' + String(m.version).replace(/^v/, ''); applyLook(m); if (!staticDone) { messages = m.messages || {}; buildFields(); translateStatic() } types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = t('Zoom (FOV): editor default %s, game default %s', f(m.defaultFov, 1), f(m.gameFov, 1)); if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
   data: m => { format = Object.values(m.format || {}); renderFormat(); const had = new Set(cameras.map(c => c.uid)); cameras = Object.values(m.cameras || {}); const fresh = had.size ? cameras.filter(c => !had.has(c.uid)) : []; for (const c of fresh) opened.add(c.group || ''); /* new cameras must not sit under a closed heading */
@@ -512,13 +512,12 @@ const handlers = {
   nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
   session: m => { session = m.session || null; renderSession() },
   update: m => {
-    const u = m.update
-    const hidden = (() => { try { return localStorage.getItem('quackcctv.dismissed') } catch { return null } })()
-    $('updateBar').hidden = !u || hidden === u.version
+    const u = m.update, b = $('updateBadge')
+    b.hidden = !u
     if (!u) return
-    $('updateText').textContent = t('New version %s available (you have %s)', u.version, u.current)
-    $('updateOpen').onclick = () => (window.invokeNative ? window.invokeNative('openUrl', u.url) : window.open(u.url, '_blank'))
-    $('updateHide').onclick = () => { $('updateBar').hidden = true; try { localStorage.setItem('quackcctv.dismissed', u.version) } catch {} }
+    b.textContent = t('%s available', 'v' + u.version)
+    b.title = t('New version %s available (you have %s)', u.version, u.current)
+    b.onclick = () => (window.invokeNative ? window.invokeNative('openUrl', u.url) : window.open(u.url, '_blank'))
   },
   problems: m => {
     const list = Object.values(m.list || {})
