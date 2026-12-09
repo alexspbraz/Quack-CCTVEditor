@@ -585,7 +585,17 @@ local function angle(v)
     return s == '-0.0' and '0.0' or s
 end
 
-function Camera.count(n, word) return n .. ' ' .. word .. (n == 1 and '' or 's') end
+-- a menu message: the English template, or the one set for it in Config.Messages. A translation that
+-- does not fit its values falls back to English instead of failing
+function Camera.say(text, ...)
+    local custom = type(Config.Messages) == 'table' and Config.Messages[text]
+    if type(custom) == 'string' then
+        local ok, out = pcall(string.format, custom, ...)
+        if ok then return out end
+    end
+    return string.format(text, ...)
+end
+function Camera.count(n, word) return n .. ' ' .. Camera.say(n == 1 and word or word .. 's') end
 
 local function quote(s)
     return '"' .. s:gsub('\\', '\\\\'):gsub('"', '\\"') .. '"'
@@ -704,13 +714,13 @@ function Camera.check(list, cap)
         total = total + 1
         if #lines < cap then lines[#lines + 1] = text end
     end
-    local function name(c) return (c.id and ('#' .. c.id .. ' ') or '') .. (c.label ~= '' and c.label or 'no name') end
+    local function name(c) return (c.id and ('#' .. c.id .. ' ') or '') .. (c.label ~= '' and c.label or Camera.say('no name')) end
     local byId = {}
     for _, c in ipairs(list) do
-        if c.label == '' then add('No name: ' .. name(c)) end
+        if c.label == '' then add(Camera.say('No name: %s', name(c))) end
         if c.id then
             local other = byId[c.id]
-            if other then add('Same number ' .. c.id .. ': ' .. name(other) .. ' and ' .. name(c)) else byId[c.id] = c end
+            if other then add(Camera.say('Same number %d: %s and %s', c.id, name(other), name(c))) else byId[c.id] = c end
         end
     end
     for i = 1, #list do
@@ -718,7 +728,7 @@ function Camera.check(list, cap)
         for j = i + 1, #list do
             local b = list[j]
             local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
-            if dx * dx + dy * dy + dz * dz < 0.25 then add('Same place: ' .. name(a) .. ' and ' .. name(b)) end
+            if dx * dx + dy * dy + dz * dz < 0.25 then add(Camera.say('Same place: %s and %s', name(a), name(b))) end
         end
     end
     return lines, total

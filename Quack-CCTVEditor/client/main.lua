@@ -1,4 +1,5 @@
 local cameras, presets = {}, {}
+local say = Camera.say
 local exportFormat = {}
 local authorized = false -- set by a reply from the server, which sends one only after its permission check
 local found, picked = {}, {} -- scanned props and manually picked ones, by key
@@ -163,7 +164,7 @@ local function pick()
         Wait(0)
         state, hit, at, _, entity = GetShapeTestResult(ray)
     until state ~= 1
-    if state ~= 2 or not (hit == 1 or hit == true) then return notify('Nothing there. Aim closer to the camera') end
+    if state ~= 2 or not (hit == 1 or hit == true) then return notify(say('Nothing there. Aim closer to the camera')) end
     local item
     if entity ~= 0 and DoesEntityExist(entity) and GetEntityType(entity) == 3 then
         item = describe(entity)
@@ -401,7 +402,7 @@ end
 
 local function open(s, preview)
     if session and session.dirty then
-        return notify('Unsaved changes: Save camera, Save + next, or More > Undo all changes')
+        return notify(say('Unsaved changes: Save camera, Save + next, or More > Undo all changes'))
     end
     nextUid = nil
     leaveView()
@@ -579,8 +580,8 @@ local function createNearby(model, group)
     if #list > 0 then
         request('addMany', list)
     elseif #join == 0 then
-        notify(group and 'Nothing new nearby: no prop without a camera, no camera without a group'
-            or 'No nearby camera prop without a camera')
+        notify(group and say('Nothing new nearby: no prop without a camera, no camera without a group')
+            or say('No nearby camera prop without a camera'))
     end
 end
 
@@ -595,7 +596,7 @@ end
 function ui.scan() scan() end
 function ui.find()
     endPreview()
-    if session then return notify('Save or leave the current camera first') end
+    if session then return notify(say('Save or leave the current camera first')) end
     hidePanel()
     startFinding()
 end
@@ -628,7 +629,7 @@ local function movePed(c, done)
             frames = frames + 1
             found, ground = GetGroundZFor_3dCoord(x, y, z, false)
         until found and HasCollisionLoadedAroundEntity(ped) or frames > 300
-        if found then SetPedCoordsKeepVehicle(ped, x, y, ground) else done = 'Teleported, but found no floor there' end
+        if found then SetPedCoordsKeepVehicle(ped, x, y, ground) else done = say('Teleported, but found no floor there') end
         SetEntityHeading(moved, heading)
         if frozen ~= moved then FreezeEntityPosition(moved, false) end -- a camera view keeps it frozen
         scan()
@@ -658,7 +659,7 @@ function ui.exportByType(d) request('exportByType', { uids = d.uids, startId = d
 function ui.deletePreset(d) request('deletePreset', { model = d.model, name = d.name }) end
 function ui.defaultPreset(d) request('defaultPreset', { model = d.model, name = d.name }) end
 function ui.applyAll(d)
-    if not startPreset(d.model) then return notify('Nothing to start from: save one camera of that model first') end
+    if not startPreset(d.model) then return notify(say('Nothing to start from: save one camera of that model first')) end
     createNearby(d.model)
 end
 function ui.createNearby(d) createNearby(nil, Camera.group(d.group)) end
@@ -671,7 +672,7 @@ function ui.rename(d) request('rename', { uids = d.uids, name = d.name }) end
 function ui.numberGroups(d)
     endPreview()
     -- an open camera still holds its old number and would save it back
-    if session then return notify('Save or leave the current camera first') end
+    if session then return notify(say('Save or leave the current camera first')) end
     request('numberGroups', { startId = d.startId })
 end
 
@@ -733,7 +734,7 @@ ui.view = withSession(function()
     if cam then
         leaveView()
         hidePanel()
-        notify(Config.Command and ('Normal view. /' .. Config.Command .. ' returns to the camera') or 'Normal view. Open the editor again to return')
+        notify(Config.Command and say('Normal view. /%s returns to the camera', Config.Command) or say('Normal view. Open the editor again to return'))
     else
         enterView()
     end
@@ -745,7 +746,7 @@ end
 ui.save = withSession(function() save(nil) end)
 ui.saveNext = withSession(function(d) save(d.uid) end)
 ui.savePreset = withSession(function(d)
-    if not session.model then return notify('No model: presets need a prop') end
+    if not session.model then return notify(say('No model: presets need a prop')) end
     request('savePreset', { model = session.model, preset = Camera.toPreset(session.origin, session.cam, d.name) })
 end)
 ui.applyPreset = withSession(function(d)
@@ -865,7 +866,7 @@ function ui.debug(d)
     debugRun = debugRun + 1
     if d.on ~= true then return end
     reported = {}
-    notify(string.format('Debug on. Game default FOV %.1f, Config.DefaultFov %.1f', gameFov(), Config.DefaultFov))
+    notify(say('Debug on. Game default FOV %.1f, Config.DefaultFov %.1f', gameFov(), Config.DefaultFov))
     local mine, nextScan = debugRun, 0
     CreateThread(function()
         while debugRun == mine do
@@ -956,8 +957,8 @@ local function linkAll()
     for _, c in ipairs(cameras) do
         if c.id and not c.model then todo[#todo + 1] = c end
     end
-    if #todo == 0 then return notify('Every imported camera already has its prop') end
-    if session or finding or sweep then return notify('Save or leave the current camera first') end
+    if #todo == 0 then return notify(say('Every imported camera already has its prop')) end
+    if session or finding or sweep then return notify(say('Save or leave the current camera first')) end
     hidePanel()
     local ped = PlayerPedId()
     local mine = { list = {}, frozen = IsPedInAnyVehicle(ped, false) and GetVehiclePedIsIn(ped, false) or ped }
@@ -992,7 +993,7 @@ local function linkAll()
         stopSweep()
         showPanel()
         SendNUIMessage({ type = 'panel', open = true, tab = 'saved' })
-        notify(string.format('%d matched, %d without a prop', found, #todo - found))
+        notify(say('%d matched, %d without a prop', found, #todo - found))
     end)
 end
 
@@ -1037,7 +1038,7 @@ local intents = {
             showPanel()
         end
     end,
-    scan = function() notify(Camera.count(scan(), 'camera prop') .. ' nearby') end,
+    scan = function() notify(say('%s nearby', Camera.count(scan(), 'camera prop'))) end,
 }
 
 RegisterNetEvent('quackcctv:state', function(state)
@@ -1063,7 +1064,7 @@ RegisterNetEvent('quackcctv:state', function(state)
         session.uid = state.savedUid
         remember()
         sendSession()
-        notify('Camera saved')
+        notify(say('Camera saved'))
         if nextUid then ui.edit({ uid = nextUid, go = true }) end
     end
     if state.error then nextUid = nil end
@@ -1084,13 +1085,13 @@ end)
 
 RegisterNetEvent('quackcctv:slow', function()
     nextUid, linking = nil, {} -- nothing was done: Save + next stays put, and props are reported again
-    notify('Too many requests: wait a few seconds and try again')
+    notify(say('Too many requests: wait a few seconds and try again'))
 end)
 
 RegisterNetEvent('quackcctv:denied', function()
     authorized = false
     ui.close()
-    notify('No permission (ace: ' .. Config.Ace .. ', or a job / group in Config.Access)')
+    notify(say('No permission (ace: %s, or a job / group in Config.Access)', Config.Ace))
 end)
 
 AddEventHandler('onResourceStop', function(resource)

@@ -110,6 +110,14 @@ Config.Types = {
     'Store', 'Gas station', 'Government', 'Other',
 }
 
+-- the messages shown in game, in your language. Key = the English text exactly as in the code, value = your text.
+-- Keep the %s / %d markers (the same number of them, in the same order). Wrong ones fall back to English.
+-- Words for counts: 'camera' / 'cameras', 'model' / 'models', 'imported camera(s)', 'camera prop(s)'.
+-- The menu's own buttons and labels stay English.
+-- [default: empty = English] Fill in to translate, for example:
+--   Config.Messages = { ['Camera saved'] = 'Cámara guardada', ['camera'] = 'cámara', ['cameras'] = 'cámaras' }
+Config.Messages = {}
+
 -- what one exported camera looks like. The lines are written in this order.
 --   key    what the value is (do not change)       name   the field's name in your script
 --   on     false = unticked by default             when   zoom/limits: 'changed' (only if not the default) or 'always'
