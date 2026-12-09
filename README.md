@@ -1,8 +1,8 @@
 # Quack-CCTVEditor: CCTV camera editor for FiveM
 
-An in-game tool for setting up CCTV cameras. Stop winging it: instead of guessing coordinates and rotations, restarting and testing again, you walk up to a camera prop, look through it, adjust the view live, save it, and export ready-to-paste Lua.
+An in-game tool for setting up CCTV cameras. Instead of guessing coordinates and rotations and restarting to test them, you walk up to a camera prop, look through it, adjust the view live, save it and export ready-to-paste Lua.
 
-It is only an editor. Your CCTV script still runs the cameras, and the editor produces the entries that script reads.
+It is only an editor: your CCTV script still runs the cameras and reads the entries the editor exports.
 
 > It has had little testing in game, so try it on a test server first. Changes are listed in the [changelog](CHANGELOG.md).
 
@@ -79,7 +79,7 @@ These settings only decide who opens the editor. Who may **view** a camera in yo
 ## Update
 
 1. Back up the `Quack-CCTVEditor` folder on the server.
-2. Copy the new `fxmanifest.lua`, `client/`, `server/`, `shared/`, `html/` and `locales/` over it. Copy them **all together**; mixing versions causes errors.
+2. Copy the new `fxmanifest.lua`, `client/`, `server/`, `shared/`, `html/` and `locales/` over it. Copy them all together: mixing versions causes errors.
 3. Copy `config.lua` only if you have not changed yours, or merge your changes into the new one.
 4. Run `refresh`, then `restart Quack-CCTVEditor`.
 
@@ -205,21 +205,19 @@ Each camera has a starting **FOV** (`Config.DefaultFov`, 90) and **Closest / Wid
 
 **Lowest / Highest tilt** are the angle itself (default -50 to 0); the saved angle is always allowed. **Turn right / Turn left** are degrees from the saved direction (default -180 and 180: no limit). Roll has no limit.
 
-A camera stores only what you change.
-
 ## Import your existing cameras
 
 If your CCTV script keeps its list in `Config.SecurityCameras.cameras`:
 
 1. Put a copy of that file, named `cctv.lua`, in the `Quack-CCTVEditor` folder on the server (`Config.ImportFile`). It is not in the manifest, so it is only read when you import.
 2. **My cameras > Tools > Import cctv.lua**. Cameras keep their numbers. Importing again adds only numbers that are not there, which also brings back deleted ones.
-3. The editor matches each camera to the closest camera prop within `Config.LinkDistance` (3 m), moving only the map streaming, not your player. It takes a few minutes for a long list; **Backspace** stops it, and **Match props** runs it again. Rows marked **no prop** found none; they can still be viewed, edited and exported.
+3. The editor then matches each camera to the closest camera prop within `Config.LinkDistance` (3 m). It loads the map around each camera without moving you, so a long list takes a few minutes. **Backspace** stops it and **Match props** runs it again. Cameras marked **no prop** found none; you can still view, edit and export them.
 
 Labels listed in `Config.ImportNoLearn` (default `24/7`) are not learned from until you save them in the editor.
 
 ## Export
 
-Imported cameras keep their numbers. A new camera with a type takes the first free number after the highest number of its type, as long as that is below the next other camera. Other new cameras take the first free number from **New IDs from**, or go above every number once types are in use. Numbers are always worked out over the whole list, so **Export ticked** and **Export by type** match **Export all**.
+Cameras that already have a number keep it. A new camera with a type takes the first free number after the highest number of its type, as long as that is below the next other camera. Any other new camera takes the first free number from **New IDs from**, or goes above every number once types are in use. Numbers are worked out over the whole list, so **Export ticked** and **Export by type** give the same numbers as **Export all**.
 
 **Export by type** writes one file per type next to the export file (`export-bank.lua`...; cameras without a type go to `export-no-type.lua`). The text also appears in the panel and is written to `export.lua` (`Config.ExportFile`).
 
@@ -260,7 +258,7 @@ Call it after your script has looked up the camera, in place of any earlier "pol
 
 ### Export format
 
-`Config.Export` in `config.lua` decides each field's name, the line order, the shape of `coords`, `r` and `jobs`, and fixed extra fields. **My cameras > Export format** ticks fields on and off and shows a preview; the ticks are saved on the server for everyone. `coords` and the rotation are always written. **Import** reads your names back (and the standard ones). It reads jobs and groups too, but not `model`, because a camera is matched to its prop in game.
+`Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. **My cameras > Export format** switches fields on and off and shows a preview; the choice is saved on the server for everyone. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
 
 `fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` are written only when they differ from `config.lua`. The editor does not change your CCTV script, so your script has to read them:
 
@@ -293,7 +291,7 @@ Files in the `Quack-CCTVEditor` folder on the server:
 | `export-<type>.lua` | the last **Export by type**, one file per type |
 | `cameras.before-numbering-<n>.json` | the list as it was before **Number by type** |
 
-A second copy of cameras and presets is kept in the server's resource KVP. On start a file wins over that copy. An unreadable file is kept as `.bak` before being rewritten. To move to another server, copy `cameras.json` and `presets.json` into its `Quack-CCTVEditor` folder.
+The server also keeps a second copy of your cameras and presets inside itself; on start a file wins over that copy. An unreadable file is kept as `.bak` before it is rewritten. To move to another server, copy `cameras.json` and `presets.json` into its `Quack-CCTVEditor` folder.
 
 ## Configuration
 
@@ -316,7 +314,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 
 ### Messages and menu
 
-**Languages.** Every text the editor shows, in game and in the menu, comes from a file in the `locales` folder. `locales/en.lua` lists all of them in English. To add a language, copy it to `locales/<name>.lua` (for example `de.lua`), change what follows each `=` to your text, and set `Config.Locale = '<name>'`. Keep the `%s` and `%d` markers in the same number and order; a line you leave out, or with other markers, shows in English. Included: `en` (built in) and `pt-pt` (European Portuguese). Use `Config.Messages` for a few single texts on top of the file. Copy the whole folder, `locales` included, when you update.
+**Languages.** Menu and in-game texts come from a file in the `locales` folder. English (`en`, built in) and European Portuguese (`pt-pt`) are included; set `Config.Locale = 'pt-pt'` to use it. To add a language, copy `locales/en.lua` to `locales/<name>.lua`, change the text after each `=`, and set `Config.Locale = '<name>'`. Keep the same `%s` and `%d` markers in each line, or that line shows in English. `Config.Messages` changes single texts on top of the file. Copy the whole `locales` folder when you update.
 
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
