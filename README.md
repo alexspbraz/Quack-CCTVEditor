@@ -4,7 +4,7 @@ An in-game tool for setting up CCTV cameras. Instead of guessing coordinates and
 
 It is only an editor: your CCTV script still runs the cameras and reads the entries the editor exports.
 
-> It has had little testing in game, so try it on a test server first. Changes are listed in the [changelog](CHANGELOG.md).
+Changes are listed in the [changelog](CHANGELOG.md).
 
 <p>
   <img src="docs/saved.png" alt="My cameras: filters, cameras under their group with type tags, and the actions for ticked cameras" width="270">
