@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (294 texts).
+-- English: every text the editor shows, in game and in the menu (299 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -22,6 +22,7 @@ return {
     ['%s (%s m)'] = '%s (%s m)',
     ['%s (default)'] = '%s (default)',
     ['%s added'] = '%s added',
+    ['%s deleted'] = '%s deleted',
     ['%s exported to %d files: %s'] = '%s exported to %d files: %s',
     ['%s exported to %s'] = '%s exported to %s',
     ['%s left without a type'] = '%s left without a type',
@@ -69,6 +70,10 @@ return {
     ['Debug markers (stay on while you walk)'] = 'Debug markers (stay on while you walk)',
     ['Debug on. Game default FOV %.1f, Config.DefaultFov %.1f'] = 'Debug on. Game default FOV %.1f, Config.DefaultFov %.1f',
     ['Delete'] = 'Delete',
+    ['Delete %d camera?'] = 'Delete %d camera?',
+    ['Delete %d cameras?'] = 'Delete %d cameras?',
+    ['Delete ticked'] = 'Delete ticked',
+    ['Delete ticked (%d)'] = 'Delete ticked (%d)',
     ['Down / up'] = 'Down / up',
     ['Drag the view to look, wheel to zoom, keys always move'] = 'Drag the view to look, wheel to zoom, keys always move',
     ['Edit'] = 'Edit',

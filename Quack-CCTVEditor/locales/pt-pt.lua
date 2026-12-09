@@ -295,4 +295,9 @@ return {
     ['Update available'] = 'Atualização disponível',
     ['New version %s available (you have %s)'] = 'Nova versão %s disponível (tem a %s)',
     ['Version %s is available (you have %s): %s'] = 'Está disponível a versão %s (tem a %s): %s',
+    ['%s deleted'] = 'Eliminado: %s',
+    ['Delete %d camera?'] = 'Eliminar %d câmara?',
+    ['Delete %d cameras?'] = 'Eliminar %d câmaras?',
+    ['Delete ticked'] = 'Eliminar marcadas',
+    ['Delete ticked (%d)'] = 'Eliminar marcadas (%d)',
 }

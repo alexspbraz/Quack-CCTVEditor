@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-09)
+
+### New features
+
+- **Delete** in the ticked-cameras list removes every ticked camera at once. It asks for a second click (**Delete 5 cameras?**) and **Undo** brings them back.
+
 ## 1.1.0 (2026-12-09)
 
 ### New features
