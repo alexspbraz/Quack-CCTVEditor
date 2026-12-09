@@ -110,7 +110,7 @@ Config.Types = {
     'Store', 'Gas station', 'Government', 'Other',
 }
 
--- the update check: when the resource starts, the server (never a player's client) asks GitHub for the latest release of this editor and, when it is
+-- the update check: at start and then once a day, the server (never a player's client) asks GitHub for the latest release of this editor and, when it is
 -- newer than this one, tells you in the console and in the menu. One request to api.github.com with a generic
 -- user agent; nothing about your server or players is sent.
 --   enabled  [default: true] false turns the check off.

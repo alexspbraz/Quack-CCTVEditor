@@ -3,7 +3,7 @@
 ## 2.5.0
 
 - European Portuguese: set `Config.Locale = 'pt-pt'` (`locales/pt-pt.lua`).
-- Update check: once at start the server (never a player's client) asks GitHub for the latest release. When it is newer, the console prints a line and the menu shows a bar with **Download** and **Hide** (hidden until the next version). One request to api.github.com, nothing about your server or players is sent. Turn it off with `Config.UpdateCheck = { enabled = false }`; point `repo` at your own fork if you have one.
+- Update check: at start and then once a day the server (never a player's client) asks GitHub for the latest release. When it is newer, the console prints a line and the menu shows a bar with **Download** and **Hide** (hidden until the next version). One request to api.github.com, nothing about your server or players is sent. Turn it off with `Config.UpdateCheck = { enabled = false }`; point `repo` at your own fork if you have one.
 
 ## 2.4.1
 
