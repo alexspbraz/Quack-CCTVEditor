@@ -23,9 +23,10 @@ function Updates.apply(status, body)
     local url = type(data.html_url) == 'string' and data.html_url:match('^https://github%.com/') and data.html_url
         or ('https://github.com/' .. tostring(repo) .. '/releases/latest')
     local version = data.tag_name:gsub('^v', '')
-    local first = not Updates.latest
+    local first = not Updates.latest or Updates.latest.version ~= version
     Updates.latest = { version = version, current = current, url = url }
     if first then
+        TriggerClientEvent('quackcctv:update', -1, Updates.latest) -- menus open right now show the bar at once
         print('^3[Quack-CCTVEditor] ' .. Camera.say('Version %s is available (you have %s): %s', version, current, url) .. '^7')
     end
 end

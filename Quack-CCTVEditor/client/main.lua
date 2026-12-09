@@ -1049,6 +1049,10 @@ local intents = {
     scan = function() notify(say('%s nearby', Camera.count(scan(), 'camera prop'))) end,
 }
 
+RegisterNetEvent('quackcctv:update', function(update)
+    SendNUIMessage({ type = 'update', update = update })
+end)
+
 RegisterNetEvent('quackcctv:state', function(state)
     authorized = true
     cameras, presets, undoName = state.cameras, state.presets, state.undo or false
