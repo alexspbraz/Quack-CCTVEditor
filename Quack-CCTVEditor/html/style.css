@@ -51,9 +51,8 @@ small, .dim { color: var(--muted); font-weight: normal; font-size: .8125rem; }
 .tools .row { flex-wrap: wrap; row-gap: .25rem; }
 .tools button, .tools .check { white-space: nowrap; }
 .tools select { flex: 1; max-width: none; min-width: 0; }
-#updateBar { margin: 0; padding: .375rem .75rem; background: var(--pink); color: var(--ink); }
-#updateBar span { width: auto; flex: 1; font-size: .875rem; }
-#updateBar button { background: rgba(0, 0, 0, .15); color: inherit; }
+#ver { color: var(--muted); font-size: .75rem; }
+#updateBadge { padding: .0625rem .5rem; background: var(--pink); color: var(--ink); font-size: .75rem; font-weight: 600; }
 #problemText { width: auto; flex: 1; font-size: .875rem; }
 #tickedTitle { font-size: .875rem; }
 #ticked { border-width: 1px 0 0; background: var(--field); }
