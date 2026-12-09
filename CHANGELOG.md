@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1
+
+- Fix: after **Check cameras** the list shows only the problem cameras, and that filter stayed on after you deleted them, hiding every new camera. Deleting a camera now refreshes the problem list, the filter turns itself off when nothing is left, and creating new cameras also switches it off.
+
 ## 2.4.0
 
 - Languages are files: `Config.Locale = 'pt'` loads `locales/pt.lua`. `locales/en.lua` lists every text (copy it to start a new language). `Config.Messages` stays for single texts and wins over the file. Replaces `messages-template.lua`.
