@@ -1,4 +1,4 @@
--- Looks on GitHub once, when the resource starts (Config.UpdateCheck), and only from the server. Only one request goes out: a
+-- Looks on GitHub at start and then once a day (Config.UpdateCheck), and only from the server. Only one request goes out: a
 -- GET of the repository's latest release at api.github.com, with a generic user agent. Nothing about the
 -- server or the players is sent. Menus learn the result from the server's replies.
 Updates = { latest = nil }
@@ -33,10 +33,13 @@ end
 if type(CreateThread) == 'function' then
     CreateThread(function()
         Wait(15000) -- the server has other things to do at start
-        local repo = settings()
-        if not repo then return end
-        PerformHttpRequest('https://api.github.com/repos/' .. repo .. '/releases/latest', function(status, body)
-            Updates.apply(status, body)
-        end, 'GET', '', { ['User-Agent'] = 'Quack-CCTVEditor-update-check', Accept = 'application/vnd.github+json' })
+        while true do
+            local repo = settings()
+            if not repo then return end
+            PerformHttpRequest('https://api.github.com/repos/' .. repo .. '/releases/latest', function(status, body)
+                Updates.apply(status, body)
+            end, 'GET', '', { ['User-Agent'] = 'Quack-CCTVEditor-update-check', Accept = 'application/vnd.github+json' })
+            Wait(24 * 3600000) -- once a day, for servers that stay up for weeks
+        end
     end)
 end
