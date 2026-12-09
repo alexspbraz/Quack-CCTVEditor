@@ -329,6 +329,14 @@ function Camera.group(v)
     return s ~= '' and s or nil
 end
 
+-- the fixed category (Config.Types), with the spelling from the list; anything else is none
+function Camera.type(v)
+    if type(v) ~= 'string' or type(Config.Types) ~= 'table' then return nil end
+    for _, t in ipairs(Config.Types) do
+        if type(t) == 'string' and t:lower() == v:lower() then return t end
+    end
+end
+
 local function jobName(v)
     return type(v) == 'string' and #v <= 40 and v:match('^[%w_%-]+$') and v or nil
 end
@@ -376,6 +384,7 @@ function Camera.cleanCamera(t)
     c.id = id and id >= 1 and math.floor(id) or nil -- the number it has in the CCTV script
     c.label = Camera.text(t.label)
     c.group = Camera.group(t.group)
+    c.type = Camera.type(t.type)
     c.jobs = Camera.jobs(t.jobs)
     c.model = t.model and Camera.text(t.model) or nil
     c.canRotate = t.canRotate == true
@@ -483,7 +492,7 @@ local standard = {
     { key = 'minTilt', when = 'changed' }, { key = 'maxTilt', when = 'changed' },
     { key = 'minTurn', when = 'changed' }, { key = 'maxTurn', when = 'changed' },
     { key = 'canRotate' }, { key = 'isOnline' },
-    { key = 'group', on = false }, { key = 'model', on = false },
+    { key = 'group', on = false }, { key = 'type', on = false }, { key = 'model', on = false },
 }
 local locked = { coords = true, rotation = true } -- no script, and no import, works without them
 local known, standardName = {}, {}
@@ -498,6 +507,9 @@ function Camera.format()
             fields[#fields + 1] = { key = f.key, name = type(f.name) == 'string' and f.name ~= '' and f.name or standardName[f.key],
                 format = f.format, when = f.when, on = f.on ~= false or locked[f.key] == true }
         end
+    end
+    if not seen.type then -- a config.lua from before 1.2.0 has no type line
+        fields[#fields + 1] = { key = 'type', name = 'type', on = false }
     end
     for i, key in ipairs({ 'coords', 'rotation' }) do
         if not seen[key] then
@@ -552,7 +564,7 @@ function Camera.import(source, noLearn)
         local at, r = type(e) == 'table' and e.coords, type(e) == 'table' and e.r
         local c = type(at) == 'table' and type(r) == 'table' and math.type(id) == 'integer' and Camera.cleanCamera(copyLimits({
             id = id, x = at.x, y = at.y, z = at.z, rx = r.x, ry = r.y, rz = r.z, fov = e.fov or Config.DefaultFov, minFov = e.minFov, maxFov = e.maxFov,
-            label = e.label, canRotate = e.canRotate, isOnline = e.isOnline, jobs = e.jobs, group = e.group,
+            label = e.label, canRotate = e.canRotate, isOnline = e.isOnline, jobs = e.jobs, group = e.group, type = e.type,
             origin = { x = at.x, y = at.y, z = at.z, h = r.z },
         }, e))
         if c then
@@ -638,7 +650,7 @@ local function value(field, c, label)
     end
     if k == 'jobs' then return c.jobs and jobsText(c.jobs, field.format) end
     if k == 'canRotate' or k == 'isOnline' then return tostring(c[k] == true) end
-    if k == 'group' or k == 'model' then return c[k] and quote(c[k]) end
+    if k == 'group' or k == 'type' or k == 'model' then return c[k] and quote(c[k]) end
     -- zoom and view limits: by default only written when they differ from config.lua
     local standardValue, v = Config[defaultOf[k]], c[k]
     if field.when == 'always' then return string.format('%.1f', v or standardValue) end

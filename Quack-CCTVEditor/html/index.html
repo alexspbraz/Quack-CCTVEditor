@@ -37,6 +37,7 @@
       </div>
       <label class="row"><span>Name</span><input id="label" data-field="label" maxlength="64"></label>
       <label class="row"><span>Group</span><input id="group" data-field="group" maxlength="40" list="groups" placeholder="None"></label>
+      <label class="row" title="The kind of place. Choices are Config.Types"><span>Type</span><select id="type" data-field="type"></select></label>
       <label class="row" title="Written to the export for your camera script. A number after a job is its lowest grade"><span>Jobs</span><input id="jobs" data-field="jobs" maxlength="300" placeholder="police, sheriff:2"></label>
       <div class="buttons"><span></span><label><input type="checkbox" data-field="isOnline" id="isOnline"> Online</label><label><input type="checkbox" data-field="canRotate" id="canRotate"> Users can rotate</label></div>
       <div id="quick" class="buttons"></div>
@@ -87,7 +88,7 @@
 
     <div data-page="saved" class="page">
       <div class="tools">
-        <div class="row"><input id="search" type="search" placeholder="Search name or number" aria-label="Search cameras"><select id="groupFilter" aria-label="Show group"></select></div>
+        <div class="row"><input id="search" type="search" placeholder="Search name or number" aria-label="Search cameras"><select id="groupFilter" aria-label="Show group"></select><select id="typeFilter" aria-label="Show type"></select></div>
         <div class="row"><label class="check" title="Group by group, each camera next to its closest in the same group"><input type="checkbox" id="byDistance" checked> By distance</label><span class="spacer"></span><button id="tickAll">Tick all</button><button id="untickAll">Untick all</button></div>
       </div>
       <div class="scroll">
@@ -107,6 +108,7 @@
       </div>
       <div id="ticked" hidden>
         <div class="row"><input id="moveGroup" maxlength="40" list="groups" placeholder="Group name (empty removes)" aria-label="Group name"><button id="move2group">Group ticked</button></div>
+        <div class="row"><select id="moveType" aria-label="Type for ticked cameras"></select><button id="move2type">Type ticked</button></div>
         <div class="row"><input id="newName" maxlength="40" placeholder="New name" aria-label="New name for ticked cameras"><button id="rename">Name ticked</button></div>
         <div class="row"><input id="newJobs" maxlength="300" placeholder="police, sheriff:2 (empty removes)" aria-label="Jobs for ticked cameras"><button id="jobsTicked">Jobs ticked</button></div>
       </div>

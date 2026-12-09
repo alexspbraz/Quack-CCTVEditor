@@ -293,6 +293,16 @@ function actions.numberGroups(data)
     return { message = Camera.count(#grouped, 'camera') .. ' numbered. Old list kept in ' .. backup .. startNote(type(data) == 'table' and data.startId) }
 end
 
+-- an empty type takes the cameras out of their category
+function actions.setType(data)
+    if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
+    local kind, picked = Camera.type(data.type), pick(data.uids)
+    if #picked == 0 then return { error = 'Tick some cameras first' } end
+    for _, c in ipairs(picked) do c.type = kind end
+    store('cameras', cameras)
+    return { message = Camera.count(#picked, 'camera') .. (kind and (' set to ' .. kind) or ' left without a type') }
+end
+
 function actions.deleteCamera(uid)
     local i = indexOf(cameras, 'uid', uid)
     if i then table.remove(cameras, i) end

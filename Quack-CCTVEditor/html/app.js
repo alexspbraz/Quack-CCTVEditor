@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id)
 const send = (type, data = {}) => fetch(`https://${GetParentResourceName()}/ui`, { method: 'POST', body: JSON.stringify({ type, ...data }) })
 
 let panelKey = 'Tab', teleport = true
-let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, tab = 'nearby'
+let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
 
 // [section, field, text, small step, slider half-range around the opened value (0 = fixed range), min, max]
@@ -98,6 +98,7 @@ function renderSession() {
   }
   if (document.activeElement !== $('label')) $('label').value = session.label || ''
   if (document.activeElement !== $('group')) $('group').value = session.group || ''
+  $('type').value = session.type || ''
   if (document.activeElement !== $('jobs')) $('jobs').value = jobsText(session.jobs)
   $('canRotate').checked = c.canRotate
   $('isOnline').checked = session.isOnline
@@ -153,7 +154,8 @@ const shown = () => {
   const words = $('search').value.trim().toLowerCase()
   return ordered()
     .filter(c => !$('groupFilter').value || (c.group || '\n') === $('groupFilter').value) // '\n' is "no group"
-    .filter(c => `${c.id || ''} ${c.label || ''} ${c.model || ''} ${c.group || ''}`.toLowerCase().includes(words))
+    .filter(c => !$('typeFilter').value || (c.type || '\n') === $('typeFilter').value)
+    .filter(c => `${c.id || ''} ${c.label || ''} ${c.model || ''} ${c.group || ''} ${c.type || ''}`.toLowerCase().includes(words))
 }
 
 // the camera before or after the open one, in the order and search filter of My cameras
@@ -167,6 +169,21 @@ function neighbour(dir) {
 }
 
 const groupNames = () => [...new Set(cameras.map(c => c.group).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+
+// the type lists follow Config.Types; the filter also shows how many cameras each holds
+function renderTypes() {
+  const was = $('typeFilter').value
+  const count = t => cameras.filter(c => c.type === t).length
+  const choices = first => [el('option', { value: '', textContent: first }), ...types.map(t => el('option', { value: t, textContent: t }))]
+  $('type').replaceChildren(...choices('None'))
+  $('moveType').replaceChildren(...choices('No type (removes)'))
+  $('typeFilter').replaceChildren(el('option', { value: '', textContent: 'All types' }),
+    ...types.map(t => el('option', { value: t, textContent: `${t} (${count(t)})` })),
+    el('option', { value: '\n', textContent: 'No type' }))
+  $('typeFilter').value = was
+  if ($('typeFilter').selectedIndex < 0) $('typeFilter').value = ''
+  $('type').value = session && session.type || ''
+}
 
 function renderGroups() {
   const names = groupNames(), was = $('groupFilter').value
@@ -207,6 +224,8 @@ function exportCount() {
   $('jobsTicked').disabled = !selected.size
   $('move2group').textContent = `Group ticked (${selected.size})`
   $('move2group').disabled = !selected.size
+  $('move2type').textContent = `Type ticked (${selected.size})`
+  $('move2type').disabled = !selected.size
   $('rename').textContent = `Name ticked (${selected.size})`
   $('rename').disabled = !selected.size
   $('rename').classList.remove('armed')
@@ -217,6 +236,7 @@ function exportCount() {
 
 function renderSaved() {
   renderGroups()
+  renderTypes()
   const list = shown()
   // only what you can see stays ticked, so no button acts on a hidden camera
   const visible = new Set(unfolded(list).map(c => c.uid))
@@ -288,9 +308,12 @@ for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => {
 }
 $('saveNext').onclick = () => send('saveNext', { uid: neighbour(1) })
 $('label').oninput = () => send('set', { field: 'label', value: $('label').value })
+$('type').onchange = () => send('set', { field: 'type', value: $('type').value })
 $('group').oninput = () => send('set', { field: 'group', value: $('group').value })
 $('jobs').oninput = () => send('set', { field: 'jobs', value: $('jobs').value })
 $('groupFilter').onchange = widen
+$('typeFilter').onchange = widen
+$('move2type').onclick = () => send('setType', { uids: [...selected], type: $('moveType').value })
 $('byDistance').onchange = widen
 // two clicks: this replaces names typed by hand
 $('rename').onclick = () => {
@@ -388,7 +411,7 @@ let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
-  config: m => { applyLook(m); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
+  config: m => { applyLook(m); types = m.types || []; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
   data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too

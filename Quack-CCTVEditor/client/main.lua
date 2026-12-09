@@ -198,7 +198,7 @@ local function sendSession()
     for k, v in pairs(c) do shown[k] = v end
     for k, v in pairs(Camera.limits(c, session.preview and session.start.cam)) do shown[k] = v end
     SendNUIMessage({ type = 'session', session = {
-        uid = session.uid, id = session.id, model = session.model, label = session.label, group = session.group, isOnline = session.isOnline, jobs = session.jobs,
+        uid = session.uid, id = session.id, model = session.model, label = session.label, group = session.group, type = session.type, isOnline = session.isOnline, jobs = session.jobs,
         source = session.source, preview = session.preview, viewing = cam ~= nil, dirty = session.dirty, origin = session.origin,
         cam = shown, offset = { x = ox, y = oy, z = oz },
     } })
@@ -395,7 +395,7 @@ local function sendData()
 end
 
 local function remember()
-    session.start = { cam = copy(session.cam), label = session.label, group = session.group, isOnline = session.isOnline, jobs = session.jobs }
+    session.start = { cam = copy(session.cam), label = session.label, group = session.group, type = session.type, isOnline = session.isOnline, jobs = session.jobs }
     session.dirty = false
 end
 
@@ -420,7 +420,7 @@ local function fromSaved(uid)
     for _, c in ipairs(cameras) do
         if c.uid == uid then
             return {
-                uid = uid, id = c.id, model = c.model, origin = copy(c.origin), label = c.label, group = c.group, isOnline = c.isOnline, jobs = c.jobs,
+                uid = uid, id = c.id, model = c.model, origin = copy(c.origin), label = c.label, group = c.group, type = c.type, isOnline = c.isOnline, jobs = c.jobs,
                 cam = Camera.clampView(Camera.copyLimits({ x = c.x, y = c.y, z = c.z, rx = c.rx, ry = c.ry, rz = c.rz,
                     fov = c.fov, minFov = c.minFov, maxFov = c.maxFov, canRotate = c.canRotate }, c)),
             }
@@ -489,7 +489,7 @@ end
 
 local function record(s)
     local c = copy(s.cam)
-    c.uid, c.id, c.model, c.origin, c.label, c.group, c.isOnline, c.jobs = s.uid, s.id, s.model, s.origin, s.label, s.group, s.isOnline, s.jobs
+    c.uid, c.id, c.model, c.origin, c.label, c.group, c.type, c.isOnline, c.jobs = s.uid, s.id, s.model, s.origin, s.label, s.group, s.type, s.isOnline, s.jobs
     return c
 end
 
@@ -499,6 +499,8 @@ local function setField(field, value)
         session.label = Camera.text(value)
     elseif field == 'group' then
         session.group = Camera.text(value)
+    elseif field == 'type' then
+        session.type = Camera.type(value)
     elseif field == 'jobs' then
         session.jobs = Camera.jobs(value)
     elseif field == 'isOnline' then
@@ -533,7 +535,7 @@ local function resetField(field)
         local o = {}
         o.ox, o.oy, o.oz = Camera.toLocal(session.origin, s.cam.x, s.cam.y, s.cam.z)
         setField(field, o[field])
-    elseif field == 'label' or field == 'group' or field == 'isOnline' or field == 'jobs' then
+    elseif field == 'label' or field == 'group' or field == 'type' or field == 'isOnline' or field == 'jobs' then
         setField(field, s[field])
     elseif field:match('Tilt$') or field:match('Turn$') then
         session.cam[field] = s.cam[field] -- may be unset, which setField cannot express
@@ -659,6 +661,7 @@ function ui.applyAll(d)
 end
 function ui.createNearby(d) createNearby(nil, Camera.group(d.group)) end
 function ui.setGroup(d) request('setGroup', { uids = d.uids, group = d.group }) end
+function ui.setType(d) request('setType', { uids = d.uids, type = d.type }) end
 function ui.setJobs(d) request('setJobs', { uids = d.uids, jobs = d.jobs }) end
 function ui.preview(d) request('preview', { uids = d.uids, startId = d.startId }) end
 function ui.exportTicks(d) request('exportTicks', { ticks = d.ticks, uids = d.uids, startId = d.startId }) end
@@ -708,7 +711,7 @@ ui.set = withSession(function(d) setField(d.field, d.value) end)
 ui.reset = withSession(function(d) resetField(d.field) end)
 ui.resetAll = withSession(function()
     local was = session.start
-    session.cam, session.label, session.group, session.isOnline, session.jobs = copy(was.cam), was.label, was.group, was.isOnline, was.jobs
+    session.cam, session.label, session.group, session.type, session.isOnline, session.jobs = copy(was.cam), was.label, was.group, was.type, was.isOnline, was.jobs
     session.dirty = false
 end)
 ui.toProp = withSession(function()
@@ -1009,7 +1012,7 @@ RegisterNetEvent('quackcctv:state', function(state)
     authorized = true
     cameras, presets = state.cameras, state.presets
     exportFormat = state.format or exportFormat
-    SendNUIMessage({ type = 'config', startId = Config.ExportStartId, defaultFov = Config.DefaultFov, gameFov = gameFov(),
+    SendNUIMessage({ type = 'config', startId = Config.ExportStartId, types = Config.Types, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
         panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport })
     sendData()

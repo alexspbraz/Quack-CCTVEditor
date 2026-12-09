@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- **Type**: a fixed category for each camera (police department, courthouse, hospital, bank...), picked from a dropdown in the camera panel or set for ticked cameras with **Type ticked**. The list is `Config.Types`.
+- My cameras can be filtered by type next to the group filter; search also finds types.
+- `type` can be ticked in the export format (off by default).
+
 ## 1.1.0
 
 - **Number all groups** now counts up from **New IDs from** (default 1), group after group, instead of reusing each group's old numbers, so the list no longer starts at 60 or so. Numbers held by cameras without a group are skipped.
