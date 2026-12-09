@@ -221,6 +221,8 @@ function exportCount() {
   $('untickAll').disabled = !selected.size
   $('exportSelected').textContent = `Export ticked (${selected.size})`
   $('exportSelected').disabled = !selected.size
+  $('exportSelected').hidden = !selected.size // one Export button until something is ticked
+  $('tickedTitle').textContent = `${selected.size} ticked: set`
   $('ticked').hidden = !selected.size // nothing to act on, nothing to show
   $('exportAll').disabled = !cameras.length
   $('exportByType').disabled = !cameras.length
@@ -354,6 +356,9 @@ $('debug').onchange = () => send('debug', { on: $('debug').checked })
 $('tickAll').onclick = () => { for (const c of unfolded(shown())) selected.add(c.uid); renderSaved() }
 $('untickAll').onclick = () => { selected.clear(); renderSaved() }
 $('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
+const showAction = () => { for (const row of $('ticked').querySelectorAll('[data-action]')) row.hidden = row.dataset.action !== $('tickedAction').value }
+$('tickedAction').onchange = showAction
+showAction()
 $('checkCameras').onclick = () => send('check')
 $('problemAgain').onclick = () => send('check')
 $('problemClear').onclick = () => { problems = null; renderSaved() }
