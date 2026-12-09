@@ -304,6 +304,15 @@ function exportCount() {
   $('numberGroups').classList.remove('armed')
 }
 
+// in number order, a camera trades numbers with the one above or below it
+function moveButton(up, c, other) {
+  const title = up ? t('Move up') : t('Move down')
+  const b = el('button', { textContent: up ? '\u25b2' : '\u25bc', className: 'move', title, disabled: !other || !c.id || !other.id })
+  b.setAttribute('aria-label', title)
+  b.onclick = () => send('swap', { a: c.uid, b: other.uid })
+  return b
+}
+
 function renderSaved() {
   renderGroups()
   renderTypes()
@@ -316,7 +325,7 @@ function renderSaved() {
   // in distance order a group's cameras are together, so it is named once above them
   const titled = headed(list), folds = foldable(list)
   let group = null
-  $('saved').replaceChildren(...(list.length ? list.flatMap(c => {
+  $('saved').replaceChildren(...(list.length ? list.flatMap((c, i) => {
     const head = []
     if (titled && (c.group || '') !== group) {
       const name = group = c.group || ''
@@ -338,7 +347,7 @@ function renderSaved() {
     return [...head, el('li', { className: 'line' },
       el('label', { className: 'title', title: notes }, box, el('span', { className: c.isOnline ? 'dot' : 'dot off' }),
         el('span', { className: 'number', textContent: c.id || t('new') }), el('span', { className: 'name' }, el('b', { textContent: c.label || t('No name') }), ...(c.type ? [Object.assign(el('i', { className: 'chip', textContent: c.type }), { style: `background:${typeColour(c.type)}` })] : []), ...(tags ? [el('small', { textContent: tags })] : []))),
-      el('div', { className: 'buttons' }, ...(problems?.get(c.uid)?.kinds?.number ? [Object.assign(button('Renumber', () => send('fixNumber', { uid: c.uid })), { title: t('Gives it a free number (in its type\'s gap if it has a type)') })] : []), button('Edit', () => send('edit', { uid: c.uid, go: true })),
+      el('div', { className: 'buttons' }, ...($('byDistance').checked ? [] : [moveButton(true, c, list[i - 1]), moveButton(false, c, list[i + 1])]), ...(problems?.get(c.uid)?.kinds?.number ? [Object.assign(button('Renumber', () => send('fixNumber', { uid: c.uid })), { title: t('Gives it a free number (in its type\'s gap if it has a type)') })] : []), button('Edit', () => send('edit', { uid: c.uid, go: true })),
         button('View', () => send('edit', { uid: c.uid, preview: true, go: true })),
         ...(teleport ? [button('Go to', () => send('teleport', { uid: c.uid }))] : []),
         danger('\u00d7', () => { selected.delete(c.uid); send('delete', { uid: c.uid }) })))]

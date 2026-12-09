@@ -352,6 +352,18 @@ function actions.deleteCamera(uid)
     return { deletedUid = uid }
 end
 
+-- moving a camera up or down in the list by number: it trades numbers with its neighbour
+function actions.swapNumbers(data)
+    if type(data) ~= 'table' then return end
+    local a, b = pick({ data.a })[1], pick({ data.b })[1]
+    if not a or not b or a == b then return end
+    if not a.id or not b.id then return { error = say('Both cameras need a number first') } end
+    if a.id == b.id then return { error = say('Same number %d: %s and %s', a.id, a.label or '', b.label or '') } end
+    a.id, b.id = b.id, a.id
+    store('cameras', cameras)
+    return { message = say('Swapped #%d and #%d', a.id, b.id) }
+end
+
 function actions.deleteCameras(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local picked = pick(data.uids)
@@ -637,7 +649,7 @@ end
 -- what can be undone, and what it is called
 local undoable = {
     setJobs = 'Jobs', setGroup = 'Group', setType = 'Type', rename = 'Names', numberGroups = 'Numbering',
-    import = 'Import', link = 'Match props', setLimits = 'Limits', addMany = 'Create cameras', deleteCamera = 'Delete', deleteCameras = 'Delete', fixNumber = 'New number',
+    import = 'Import', link = 'Match props', setLimits = 'Limits', addMany = 'Create cameras', deleteCamera = 'Delete', deleteCameras = 'Delete', swapNumbers = 'Order', fixNumber = 'New number',
 }
 
 RegisterNetEvent('quackcctv:req', function(action, data, intent)

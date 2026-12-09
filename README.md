@@ -119,7 +119,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | Control | Does |
 |---|---|
 | Search, group list, type list | filter the cameras; search also finds types |
-| **By distance** | order group by group with nearby cameras together; untick to order by number |
+| **By distance** | order group by group with nearby cameras together. Untick it to list by number: each camera then has ▲ ▼ buttons that swap its number with the camera above or below, so you choose the order |
 | **Tick all** / **Untick all** | tick or clear every camera that matches the filters, also in closed groups |
 | Group heading checkbox | ticks or unticks the whole group |
 | **Undo** | brings back the cameras as they were before the last bulk action |

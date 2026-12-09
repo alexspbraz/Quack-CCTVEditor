@@ -657,6 +657,7 @@ function ui.teleport(d)
     movePed(c.cam, 'Teleported')
 end
 function ui.delete(d) request('deleteCamera', d.uid) end
+function ui.swap(d) request('swapNumbers', { a = d.a, b = d.b }) end
 function ui.deleteCameras(d) request('deleteCameras', { uids = d.uids }) end
 function ui.export(d) request('export', { uids = d.uids, startId = d.startId }) end
 function ui.check() request('check') end
