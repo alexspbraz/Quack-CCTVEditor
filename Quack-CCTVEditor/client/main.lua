@@ -1054,7 +1054,7 @@ RegisterNetEvent('quackcctv:state', function(state)
     cameras, presets, undoName = state.cameras, state.presets, state.undo or false
     refreshBlips()
     exportFormat = state.format or exportFormat
-    SendNUIMessage({ type = 'config', startId = Config.ExportStartId, types = Config.Types, typeColours = Config.TypeColours, remember = Config.RememberMenu ~= false, defaultFov = Config.DefaultFov, gameFov = gameFov(),
+    SendNUIMessage({ type = 'config', startId = Config.ExportStartId, types = Config.Types, messages = Config.Messages, typeColours = Config.TypeColours, remember = Config.RememberMenu ~= false, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
         panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport })
     sendData()
