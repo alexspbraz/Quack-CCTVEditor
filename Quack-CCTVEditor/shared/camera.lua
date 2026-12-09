@@ -585,6 +585,20 @@ local function angle(v)
     return s == '-0.0' and '0.0' or s
 end
 
+-- whether version a ("v2.1.0" or "2.1.0") is newer than b: dotted numbers, anything after a - or + ignored
+function Camera.newer(a, b)
+    local function parts(v)
+        local out = {}
+        for n in tostring(v):gsub('^v', ''):gsub('[%-+].*$', ''):gmatch('%d+') do out[#out + 1] = tonumber(n) end
+        return out
+    end
+    local x, y = parts(a), parts(b)
+    for i = 1, math.max(#x, #y) do
+        if (x[i] or 0) ~= (y[i] or 0) then return (x[i] or 0) > (y[i] or 0) end
+    end
+    return false
+end
+
 -- a menu message: the English template, or the one set for it in Config.Messages. A translation that
 -- does not fit its values falls back to English instead of failing
 function Camera.say(text, ...)

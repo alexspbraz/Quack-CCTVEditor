@@ -1085,6 +1085,7 @@ RegisterNetEvent('quackcctv:state', function(state)
             sendSession()
         end
     end
+    if state.update then SendNUIMessage({ type = 'update', update = state.update }) end
     if state.problems then SendNUIMessage({ type = 'problems', list = state.problems }) end
     if state.export then SendNUIMessage({ type = 'export', text = state.export }) end
     if state.preview then SendNUIMessage({ type = 'preview', text = state.preview }) end

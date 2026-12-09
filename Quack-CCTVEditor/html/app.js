@@ -511,6 +511,15 @@ const handlers = {
     if (hidden) toast(t(hidden === 1 ? '1 new camera is hidden by the filters' : '%d new cameras are hidden by the filters', hidden)) }, // the lists show during View too
   nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
   session: m => { session = m.session || null; renderSession() },
+  update: m => {
+    const u = m.update
+    const hidden = (() => { try { return localStorage.getItem('quackcctv.dismissed') } catch { return null } })()
+    $('updateBar').hidden = !u || hidden === u.version
+    if (!u) return
+    $('updateText').textContent = t('New version %s available (you have %s)', u.version, u.current)
+    $('updateOpen').onclick = () => (window.invokeNative ? window.invokeNative('openUrl', u.url) : window.open(u.url, '_blank'))
+    $('updateHide').onclick = () => { $('updateBar').hidden = true; try { localStorage.setItem('quackcctv.dismissed', u.version) } catch {} }
+  },
   problems: m => {
     const list = Object.values(m.list || {})
     problems = list.length ? new Map(list.map(p => [p.uid, p])) : null
