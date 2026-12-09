@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- **Number all groups** is now **Number by type**: cameras are numbered type by type in the order of `Config.Types`, leaving `Config.NumberGap` (default 10) free numbers after each type for cameras added later. Groups stay together inside a type.
+
 ## 1.2.0
 
 - **Type**: a fixed category for each camera (police department, courthouse, hospital, bank...), picked from a dropdown in the camera panel or set for ticked cameras with **Type ticked**. The list is `Config.Types`.
