@@ -491,7 +491,10 @@ function actions.exportByType(data)
     local picked = toExport(data)
     if #picked == 0 then return { error = say('Nothing to export') } end
     local order, files, byFile = {}, {}, {}
-    for _, t in ipairs(Config.Types or {}) do order[#order + 1] = t end
+    local listed = {}
+    for _, t in ipairs(Config.Types or {}) do
+        if not listed[t] then listed[t], order[#order + 1] = true, t end
+    end
     order[#order + 1] = false
     for _, t in ipairs(order) do
         for _, c in ipairs(picked) do
