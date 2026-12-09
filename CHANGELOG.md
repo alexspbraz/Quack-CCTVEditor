@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+- Fix: **Type ticked** did nothing (the menu sent the type under the name of the message itself).
+
 ## 1.8.0
 
 - Messages shown in game (notifications and results) can be translated or reworded with `Config.Messages`. Menu buttons and labels stay English. A translation with the wrong placeholders falls back to English.
