@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- **Export by type**: one file per type (`export-bank.lua`...), with the same numbers as a single export.
+- New cameras with a type take their number from their type's gap (after its highest number, below the next other camera). Other new cameras go above every number once types are in use, so reserved gaps stay free.
+- **Export ticked** and previews number new cameras against the whole list, so a number is never given twice.
+
 ## 1.4.0
 
 - **Number by type** orders cameras inside a type by group (A to Z), then by name (`Bank #2` before `Bank #10`), and no longer renames cameras.
