@@ -585,7 +585,7 @@ local function angle(v)
     return s == '-0.0' and '0.0' or s
 end
 
--- whether version a ("v2.1.0" or "2.1.0") is newer than b: dotted numbers, anything after a - or + ignored
+-- whether version a ("v1.1.0" or "1.1.0") is newer than b: dotted numbers, anything after a - or + ignored
 function Camera.newer(a, b)
     local function parts(v)
         local out = {}
