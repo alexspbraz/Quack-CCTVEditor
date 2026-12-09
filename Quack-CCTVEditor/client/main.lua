@@ -1076,7 +1076,7 @@ RegisterNetEvent('quackcctv:state', function(state)
         if nextUid then ui.edit({ uid = nextUid, go = true }) end
     end
     if state.error then nextUid = nil end
-    if state.savedUid and problemsOn then request('check', { quiet = true }) end
+    if (state.savedUid or state.deletedUid) and problemsOn then request('check', { quiet = true }) end
     if state.deletedUid and session and session.uid == state.deletedUid then
         if session.preview then
             endPreview() -- nothing to keep, and a "changed" preview would block opening others
