@@ -142,7 +142,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 
 | Control | Does |
 |---|---|
-| Search and group list | filter the cameras |
+| Search, group list and type list | filter the cameras; search also finds types |
 | **By distance** | order group by group, nearby cameras next to each other; untick to order by number |
 | **Tick all** / **Untick all** | tick everything listed, or clear every tick |
 | **Edit** / **View** | open the camera and teleport you to it |
@@ -150,7 +150,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **x**, then **Sure?** | delete the camera |
 | **Type tag** | each camera in the list shows its type as a small coloured tag, close to its map dot colour |
 | **Show cameras on the map** | a dot for every saved camera, coloured by type in the order of `Config.Types` (red, green, blue, yellow, orange, violet, light green, light blue, pink, light red, then again); white without a type. Hover a dot in the pause map for its name |
-| **Numbering and import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
+| **Tools: check, number, import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
 | **Group / Type / Name / Jobs / Limits** (ticked) | one row appears once something is ticked: pick what to set in the list, fill it in, press the button. **Limits** sets minimum and maximum zoom, tilt and turn on every ticked camera; empty boxes are left as they are |
 | **Group heading checkbox** | ticks or unticks every camera of that group (half-filled when only some are ticked) |
@@ -167,7 +167,7 @@ With **By distance** on and all groups listed, every group starts closed: click 
 
 ### Editing a camera
 
-- **Name**, **Group**, **Jobs**, **Online** and **Users can rotate** at the top.
+- **Name**, **Group**, **Type**, **Jobs**, **Online** and **Users can rotate** at the top.
 - **Presets** buttons load a preset or the model's **Usual view** in one click.
 - **Position**, **Angle** (with quick turn and tilt buttons) and **Zoom**; each slider has its own reset.
 - **View limits** (folded): zoom, tilt and turn limits.
@@ -255,7 +255,7 @@ A camera stores only what you change.
 If your CCTV script keeps its list in `Config.SecurityCameras.cameras`:
 
 1. Put a copy of that file, named `cctv.lua`, in the `Quack-CCTVEditor` folder on the server (`Config.ImportFile`). It is not in the manifest, so it is only read when you import.
-2. **My cameras > Numbering and import > Import cctv.lua**. Cameras keep their numbers. Importing again adds only numbers that are not there, which also brings back deleted ones.
+2. **My cameras > Tools > Import cctv.lua**. Cameras keep their numbers. Importing again adds only numbers that are not there, which also brings back deleted ones.
 3. The editor matches each camera to the closest camera prop within `Config.LinkDistance` (3 m), moving only the map streaming, not your player. It takes a few minutes for a long list; **Backspace** stops it, and **Match props** runs it again. Rows marked **no prop** found none; they can still be viewed, edited and exported.
 
 Labels listed in `Config.ImportNoLearn` (default `24/7`) are not learned from until you save them in the editor.
