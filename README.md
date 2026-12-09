@@ -128,7 +128,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **x**, then **Sure?** | delete the camera |
 | **Tools** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props**, and **New IDs from** (the first number for cameras that have none) |
 | **Export format** | tick the fields the export writes, with a preview |
-| **Group / Type / Name / Jobs / Limits** | once something is ticked, pick what to set, fill it in and press the button. Empty boxes in **Limits** are left as they are |
+| **Group / Type / Name / Jobs / Limits / Delete** | once something is ticked, pick the action, fill it in and press the button. Empty boxes in **Limits** are left as they are. **Delete** asks for a second click, and **Undo** brings the cameras back |
 | **Export ticked** / **Export all** / **Export by type** | produce the Lua; **Copy** puts it on the clipboard |
 | **Show cameras on the map** (on **Nearby**) | one map dot per saved camera, coloured by type |
 

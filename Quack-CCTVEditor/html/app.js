@@ -296,6 +296,9 @@ function exportCount() {
   $('rename').textContent = t('Name ticked (%d)', selected.size)
   $('rename').disabled = !selected.size
   $('rename').classList.remove('armed')
+  $('deleteTicked').textContent = t('Delete ticked (%d)', selected.size)
+  $('deleteTicked').disabled = !selected.size
+  $('deleteTicked').classList.remove('armed')
   $('numberGroups').textContent = t('Number by type')
   $('numberGroups').disabled = !cameras.some(c => c.group || c.type)
   $('numberGroups').classList.remove('armed')
@@ -398,6 +401,17 @@ $('rename').onclick = () => {
   exportCount()
 }
 $('newName').oninput = exportCount
+$('deleteTicked').onclick = () => {
+  if (!selected.size) return
+  if (!$('deleteTicked').classList.contains('armed')) {
+    $('deleteTicked').classList.add('armed')
+    $('deleteTicked').textContent = t(selected.size === 1 ? 'Delete %d camera?' : 'Delete %d cameras?', selected.size)
+    return
+  }
+  send('deleteCameras', { uids: [...selected] })
+  selected.clear()
+  exportCount()
+}
 $('numberGroups').onclick = () => {
   if (!$('numberGroups').classList.contains('armed')) {
     $('numberGroups').classList.add('armed')

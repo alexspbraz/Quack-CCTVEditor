@@ -352,6 +352,19 @@ function actions.deleteCamera(uid)
     return { deletedUid = uid }
 end
 
+function actions.deleteCameras(data)
+    if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
+    local picked = pick(data.uids)
+    if #picked == 0 then return { error = say('Tick some cameras first') } end
+    local gone = {}
+    for _, c in ipairs(picked) do gone[c.uid] = true end
+    for i = #cameras, 1, -1 do
+        if gone[cameras[i].uid] then table.remove(cameras, i) end
+    end
+    store('cameras', cameras)
+    return { message = say('%s deleted', Camera.count(#picked, 'camera')), deletedUid = picked[1].uid }
+end
+
 -- cameras already imported (same number) are left as they are, so edits survive a second import
 function actions.import()
     local source = LoadResourceFile(GetCurrentResourceName(), Config.ImportFile)
@@ -624,7 +637,7 @@ end
 -- what can be undone, and what it is called
 local undoable = {
     setJobs = 'Jobs', setGroup = 'Group', setType = 'Type', rename = 'Names', numberGroups = 'Numbering',
-    import = 'Import', link = 'Match props', setLimits = 'Limits', addMany = 'Create cameras', deleteCamera = 'Delete', fixNumber = 'New number',
+    import = 'Import', link = 'Match props', setLimits = 'Limits', addMany = 'Create cameras', deleteCamera = 'Delete', deleteCameras = 'Delete', fixNumber = 'New number',
 }
 
 RegisterNetEvent('quackcctv:req', function(action, data, intent)
