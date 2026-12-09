@@ -89,19 +89,21 @@
 
     <div data-page="saved" class="page">
       <div class="tools">
-        <div class="row"><input id="search" type="search" placeholder="Search name or number" aria-label="Search cameras"><select id="groupFilter" aria-label="Show group"></select><select id="typeFilter" aria-label="Show type"></select></div>
+        <div class="row"><input id="search" type="search" placeholder="Search name or number" aria-label="Search cameras"></div>
+        <div class="row"><select id="groupFilter" aria-label="Show group"></select><select id="typeFilter" aria-label="Show type"></select></div>
         <div class="row"><label class="check" title="Group by group, each camera next to its closest in the same group"><input type="checkbox" id="byDistance" checked> By distance</label><span class="spacer"></span><button id="tickAll">Tick all</button><button id="untickAll">Untick all</button></div>
       </div>
       <div class="scroll">
-        <details class="first"><summary>Numbering and import</summary>
+        <details class="first"><summary>Tools: check, number, import</summary>
           <div class="buttons"><button id="checkCameras" title="Looks for numbers used twice, cameras in the same place and cameras without a name">Check cameras</button><button id="numberGroups" title="Cameras with a type or group are numbered type by type from New IDs from, with free numbers left after each type (Config.NumberGap). Inside a type: by group, then by name. Names are kept. Cameras with neither are not touched">Number by type</button></div>
           <div class="buttons"><button data-send="import">Import cctv.lua</button><button data-send="linkAll">Match props</button></div>
+          <label class="row" title="First number given to cameras that have none, and the first number of Number by type"><span>New IDs from</span><input id="startId" type="number" step="1" min="1" max="100000"></label>
         </details>
         <details id="format"><summary title="What the export writes. Names, order and extra fields are set in config.lua">Export format</summary>
           <div id="fields" class="buttons"></div>
           <textarea id="preview" rows="10" readonly aria-label="Export preview"></textarea>
         </details>
-        <div id="problemBar" class="row" hidden><span id="problemText"></span><span class="spacer"></span><button id="problemAgain">Check again</button><button id="problemClear">Show all</button></div>
+        <div id="problemBar" class="row" hidden><span id="problemText"></span><button id="problemAgain">Check again</button><button id="problemClear">Show all</button></div>
         <ul id="saved"></ul>
         <div id="result" hidden>
           <textarea id="output" rows="10" readonly aria-label="Exported Lua"></textarea>
@@ -109,17 +111,16 @@
         </div>
       </div>
       <div id="ticked" hidden>
-        <div class="row"><input id="moveGroup" maxlength="40" list="groups" placeholder="Group name (empty removes)" aria-label="Group name"><button id="move2group">Group ticked</button></div>
-        <div class="row"><select id="moveType" aria-label="Type for ticked cameras"></select><button id="move2type">Type ticked</button></div>
-        <div class="row"><input id="newName" maxlength="40" placeholder="New name" aria-label="New name for ticked cameras"><button id="rename">Name ticked</button></div>
-        <div class="row"><input id="newJobs" maxlength="300" placeholder="police, sheriff:2 (empty removes)" aria-label="Jobs for ticked cameras"><button id="jobsTicked">Jobs ticked</button></div>
+        <div class="row"><b id="tickedTitle"></b><span class="spacer"></span><select id="tickedAction" aria-label="What to set on the ticked cameras"><option value="group">Group</option><option value="type">Type</option><option value="name">Name</option><option value="jobs">Jobs</option></select></div>
+        <div class="row" data-action="group"><input id="moveGroup" maxlength="40" list="groups" placeholder="Group name (empty removes)" aria-label="Group name"><button id="move2group">Group ticked</button></div>
+        <div class="row" data-action="type"><select id="moveType" aria-label="Type for ticked cameras"></select><button id="move2type">Type ticked</button></div>
+        <div class="row" data-action="name"><input id="newName" maxlength="40" placeholder="New name" aria-label="New name for ticked cameras"><button id="rename">Name ticked</button></div>
+        <div class="row" data-action="jobs"><input id="newJobs" maxlength="300" placeholder="police, sheriff:2 (empty removes)" aria-label="Jobs for ticked cameras"><button id="jobsTicked">Jobs ticked</button></div>
       </div>
       <footer>
         <button id="exportSelected" class="main">Export ticked</button>
         <button id="exportAll">Export all</button>
-        <button id="exportByType" title="One file per type next to the export file, with the same numbers as Export all (ticked cameras only, if any are ticked)">Export by type</button>
-        <span class="spacer"></span>
-        <label title="First number given to cameras that have none">New IDs from <input id="startId" type="number" step="1" min="1" max="100000"></label>
+        <button id="exportByType" title="One file per type next to the export file, with the same numbers as Export all (ticked cameras only, if any are ticked)">By type</button>
       </footer>
     </div>
 

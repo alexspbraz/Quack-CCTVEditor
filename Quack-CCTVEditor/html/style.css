@@ -46,6 +46,9 @@ h2 { margin: .75rem 0 .25rem; padding-bottom: .125rem; font-size: .875rem; font-
 small, .dim { color: var(--muted); font-weight: normal; font-size: .8125rem; }
 .row { display: flex; gap: .375rem; align-items: center; margin: .25rem 0; }
 .tools, #ticked { padding: .25rem .75rem; border-bottom: 1px solid var(--line); }
+.tools select { flex: 1; max-width: none; min-width: 0; }
+#problemText { width: auto; flex: 1; font-size: .875rem; }
+#tickedTitle { font-size: .875rem; }
 #ticked { border-width: 1px 0 0; background: var(--field); }
 .tools .check { margin: 0; }
 .row > .spacer, footer > .spacer { flex: 1; width: auto; }

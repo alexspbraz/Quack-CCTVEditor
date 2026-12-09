@@ -135,10 +135,10 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Show cameras on the map** | a dot for every saved camera, coloured by type in the order of `Config.Types` (red, green, blue, yellow, orange, violet, light green, light blue, pink, light red, then again); white without a type. Hover a dot in the pause map for its name |
 | **Numbering and import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
-| **Group ticked** / **Type ticked** / **Name ticked** / **Jobs ticked** | appear once something is ticked |
+| **Group / Type / Name / Jobs** (ticked) | one row appears once something is ticked: pick what to set in the list, fill it in, press the button |
 | **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
 | **Export by type** | one file per type (all cameras, or the ticked ones), numbered like **Export all** |
-| **New IDs from** | first number given to cameras that have none |
+| **New IDs from** (in Tools) | first number given to cameras that have none |
 
 With **By distance** on and all groups listed, every group starts closed: click its heading to open or close it. They stay as you left them until the resource restarts. Searching or picking one group shows the matching cameras straight away.
 
