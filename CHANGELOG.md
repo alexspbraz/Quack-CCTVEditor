@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0
+
+- **Nearby**: a Type box next to the group, so cameras from **Create all nearby** arrive with their type.
+- A checkbox on each group heading ticks or unticks the whole group.
+- `Config.TypeJobs`: jobs a camera gets with its type (new cameras, and ticked cameras without jobs).
+- **Limits** for ticked cameras: min and max zoom, tilt and turn in one go.
+- The menu remembers its tab, sorting, filters and ticked-cameras action.
+- With the problem filter on, Previous/Next become Previous/Next problem, and saving a camera refreshes the problem list.
+
 ## 2.0.0
 
 - **Undo** for bulk actions (Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete, Renumber): up to 5 steps, while nothing else has changed the list.

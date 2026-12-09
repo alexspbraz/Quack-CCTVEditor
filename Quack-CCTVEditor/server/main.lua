@@ -129,6 +129,8 @@ local function addCamera(c)
     local top = 0
     for _, other in ipairs(cameras) do top = math.max(top, other.uid) end
     c.uid = top + 1
+    local typeJobs = c.type and type(Config.TypeJobs) == 'table' and Config.TypeJobs[c.type]
+    if typeJobs then c.jobs = Camera.jobs(typeJobs) or c.jobs end -- a new camera of a type with its own jobs
     cameras[#cameras + 1] = c
     return c.uid
 end
@@ -331,7 +333,11 @@ function actions.setType(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local kind, picked = Camera.type(data.type), pick(data.uids)
     if #picked == 0 then return { error = say('Tick some cameras first') } end
-    for _, c in ipairs(picked) do c.type = kind end
+    local typeJobs = kind and type(Config.TypeJobs) == 'table' and Config.TypeJobs[kind]
+    for _, c in ipairs(picked) do
+        c.type = kind
+        if typeJobs and not c.jobs then c.jobs = Camera.jobs(typeJobs) end -- jobs already there are kept
+    end
     store('cameras', cameras)
     return { message = (kind and say('%s set to %s', Camera.count(#picked, 'camera'), kind) or say('%s left without a type', Camera.count(#picked, 'camera'))) }
 end
@@ -480,8 +486,9 @@ function actions.defaultPreset(data)
     store('presets', presets)
 end
 
-function actions.check()
+function actions.check(data)
     local lines, total, flagged = Camera.check(cameras, 100)
+    if type(data) == 'table' and data.quiet then return { problems = flagged } end -- refreshing the list, no message
     if total == 0 then return { problems = {}, message = say('No problems found in %s', Camera.count(#cameras, 'camera')) } end
     if total > #lines then lines[#lines + 1] = say('... and %d more', total - #lines) end
     return { problems = flagged, export = table.concat(lines, '\n'), message = say(total == 1 and '1 problem found, listed below' or '%d problems found, listed below', total) }
@@ -499,6 +506,24 @@ function actions.fixNumber(data)
     store('cameras', cameras)
     local _, _, flagged = Camera.check(cameras, 0)
     return { problems = flagged, message = say('Camera numbered #%d', id) }
+end
+
+-- zoom and view limits of the ticked cameras; a field left out is not touched
+local limitFields = { minFov = true, maxFov = true, minTilt = true, maxTilt = true, minTurn = true, maxTurn = true }
+function actions.setLimits(data)
+    if type(data) ~= 'table' or type(data.limits) ~= 'table' then return end
+    local picked, done = pick(data.uids), 0
+    if #picked == 0 then return { error = say('Tick some cameras first') } end
+    for _, c in ipairs(picked) do
+        for _, field in ipairs({ 'minFov', 'maxFov', 'minTilt', 'maxTilt', 'minTurn', 'maxTurn' }) do
+            local v = tonumber(data.limits[field])
+            if limitFields[field] and v and v == v and math.abs(v) <= 1000 then Camera.setLimit(c, field, v) end
+        end
+        Camera.clampView(c)
+        done = done + 1
+    end
+    store('cameras', cameras)
+    return { message = say('Limits set on %s', Camera.count(done, 'camera')) }
 end
 
 -- brings back the list as it was before the last bulk action, if nothing changed it since
@@ -596,7 +621,7 @@ end
 -- what can be undone, and what it is called
 local undoable = {
     setJobs = 'Jobs', setGroup = 'Group', setType = 'Type', rename = 'Names', numberGroups = 'Numbering',
-    import = 'Import', link = 'Match props', addMany = 'Create cameras', deleteCamera = 'Delete', fixNumber = 'New number',
+    import = 'Import', link = 'Match props', setLimits = 'Limits', addMany = 'Create cameras', deleteCamera = 'Delete', fixNumber = 'New number',
 }
 
 RegisterNetEvent('quackcctv:req', function(action, data, intent)
