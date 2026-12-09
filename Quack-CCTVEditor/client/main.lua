@@ -383,6 +383,7 @@ local function learnedFor(model)
     return p and Camera.place(model, p)
 end
 
+local undoName = false -- what the last bulk action was, while it can still be undone
 local function sendData()
     local learned = {}
     for _, c in ipairs(cameras) do
@@ -392,7 +393,7 @@ local function sendData()
         if not learned[model] then learned[model] = learnedFor(model) end
     end
     for i, c in ipairs(Camera.byGroup(cameras)) do c.near = i end -- the list's distance order
-    SendNUIMessage({ type = 'data', cameras = cameras, presets = presets, learned = learned, format = exportFormat })
+    SendNUIMessage({ type = 'data', cameras = cameras, presets = presets, learned = learned, format = exportFormat, undo = undoName })
 end
 
 local function remember()
@@ -655,6 +656,8 @@ end
 function ui.delete(d) request('deleteCamera', d.uid) end
 function ui.export(d) request('export', { uids = d.uids, startId = d.startId }) end
 function ui.check() request('check') end
+function ui.undo() request('undo') end
+function ui.fixNumber(d) request('fixNumber', { uid = d.uid }) end
 function ui.exportByType(d) request('exportByType', { uids = d.uids, startId = d.startId }) end
 function ui.deletePreset(d) request('deletePreset', { model = d.model, name = d.name }) end
 function ui.defaultPreset(d) request('defaultPreset', { model = d.model, name = d.name }) end
@@ -1043,7 +1046,7 @@ local intents = {
 
 RegisterNetEvent('quackcctv:state', function(state)
     authorized = true
-    cameras, presets = state.cameras, state.presets
+    cameras, presets, undoName = state.cameras, state.presets, state.undo or false
     refreshBlips()
     exportFormat = state.format or exportFormat
     SendNUIMessage({ type = 'config', startId = Config.ExportStartId, types = Config.Types, defaultFov = Config.DefaultFov, gameFov = gameFov(),

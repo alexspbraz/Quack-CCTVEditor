@@ -711,10 +711,11 @@ end
 -- with a problem as { uid, why } so the menu can show just those
 function Camera.check(list, cap)
     local lines, total, why, flagged = {}, 0, {}, {}
-    local function flag(c, text)
+    local function flag(c, text, kind)
         local f = why[c]
-        if not f then f = { uid = c.uid, why = text }; why[c] = f; flagged[#flagged + 1] = f
+        if not f then f = { uid = c.uid, why = text, kinds = {} }; why[c] = f; flagged[#flagged + 1] = f
         elseif not f.why:find(text, 1, true) then f.why = f.why .. ', ' .. text end
+        f.kinds[kind] = true
     end
     local function add(text)
         total = total + 1
@@ -723,12 +724,12 @@ function Camera.check(list, cap)
     local function name(c) return (c.id and ('#' .. c.id .. ' ') or '') .. (c.label ~= '' and c.label or Camera.say('no name')) end
     local byId = {}
     for _, c in ipairs(list) do
-        if c.label == '' then add(Camera.say('No name: %s', name(c))); flag(c, Camera.say('no name')) end
+        if c.label == '' then add(Camera.say('No name: %s', name(c))); flag(c, Camera.say('no name'), 'name') end
         if c.id then
             local other = byId[c.id]
             if other then
                 add(Camera.say('Same number %d: %s and %s', c.id, name(other), name(c)))
-                flag(other, Camera.say('same number')); flag(c, Camera.say('same number'))
+                flag(other, Camera.say('same number'), 'number'); flag(c, Camera.say('same number'), 'number')
             else byId[c.id] = c end
         end
     end
@@ -739,7 +740,7 @@ function Camera.check(list, cap)
             local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
             if dx * dx + dy * dy + dz * dz < 0.25 then
                 add(Camera.say('Same place: %s and %s', name(a), name(b)))
-                flag(a, Camera.say('same place')); flag(b, Camera.say('same place'))
+                flag(a, Camera.say('same place'), 'place'); flag(b, Camera.say('same place'), 'place')
             end
         end
     end

@@ -6,7 +6,21 @@ local say = Camera.say
 
 local files = { cameras = Config.CamerasFile, presets = Config.PresetsFile }
 
+-- Undo: before a bulk action the list is kept as text. It can be undone while nothing else has changed
+-- the list since (rev counts every save). Kept in memory only, the last few
+local rev, undoStack, pending = 0, {}, nil
+local UNDO_STEPS = 5
+
 local function store(key, value)
+    if key == 'cameras' then
+        rev = rev + 1
+        if pending then
+            pending.rev = rev
+            undoStack[#undoStack + 1] = pending
+            if #undoStack > UNDO_STEPS then table.remove(undoStack, 1) end
+            pending = nil
+        end
+    end
     local text = json.encode(value, { indent = true })
     SetResourceKvp(key, text)
     if not SaveResourceFile(GetCurrentResourceName(), files[key], text, -1) then warn('could not write ' .. files[key]) end
@@ -473,6 +487,35 @@ function actions.check()
     return { problems = flagged, export = table.concat(lines, '\n'), message = say(total == 1 and '1 problem found, listed below' or '%d problems found, listed below', total) }
 end
 
+-- a problem camera gets a number that is free: in its type's gap, or above everything. The list of
+-- problems is worked out again, so the ones that are fixed leave the filtered list
+function actions.fixNumber(data)
+    if type(data) ~= 'table' then return end
+    local at = indexOf(cameras, 'uid', data.uid)
+    if not at then return end
+    cameras[at].id = nil
+    local id = Camera.assign(cameras, Config.ExportStartId)[at]
+    cameras[at].id = id
+    store('cameras', cameras)
+    local _, _, flagged = Camera.check(cameras, 0)
+    return { problems = flagged, message = say('Camera numbered #%d', id) }
+end
+
+-- brings back the list as it was before the last bulk action, if nothing changed it since
+function actions.undo()
+    local top = undoStack[#undoStack]
+    if not top then return { error = say('Nothing to undo') } end
+    if top.rev ~= rev then return { error = say('The cameras changed since: this can no longer be undone') } end
+    local before = json.decode(top.before)
+    if type(before) ~= 'table' then return { error = say('Nothing to undo') } end
+    undoStack[#undoStack] = nil
+    for i = #cameras, 1, -1 do cameras[i] = nil end
+    for i, c in ipairs(before) do cameras[i] = c end
+    store('cameras', cameras)
+    rev = top.from -- the list is what it was, so the step before this one can be undone too
+    return { message = say('Undone: %s', top.name) }
+end
+
 -- all cameras, or the ticked ones
 local function toExport(data)
     if type(data.uids) ~= 'table' then return cameras end
@@ -550,6 +593,12 @@ local function allow(src)
     return false, tell
 end
 
+-- what can be undone, and what it is called
+local undoable = {
+    setJobs = 'Jobs', setGroup = 'Group', setType = 'Type', rename = 'Names', numberGroups = 'Numbering',
+    import = 'Import', link = 'Match props', addMany = 'Create cameras', deleteCamera = 'Delete', fixNumber = 'New number',
+}
+
 RegisterNetEvent('quackcctv:req', function(action, data, intent)
     local src = source
     local go, tell = allow(src) -- before anything else: a flood costs next to nothing
@@ -563,7 +612,12 @@ RegisterNetEvent('quackcctv:req', function(action, data, intent)
     end
     local handler = actions[action]
     if not handler then return end
+    local label = undoable[action]
+    pending = label and { name = say(label), before = json.encode(cameras), from = rev } or nil
     local result = handler(data) or {}
+    pending = nil
+    local top = undoStack[#undoStack]
+    result.undo = top and top.rev == rev and top.name or false
     result.cameras, result.presets, result.intent = cameras, presets, intent
     local raw = GetResourceKvpString('exportTicks')
     result.format = Camera.choices(raw and json.decode(raw))

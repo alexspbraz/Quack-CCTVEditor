@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'Quack-CCTVEditor'
 description 'In-game CCTV camera editor: find camera props, preview, adjust, save, export Lua'
-version '1.9.3'
+version '2.0.0'
 
 shared_scripts {
     'config.lua',

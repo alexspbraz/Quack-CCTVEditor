@@ -4,6 +4,10 @@ const send = (type, data = {}) => fetch(`https://${GetParentResourceName()}/ui`,
 let panelKey = 'Tab', teleport = true
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
+let undo = false // name of the last bulk action that can be undone
+// close to the map dots' colours, in the order of Config.Types
+const TYPE_COLOURS = ['#e03232', '#71cb72', '#5db6e5', '#f0c800', '#f2a02b', '#a083ff', '#9be37a', '#8fd0f0', '#e66dc3', '#e87b7b']
+const typeColour = t => TYPE_COLOURS[types.indexOf(t) % TYPE_COLOURS.length]
 let problems = null // uid -> what is wrong, while the list shows only cameras with a problem
 
 // [section, field, text, small step, slider half-range around the opened value (0 = fixed range), min, max]
@@ -224,6 +228,8 @@ function exportCount() {
   $('tickedTitle').textContent = `${selected.size} ticked: set`
   $('ticked').hidden = !selected.size // nothing to act on, nothing to show
   $('exportAll').disabled = !cameras.length
+  $('undo').disabled = !undo
+  $('undo').textContent = undo ? `Undo ${undo}` : 'Undo'
   $('exportByType').disabled = !cameras.length
   $('jobsTicked').textContent = `Jobs ticked (${selected.size})`
   $('jobsTicked').disabled = !selected.size
@@ -266,11 +272,11 @@ function renderSaved() {
     const box = el('input', { type: 'checkbox', checked: selected.has(c.uid) })
     box.onchange = () => { box.checked ? selected.add(c.uid) : selected.delete(c.uid); exportCount() }
     const notes = [c.label || 'No name', c.isOnline ? 'online' : 'offline', c.model || 'no prop matched yet', c.group ? 'group ' + c.group : '', c.jobs ? 'jobs ' + jobsText(c.jobs) : '', c.auto ? 'not learned from yet' : ''].filter(Boolean).join(', ')
-    const tags = [titled || $('groupFilter').value ? '' : c.group, c.auto ? 'to redo' : '', c.model ? '' : 'no prop', problems && problems.get(c.uid)].filter(Boolean).join(', ')
+    const tags = [titled || $('groupFilter').value ? '' : c.group, c.auto ? 'to redo' : '', c.model ? '' : 'no prop', problems && problems.get(c.uid)?.why].filter(Boolean).join(', ')
     return [...head, el('li', { className: 'line' },
       el('label', { className: 'title', title: notes }, box, el('span', { className: c.isOnline ? 'dot' : 'dot off' }),
-        el('span', { className: 'number', textContent: c.id || 'new' }), el('span', { className: 'name' }, el('b', { textContent: c.label || 'No name' }), ...(tags ? [el('small', { textContent: tags })] : []))),
-      el('div', { className: 'buttons' }, button('Edit', () => send('edit', { uid: c.uid, go: true })),
+        el('span', { className: 'number', textContent: c.id || 'new' }), el('span', { className: 'name' }, el('b', { textContent: c.label || 'No name' }), ...(c.type ? [Object.assign(el('i', { className: 'chip', textContent: c.type }), { style: `background:${typeColour(c.type)}` })] : []), ...(tags ? [el('small', { textContent: tags })] : []))),
+      el('div', { className: 'buttons' }, ...(problems?.get(c.uid)?.kinds?.number ? [Object.assign(button('Renumber', () => send('fixNumber', { uid: c.uid })), { title: 'Gives it a free number (in its type\'s gap if it has a type)' })] : []), button('Edit', () => send('edit', { uid: c.uid, go: true })),
         button('View', () => send('edit', { uid: c.uid, preview: true, go: true })),
         ...(teleport ? [button('Go to', () => send('teleport', { uid: c.uid }))] : []),
         danger('\u00d7', () => { selected.delete(c.uid); send('delete', { uid: c.uid }) })))]
@@ -359,6 +365,7 @@ $('exportSelected').onclick = () => send('export', { uids: [...selected], startI
 const showAction = () => { for (const row of $('ticked').querySelectorAll('[data-action]')) row.hidden = row.dataset.action !== $('tickedAction').value }
 $('tickedAction').onchange = showAction
 showAction()
+$('undo').onclick = () => send('undo')
 $('checkCameras').onclick = () => send('check')
 $('problemAgain').onclick = () => send('check')
 $('problemClear').onclick = () => { problems = null; renderSaved() }
@@ -428,12 +435,12 @@ const handlers = {
   config: m => { applyLook(m); types = Array.isArray(m.types) ? m.types : []; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = `Zoom (FOV): editor default ${f(m.defaultFov, 1)}, game default ${f(m.gameFov, 1)}`; if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
-  data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too
+  data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; undo = m.undo || false; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too
   nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
   session: m => { session = m.session || null; renderSession() },
   problems: m => {
     const list = Object.values(m.list || {})
-    problems = list.length ? new Map(list.map(p => [p.uid, p.why])) : null
+    problems = list.length ? new Map(list.map(p => [p.uid, p])) : null
     $('problemBar').hidden = !list.length
     $('problemText').textContent = `${list.length} ${list.length === 1 ? 'camera has' : 'cameras have'} a problem`
     renderSaved()
