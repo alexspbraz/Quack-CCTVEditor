@@ -118,6 +118,12 @@ Config.Types = {
 --   Config.Messages = { ['Camera saved'] = 'Cámara guardada', ['camera'] = 'cámara', ['cameras'] = 'cámaras' }
 Config.Messages = {}
 
+-- jobs given to a camera when it gets a type: new cameras of that type, and ticked cameras that have no
+-- jobs yet (Type ticked). A camera that already has jobs keeps them. Same shape as Config.DefaultJobs.
+-- [default: none] Set per type if each kind of place belongs to different jobs, for example:
+--   Config.TypeJobs = { ['Police department'] = { police = 0, sheriff = 0 }, ['Hospital'] = { ambulance = 0 } }
+Config.TypeJobs = {}
+
 -- what one exported camera looks like. The lines are written in this order.
 --   key    what the value is (do not change)       name   the field's name in your script
 --   on     false = unticked by default             when   zoom/limits: 'changed' (only if not the default) or 'always'

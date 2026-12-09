@@ -4,6 +4,24 @@ const send = (type, data = {}) => fetch(`https://${GetParentResourceName()}/ui`,
 let panelKey = 'Tab', teleport = true
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
+// the menu's own settings survive a restart of the game: tab, sorting, filters, the action for ticked cameras
+const LOOK = 'quackcctv.look'
+const wanted = { group: '', type: '' } // filters to put back once their lists exist
+function saveLook() {
+  try {
+    localStorage.setItem(LOOK, JSON.stringify({ tab, byDistance: $('byDistance').checked, group: $('groupFilter').value, type: $('typeFilter').value, action: $('tickedAction').value }))
+  } catch {}
+}
+function loadLook() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LOOK) || '{}')
+    if (['nearby', 'saved', 'presets'].includes(v.tab)) tab = v.tab
+    if (typeof v.byDistance === 'boolean') $('byDistance').checked = v.byDistance
+    if (typeof v.group === 'string') wanted.group = v.group
+    if (typeof v.type === 'string') wanted.type = v.type
+    if (['group', 'type', 'name', 'jobs', 'limits'].includes(v.action)) $('tickedAction').value = v.action
+  } catch {}
+}
 let undo = false // name of the last bulk action that can be undone
 // close to the map dots' colours, in the order of Config.Types
 const TYPE_COLOURS = ['#e03232', '#71cb72', '#5db6e5', '#f0c800', '#f2a02b', '#a083ff', '#9be37a', '#8fd0f0', '#e66dc3', '#e87b7b']
@@ -77,6 +95,8 @@ function renderSession() {
   $('lists').hidden = !!session && !session.preview
   $('stop').hidden = !(session && session.preview)
   $('stepper').hidden = !session || !cameras.length
+  $('stepBack').textContent = problems ? '\u2039 Previous problem' : '\u2039 Previous camera'
+  $('stepOn').textContent = problems ? 'Next problem \u203a' : 'Next camera \u203a'
   $('mode').textContent = session && session.preview ? 'Viewing ' + (session.id ? '#' + session.id : session.label || '') : session ? (session.id ? `Editing #${session.id}` : session.uid ? 'Editing a saved camera' : 'New camera') + (session.dirty ? ', not saved' : '') : ''
   for (const b of document.querySelectorAll('[data-step]')) {
     b.disabled = !!(session && session.dirty && !session.preview)
@@ -178,12 +198,15 @@ const groupNames = () => [...new Set(cameras.map(c => c.group).filter(Boolean))]
 
 // the type lists follow Config.Types; the filter also shows how many cameras each holds
 function renderTypes() {
-  const was = $('typeFilter').value, wasMove = $('moveType').value
+  const was = $('typeFilter').value || wanted.type, wasMove = $('moveType').value, wasNew = $('newType').value
+  wanted.type = ''
   const count = t => cameras.filter(c => c.type === t).length
   const choices = first => [el('option', { value: '', textContent: first }), ...types.map(t => el('option', { value: t, textContent: t }))]
   $('type').replaceChildren(...choices('None'))
   $('moveType').replaceChildren(...choices('No type (removes)'))
   $('moveType').value = wasMove
+  $('newType').replaceChildren(...choices('No type'))
+  $('newType').value = wasNew
   $('typeFilter').replaceChildren(el('option', { value: '', textContent: 'All types' }),
     ...types.map(t => el('option', { value: t, textContent: `${t} (${count(t)})` })),
     el('option', { value: '\n', textContent: 'No type' }))
@@ -193,7 +216,8 @@ function renderTypes() {
 }
 
 function renderGroups() {
-  const names = groupNames(), was = $('groupFilter').value
+  const names = groupNames(), was = $('groupFilter').value || wanted.group
+  wanted.group = ''
   $('groups').replaceChildren(...names.map(name => el('option', { value: name })))
   const count = name => cameras.filter(c => c.group === name).length
   $('groupFilter').replaceChildren(el('option', { value: '', textContent: 'All groups' }),
@@ -213,6 +237,7 @@ const foldable = list => headed(list) && !$('search').value.trim() && !problems
 function widen() {
   for (const c of cameras) if (selected.has(c.uid)) opened.add(c.group || '')
   renderSaved()
+  saveLook()
 }
 
 const allTicked = list => list.length > 0 && list.every(c => selected.has(c.uid))
@@ -266,7 +291,10 @@ function renderSaved() {
         () => { opened.delete(name) || opened.add(name); renderSaved() })
       title.disabled = !folds
       title.setAttribute('aria-expanded', !folds || opened.has(name))
-      head.push(el('li', { className: 'heading' }, title))
+      const all = el('input', { type: 'checkbox', checked: ticked === members.length, title: 'Tick or untick every camera of this group', ariaLabel: 'Tick the group' })
+      all.indeterminate = ticked > 0 && ticked < members.length
+      all.onchange = () => { for (const x of members) all.checked ? selected.add(x.uid) : selected.delete(x.uid); renderSaved() }
+      head.push(el('li', { className: 'heading' }, all, title))
     }
     if (folds && !opened.has(c.group || '')) return head
     const box = el('input', { type: 'checkbox', checked: selected.has(c.uid) })
@@ -309,7 +337,7 @@ function renderLists() {
 
 for (const b of document.querySelectorAll('[data-send]')) b.onclick = () => send(b.dataset.send)
 for (const b of document.querySelectorAll('[data-reset]')) b.onclick = () => send('reset', { field: b.dataset.reset })
-for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; renderLists() }
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; renderLists(); saveLook() }
 for (const b of document.querySelectorAll('[data-turn]')) b.onclick = () => send('set', { field: 'rz', value: session.cam.rz + Number(b.dataset.turn) })
 for (const b of document.querySelectorAll('[data-pitch]')) b.onclick = () => send('set', { field: 'rx', value: Number(b.dataset.pitch) })
 for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => {
@@ -349,7 +377,7 @@ $('numberGroups').onclick = () => {
   send('numberGroups', { startId: Number($('startId').value) })
   exportCount()
 }
-$('createNearby').onclick = () => send('createNearby', { group: $('newGroup').value })
+$('createNearby').onclick = () => send('createNearby', { group: $('newGroup').value, kind: $('newType').value })
 $('move2group').onclick = () => {
   opened.add($('moveGroup').value.trim()) // or the moved cameras vanish under a shut heading
   send('setGroup', { uids: [...selected], group: $('moveGroup').value })
@@ -363,12 +391,22 @@ $('tickAll').onclick = () => { for (const c of shown()) selected.add(c.uid); ren
 $('untickAll').onclick = () => { selected.clear(); renderSaved() }
 $('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
 const showAction = () => { for (const row of $('ticked').querySelectorAll('[data-action]')) row.hidden = row.dataset.action !== $('tickedAction').value }
-$('tickedAction').onchange = showAction
+$('tickedAction').onchange = () => { showAction(); saveLook() }
+loadLook()
 showAction()
 $('undo').onclick = () => send('undo')
+$('limitsTicked').onclick = () => {
+  const limits = {}
+  for (const f of ['MinFov', 'MaxFov', 'MinTilt', 'MaxTilt', 'MinTurn', 'MaxTurn']) {
+    const v = $('lim' + f).value.trim()
+    if (v !== '' && Number.isFinite(Number(v))) limits[f[0].toLowerCase() + f.slice(1)] = Number(v)
+  }
+  if (!Object.keys(limits).length) return toast('Type at least one limit first')
+  send('setLimits', { uids: [...selected], limits })
+}
 $('checkCameras').onclick = () => send('check')
 $('problemAgain').onclick = () => send('check')
-$('problemClear').onclick = () => { problems = null; renderSaved() }
+$('problemClear').onclick = () => { problems = null; send('problemsOn', { on: false }); renderSaved() }
 $('exportByType').onclick = () => send('exportByType', { ...(selected.size ? { uids: [...selected] } : {}), startId: Number($('startId').value) })
 $('exportAll').onclick = () => send('export', { startId: Number($('startId').value) })
 $('copy').onclick = () => { $('output').select(); document.execCommand('copy') }
@@ -428,6 +466,7 @@ function applyLook(m) {
   for (const node of document.querySelectorAll('[data-key]')) if (m.keys && m.keys[node.dataset.key]) node.textContent = m.keys[node.dataset.key]
 }
 
+function toast(text) { handlers.toast({ text }) }
 let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
@@ -442,6 +481,7 @@ const handlers = {
     const list = Object.values(m.list || {})
     problems = list.length ? new Map(list.map(p => [p.uid, p])) : null
     $('problemBar').hidden = !list.length
+    send('problemsOn', { on: !!problems })
     $('problemText').textContent = `${list.length} ${list.length === 1 ? 'camera has' : 'cameras have'} a problem`
     renderSaved()
   },

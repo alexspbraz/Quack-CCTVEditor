@@ -136,7 +136,11 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Show cameras on the map** | a dot for every saved camera, coloured by type in the order of `Config.Types` (red, green, blue, yellow, orange, violet, light green, light blue, pink, light red, then again); white without a type. Hover a dot in the pause map for its name |
 | **Numbering and import** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props** |
 | **Export format** | tick the fields the export writes, with a preview |
-| **Group / Type / Name / Jobs** (ticked) | one row appears once something is ticked: pick what to set in the list, fill it in, press the button |
+| **Group / Type / Name / Jobs / Limits** (ticked) | one row appears once something is ticked: pick what to set in the list, fill it in, press the button. **Limits** sets minimum and maximum zoom, tilt and turn on every ticked camera; empty boxes are left as they are |
+| **Group heading checkbox** | ticks or unticks every camera of that group (half-filled when only some are ticked) |
+| **Type** next to the group box on **Nearby** | cameras made by **Create all nearby** get this type; nearby cameras that join the group get it too if they have none |
+| **Next problem** | while the list shows only problem cameras, the Previous/Next buttons in the camera panel step through just those; saving a camera refreshes the list |
+| the menu's settings | tab, sorting, group and type filter and the ticked-cameras action are remembered, also after a game restart |
 | **Export ticked** / **Export all** | produce the Lua; **Copy** puts it on the clipboard |
 | **Export by type** | one file per type (all cameras, or the ticked ones), numbered like **Export all** |
 | **New IDs from** (in Tools) | first number given to cameras that have none |
@@ -371,6 +375,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
 | `Config.Types` | 11 kinds of place | Change to the places you have | the categories offered in the Type dropdown |
+| `Config.TypeJobs` | none | Set per type if each kind of place belongs to other jobs | jobs a camera gets with a type: new cameras of it, and ticked cameras that have no jobs (**Type ticked**). Jobs already set are kept |
 | `Config.Messages` | empty (English) | Fill in to translate the messages shown in game | English message text to your text; see the comment in `config.lua`. Menu buttons and labels stay English |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
 | `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |

@@ -12,7 +12,7 @@
     <span><button data-send="cancel" id="stop" class="main" hidden>Stop viewing</button> <button data-send="close">Close</button></span>
   </header>
 
-  <div id="stepper" hidden><button data-step="-1">&lsaquo; Previous camera</button><button data-step="1">Next camera &rsaquo;</button></div>
+  <div id="stepper" hidden><button data-step="-1" id="stepBack">&lsaquo; Previous camera</button><button data-step="1" id="stepOn">Next camera &rsaquo;</button></div>
 
   <section id="editor" hidden>
     <div id="hud">
@@ -80,7 +80,7 @@
     <div data-page="nearby" class="page">
       <div class="scroll">
         <div class="buttons"><button data-send="find" class="main" title="Walk around, aim at a camera and press E">Find in world</button><button data-send="scan">Refresh</button><button data-send="here">New from my view</button></div>
-        <div class="row"><input id="newGroup" maxlength="40" list="groups" placeholder="Group (optional)" aria-label="Group for new cameras"><button id="createNearby" title="Adds a camera to every nearby prop that has none. With a group, nearby cameras without one join it">Create all nearby</button></div>
+        <div class="row"><input id="newGroup" maxlength="40" list="groups" placeholder="Group (optional)" aria-label="Group for new cameras"><select id="newType" aria-label="Type for new cameras"></select><button id="createNearby" title="Adds a camera to every nearby prop that has none. With a group, nearby cameras without one join it">Create all nearby</button></div>
         <label class="check" title="One dot per saved camera on the map, coloured by type, named with its name and type"><input type="checkbox" id="blips"> Show cameras on the map (coloured by type)</label>
         <label class="check"><input type="checkbox" id="debug"> Debug markers (stay on while you walk)</label>
         <ul id="nearby"></ul>
@@ -111,10 +111,14 @@
         </div>
       </div>
       <div id="ticked" hidden>
-        <div class="row"><b id="tickedTitle"></b><span class="spacer"></span><select id="tickedAction" aria-label="What to set on the ticked cameras"><option value="group">Group</option><option value="type">Type</option><option value="name">Name</option><option value="jobs">Jobs</option></select></div>
+        <div class="row"><b id="tickedTitle"></b><span class="spacer"></span><select id="tickedAction" aria-label="What to set on the ticked cameras"><option value="group">Group</option><option value="type">Type</option><option value="name">Name</option><option value="jobs">Jobs</option><option value="limits">Limits</option></select></div>
         <div class="row" data-action="group"><input id="moveGroup" maxlength="40" list="groups" placeholder="Group name (empty removes)" aria-label="Group name"><button id="move2group">Group ticked</button></div>
         <div class="row" data-action="type"><select id="moveType" aria-label="Type for ticked cameras"></select><button id="move2type">Type ticked</button></div>
         <div class="row" data-action="name"><input id="newName" maxlength="40" placeholder="New name" aria-label="New name for ticked cameras"><button id="rename">Name ticked</button></div>
+        <div data-action="limits" class="limits">
+          <div class="row"><input type="number" step="1" id="limMinFov" placeholder="min zoom" aria-label="Lowest zoom (FOV)"><input type="number" step="1" id="limMaxFov" placeholder="max zoom" aria-label="Highest zoom (FOV)"><button id="limitsTicked" title="Fills in only what you type: empty boxes are left as they are">Limits ticked</button></div>
+          <div class="row"><input type="number" step="1" id="limMinTilt" placeholder="min tilt" aria-label="Lowest tilt"><input type="number" step="1" id="limMaxTilt" placeholder="max tilt" aria-label="Highest tilt"><input type="number" step="1" id="limMinTurn" placeholder="min turn" aria-label="Furthest turn left"><input type="number" step="1" id="limMaxTurn" placeholder="max turn" aria-label="Furthest turn right"></div>
+        </div>
         <div class="row" data-action="jobs"><input id="newJobs" maxlength="300" placeholder="police, sheriff:2 (empty removes)" aria-label="Jobs for ticked cameras"><button id="jobsTicked">Jobs ticked</button></div>
       </div>
       <footer>

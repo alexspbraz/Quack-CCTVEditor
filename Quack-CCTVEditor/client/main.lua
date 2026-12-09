@@ -383,6 +383,7 @@ local function learnedFor(model)
     return p and Camera.place(model, p)
 end
 
+local problemsOn = false -- the menu lists only cameras with a problem: a save refreshes that list
 local undoName = false -- what the last bulk action was, while it can still be undone
 local function sendData()
     local learned = {}
@@ -549,13 +550,14 @@ end
 
 -- a camera for every scanned prop that has none; model limits it to one kind of prop.
 -- With a group, the cameras already there join it too; one that has a group keeps it
-local function createNearby(model, group)
+local function createNearby(model, group, kind)
     scan()
-    local list, numbers, join = {}, {}, {}
+    local list, numbers, join, joinType = {}, {}, {}, {}
     for _, c in ipairs(group and cameras or {}) do
         for _, item in ipairs(nearby) do
             if not c.group and item.model and names[item.hash] and belongs(c, item) then
                 join[#join + 1] = c.uid
+                if not c.type then joinType[#joinType + 1] = c.uid end
                 break
             end
         end
@@ -565,7 +567,7 @@ local function createNearby(model, group)
         local wanted = item.model and (model and item.model == model or not model and names[item.hash])
         if wanted and #list < 100 and not savedFor(item) then
             local p = startFor(item)
-            local entry = record({ model = item.model, origin = item.origin, isOnline = true, group = group, jobs = Camera.jobs(Config.DefaultJobs),
+            local entry = record({ model = item.model, origin = item.origin, isOnline = true, group = group, type = kind, jobs = Camera.jobs(Config.DefaultJobs),
                 cam = Camera.fromPreset(item.origin, p) })
             entry.auto, entry.generic = true, not p or nil
             list[#list + 1] = entry
@@ -578,6 +580,7 @@ local function createNearby(model, group)
         entry.label = prefix .. ' #' .. numbers[prefix]
     end
     if #join > 0 then request('setGroup', { uids = join, group = group }) end
+    if kind and #joinType > 0 then request('setType', { uids = joinType, type = kind }) end
     if #list > 0 then
         request('addMany', list)
     elseif #join == 0 then
@@ -657,6 +660,8 @@ function ui.delete(d) request('deleteCamera', d.uid) end
 function ui.export(d) request('export', { uids = d.uids, startId = d.startId }) end
 function ui.check() request('check') end
 function ui.undo() request('undo') end
+function ui.setLimits(d) request('setLimits', { uids = d.uids, limits = d.limits }) end
+function ui.problemsOn(d) problemsOn = d.on == true end
 function ui.fixNumber(d) request('fixNumber', { uid = d.uid }) end
 function ui.exportByType(d) request('exportByType', { uids = d.uids, startId = d.startId }) end
 function ui.deletePreset(d) request('deletePreset', { model = d.model, name = d.name }) end
@@ -665,7 +670,7 @@ function ui.applyAll(d)
     if not startPreset(d.model) then return notify(say('Nothing to start from: save one camera of that model first')) end
     createNearby(d.model)
 end
-function ui.createNearby(d) createNearby(nil, Camera.group(d.group)) end
+function ui.createNearby(d) createNearby(nil, Camera.group(d.group), Camera.type(d.kind)) end
 function ui.setGroup(d) request('setGroup', { uids = d.uids, group = d.group }) end
 function ui.setType(d) request('setType', { uids = d.uids, type = d.kind }) end
 function ui.setJobs(d) request('setJobs', { uids = d.uids, jobs = d.jobs }) end
@@ -1071,6 +1076,7 @@ RegisterNetEvent('quackcctv:state', function(state)
         if nextUid then ui.edit({ uid = nextUid, go = true }) end
     end
     if state.error then nextUid = nil end
+    if state.savedUid and problemsOn then request('check', { quiet = true }) end
     if state.deletedUid and session and session.uid == state.deletedUid then
         if session.preview then
             endPreview() -- nothing to keep, and a "changed" preview would block opening others
