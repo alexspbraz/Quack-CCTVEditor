@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1
+
+- New cameras show up in My cameras: their group opens by itself, and if the search or a filter hides a new camera you get a note saying so.
+
 ## 2.3.0
 
 - The menu is translatable: buttons, labels, hints, placeholders and lists now go through `Config.Messages`, like the in-game messages. `messages-template.lua` lists all 289 texts, ready to copy into `config.lua`.

@@ -1,6 +1,6 @@
 -- Every text that can be translated. Copy the lines you want into Config.Messages in config.lua and change
 -- the part after the = . Keep the %s and %d markers: the same number of them, in the same order.
--- Generated: 289 texts.
+-- Generated: 291 texts.
 Config.Messages = {
     [' and '] = ' and ',
     [', %d from a generic start'] = ', %d from a generic start',
@@ -14,6 +14,7 @@ Config.Messages = {
     ['%d cameras have a problem'] = '%d cameras have a problem',
     ['%d imported, %d already there, %d unreadable'] = '%d imported, %d already there, %d unreadable',
     ['%d matched, %d without a prop'] = '%d matched, %d without a prop',
+    ['%d new cameras are hidden by the filters'] = '%d new cameras are hidden by the filters',
     ['%d problems found, listed below'] = '%d problems found, listed below',
     ['%d ticked: set'] = '%d ticked: set',
     ['%s (%d)'] = '%s (%d)',
@@ -31,6 +32,7 @@ Config.Messages = {
     ['%s set to %s'] = '%s set to %s',
     ['%s taken out of their group'] = '%s taken out of their group',
     ['1 camera has a problem'] = '1 camera has a problem',
+    ['1 new camera is hidden by the filters'] = '1 new camera is hidden by the filters',
     ['1 problem found, listed below'] = '1 problem found, listed below',
     ['Add all nearby'] = 'Add all nearby',
     ['Adds a camera to every nearby prop that has none. With a group, nearby cameras without one join it'] = 'Adds a camera to every nearby prop that has none. With a group, nearby cameras without one join it',
