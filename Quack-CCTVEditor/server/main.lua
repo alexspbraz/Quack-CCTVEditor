@@ -252,7 +252,7 @@ function actions.rename(data)
     return { message = Camera.count(#picked, 'camera') .. ' named ' .. name }
 end
 
--- every group gets its own numbers handed out again in distance order, and "group #n" names to
+-- grouped cameras are numbered one after another from "New IDs from", group by group, in distance order, and "group #n" names to
 -- match. Cameras without a group stay as they are
 function actions.numberGroups(data)
     local grouped = {}
@@ -271,8 +271,8 @@ function actions.numberGroups(data)
         return { error = 'Nothing changed: could not write the backup file' }
     end
     local taken, top = {}, startId(type(data) == 'table' and data.startId) - 1
-    for _, c in ipairs(cameras) do
-        if c.id then taken[c.id], top = true, math.max(top, c.id) end
+    for _, c in ipairs(cameras) do -- numbers of cameras without a group stay theirs
+        if c.id and not c.group then taken[c.id] = true end
     end
     local groups, order = {}, Camera.byGroup(grouped)
     for _, c in ipairs(order) do
@@ -284,14 +284,10 @@ function actions.numberGroups(data)
         g[#g + 1] = c
     end
     for _, g in ipairs(groups) do
-        local ids = {}
-        for _, c in ipairs(g) do ids[#ids + 1] = c.id end
-        table.sort(ids)
-        while #ids < #g do -- cameras that never had a number
+        for i, c in ipairs(g) do
             repeat top = top + 1 until not taken[top]
-            ids[#ids + 1] = top
+            c.id, c.label = top, g.name .. ' #' .. i
         end
-        for i, c in ipairs(g) do c.id, c.label = ids[i], g.name .. ' #' .. i end
     end
     store('cameras', cameras)
     return { message = Camera.count(#grouped, 'camera') .. ' numbered. Old list kept in ' .. backup .. startNote(type(data) == 'table' and data.startId) }

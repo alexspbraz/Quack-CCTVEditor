@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- **Number all groups** now counts up from **New IDs from** (default 1), group after group, instead of reusing each group's old numbers, so the list no longer starts at 60 or so. Numbers held by cameras without a group are skipped.
+
 ## 1.0.0 (2026-12-06)
 
 First release.
