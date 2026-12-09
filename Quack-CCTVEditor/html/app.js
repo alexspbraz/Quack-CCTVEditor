@@ -4,6 +4,7 @@ const send = (type, data = {}) => fetch(`https://${GetParentResourceName()}/ui`,
 let panelKey = 'Tab', teleport = true
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
+let problems = null // uid -> what is wrong, while the list shows only cameras with a problem
 
 // [section, field, text, small step, slider half-range around the opened value (0 = fixed range), min, max]
 const fields = [
@@ -154,6 +155,7 @@ const shown = () => {
   const words = $('search').value.trim().toLowerCase()
   return ordered()
     .filter(c => !$('groupFilter').value || (c.group || '\n') === $('groupFilter').value) // '\n' is "no group"
+    .filter(c => !problems || problems.has(c.uid))
     .filter(c => !$('typeFilter').value || (c.type || '\n') === $('typeFilter').value)
     .filter(c => `${c.id || ''} ${c.label || ''} ${c.model || ''} ${c.group || ''} ${c.type || ''}`.toLowerCase().includes(words))
 }
@@ -201,7 +203,7 @@ function renderGroups() {
 const headed = list => $('byDistance').checked && !$('groupFilter').value && list.some(c => c.group)
 const opened = new Set() // groups start shut; by name, '' is "No group"
 // a search opens every group, or its matches could not be seen
-const foldable = list => headed(list) && !$('search').value.trim()
+const foldable = list => headed(list) && !$('search').value.trim() && !problems
 const unfolded = list => foldable(list) ? list.filter(c => opened.has(c.group || '')) : list
 
 // a wider view must not fold away, and so untick, what was ticked in the narrower one
@@ -262,7 +264,7 @@ function renderSaved() {
     const box = el('input', { type: 'checkbox', checked: selected.has(c.uid) })
     box.onchange = () => { box.checked ? selected.add(c.uid) : selected.delete(c.uid); exportCount() }
     const notes = [c.label || 'No name', c.isOnline ? 'online' : 'offline', c.model || 'no prop matched yet', c.group ? 'group ' + c.group : '', c.jobs ? 'jobs ' + jobsText(c.jobs) : '', c.auto ? 'not learned from yet' : ''].filter(Boolean).join(', ')
-    const tags = [titled || $('groupFilter').value ? '' : c.group, c.auto ? 'to redo' : '', c.model ? '' : 'no prop'].filter(Boolean).join(', ')
+    const tags = [titled || $('groupFilter').value ? '' : c.group, c.auto ? 'to redo' : '', c.model ? '' : 'no prop', problems && problems.get(c.uid)].filter(Boolean).join(', ')
     return [...head, el('li', { className: 'line' },
       el('label', { className: 'title', title: notes }, box, el('span', { className: c.isOnline ? 'dot' : 'dot off' }),
         el('span', { className: 'number', textContent: c.id || 'new' }), el('span', { className: 'name' }, el('b', { textContent: c.label || 'No name' }), ...(tags ? [el('small', { textContent: tags })] : []))),
@@ -353,6 +355,8 @@ $('tickAll').onclick = () => { for (const c of unfolded(shown())) selected.add(c
 $('untickAll').onclick = () => { selected.clear(); renderSaved() }
 $('exportSelected').onclick = () => send('export', { uids: [...selected], startId: Number($('startId').value) })
 $('checkCameras').onclick = () => send('check')
+$('problemAgain').onclick = () => send('check')
+$('problemClear').onclick = () => { problems = null; renderSaved() }
 $('exportByType').onclick = () => send('exportByType', { ...(selected.size ? { uids: [...selected] } : {}), startId: Number($('startId').value) })
 $('exportAll').onclick = () => send('export', { startId: Number($('startId').value) })
 $('copy').onclick = () => { $('output').select(); document.execCommand('copy') }
@@ -422,6 +426,13 @@ const handlers = {
   data: m => { format = Object.values(m.format || {}); renderFormat(); cameras = Object.values(m.cameras || {}); presets = m.presets || {}; learned = m.learned || {}; if (!session || session.preview) renderLists(); if (session) renderSession() }, // the lists show during View too
   nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
   session: m => { session = m.session || null; renderSession() },
+  problems: m => {
+    const list = Object.values(m.list || {})
+    problems = list.length ? new Map(list.map(p => [p.uid, p.why])) : null
+    $('problemBar').hidden = !list.length
+    $('problemText').textContent = `${list.length} ${list.length === 1 ? 'camera has' : 'cameras have'} a problem. Only they are listed, with the reason. Edit, fix, then Check again`
+    renderSaved()
+  },
   export: m => { $('output').value = m.text; $('result').hidden = false; $('result').scrollIntoView() },
   toast: m => {
     $('toast').textContent = m.text

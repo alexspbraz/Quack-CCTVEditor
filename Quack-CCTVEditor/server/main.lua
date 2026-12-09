@@ -467,10 +467,10 @@ function actions.defaultPreset(data)
 end
 
 function actions.check()
-    local lines, total = Camera.check(cameras, 100)
-    if total == 0 then return { message = say('No problems found in %s', Camera.count(#cameras, 'camera')) } end
+    local lines, total, flagged = Camera.check(cameras, 100)
+    if total == 0 then return { problems = {}, message = say('No problems found in %s', Camera.count(#cameras, 'camera')) } end
     if total > #lines then lines[#lines + 1] = say('... and %d more', total - #lines) end
-    return { export = table.concat(lines, '\n'), message = say(total == 1 and '1 problem found, listed below' or '%d problems found, listed below', total) }
+    return { problems = flagged, export = table.concat(lines, '\n'), message = say(total == 1 and '1 problem found, listed below' or '%d problems found, listed below', total) }
 end
 
 -- all cameras, or the ticked ones

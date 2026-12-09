@@ -190,7 +190,7 @@ Groups sort cameras inside the editor; the standard export leaves them out. Set 
 
 **Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Numbers do not change. Old names are lost.
 
-**Check cameras** lists numbers used twice, cameras less than half a metre apart (the same place twice) and cameras without a name, in the result box below the list (the first 100). It changes nothing.
+**Check cameras** lists numbers used twice, cameras less than half a metre apart (the same place twice) and cameras without a name, in the result box below the list (the first 100). It changes nothing. The list below then shows only the cameras with a problem, each tagged with the reason (`same number`, `same place`, `no name`), so you can **Edit** them straight away. A bar above the list has **Check again** (after fixing) and **Show all**.
 
 **Number by type** (press twice) numbers every camera that has a type or a group:
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0
+
+- **Check cameras** now filters My cameras to just the cameras with a problem, tagged with the reason. **Check again** and **Show all** sit in a bar above the list.
+
 ## 1.8.1
 
 - Fix: **Type ticked** did nothing (the menu sent the type under the name of the message itself).
