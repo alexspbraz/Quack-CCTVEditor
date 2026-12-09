@@ -4,22 +4,30 @@ An in-game tool for setting up CCTV cameras. Stop winging it: instead of guessin
 
 It is only an editor. Your CCTV script still runs the cameras, and the editor produces the entries that script reads.
 
-> This is the first release and it has had little testing in game, so try it on a test server first. Changes are listed in the [changelog](CHANGELOG.md).
+> It has had little testing in game, so try it on a test server first. Changes are listed in the [changelog](CHANGELOG.md).
 
 <p>
-  <img src="docs/saved.png" alt="My cameras: search, group filter, cameras under their group and the buttons for ticked cameras" width="408">
-  <img src="docs/edit.png" alt="Edit panel with name, group, jobs and sliders for position, angle and zoom" width="408">
+  <img src="docs/saved.png" alt="My cameras: search, group and type filters, cameras under their group with type tags, and the buttons for ticked cameras" width="408">
+  <img src="docs/edit.png" alt="Edit panel with name, group, type, jobs and sliders for position, angle and zoom" width="408">
 </p>
 <p>
+  <img src="docs/type.png" alt="Three cameras ticked, with the Type action ready to set a type on all of them" width="408">
+  <img src="docs/problems.png" alt="Check cameras result: only the cameras with a problem are listed, each with its reason and a Renumber button" width="408">
+</p>
+<p>
+  <img src="docs/tools.png" alt="Tools: check cameras, number by type, import and match props" width="408">
   <img src="docs/format.png" alt="Export format: a tick box for every field and a preview of the exported entry" width="408">
-  <img src="docs/keys.png" alt="Compact key guide shown while moving the camera" width="268">
 </p>
 <p>
   <img src="docs/nearby.png" alt="Nearby tab listing camera props around the player" width="408">
   <img src="docs/presets.png" alt="Presets tab with the usual view and named presets of a model" width="408">
 </p>
+<p>
+  <img src="docs/update.png" alt="A pink Update available badge next to the menu title" width="408">
+  <img src="docs/keys.png" alt="Compact key guide shown while moving the camera" width="268">
+</p>
 
-*Panel screenshots with sample data. A real bird's-eye view.*
+Screenshots of the panel with sample data.
 
 ## Contents
 
@@ -33,16 +41,22 @@ It is only an editor. Your CCTV script still runs the cameras, and the editor pr
 - Starting views placed at the lens of 23 stock camera models, which also learn from the cameras you save
 - Named presets per model, exportable as `presets.json`
 - Create cameras for every nearby prop in one step
-- Groups, sorting by distance, bulk naming and renumbering
+- Groups, a fixed camera type (police, bank, hospital and so on), sorting by distance, bulk naming and renumbering
+- Number by type leaves free numbers after each type, so you can add cameras later without renumbering
+- Check cameras finds repeated numbers, cameras in the same place and cameras without a name, and lists only those for fixing
+- Undo for bulk actions, and an export per type
+- Map dots coloured by type
 - Per-camera zoom, tilt and turn limits
 - Import of an existing camera list; Lua export of selected or all cameras
 - Jobs per camera and an export format you shape: field names, order and your own fields
 - Saved server-side; access by ACE permission or framework job or group, with a bypass for test servers
+- Menu and messages in your language: English and European Portuguese are included, and a language is one file
+- A badge in the menu title when a newer version is out (the server checks GitHub; you can turn it off)
 - No framework required and no dependencies; nothing runs unless you open it
 
 ## Requirements
 
-A FiveM server with Lua 5.4 support. Works with any framework or none: this duck swims in every pond.
+A FiveM server with Lua 5.4 support. Works with any framework or none.
 
 ## Install
 
@@ -89,11 +103,13 @@ These settings only decide who opens the editor. Who may **view** a camera in yo
 ## Update
 
 1. Back up the `Quack-CCTVEditor` folder on the server.
-2. Copy the new `fxmanifest.lua`, `client/`, `server/`, `shared/` and `html/` over it. Copy them **all together**; mixing versions causes errors.
+2. Copy the new `fxmanifest.lua`, `client/`, `server/`, `shared/`, `html/` and `locales/` over it. Copy them **all together**; mixing versions causes errors.
 3. Copy `config.lua` only if you have not changed yours, or merge your changes into the new one.
 4. Run `refresh`, then `restart Quack-CCTVEditor`.
 
-Never delete the server folder or its `.json` files: they hold your cameras and presets (your whole nest egg).
+Never delete the server folder or its `.json` files: they hold your cameras and presets.
+
+When a newer release exists, the menu title shows an **Update available** badge; click it to open the release page. The server looks once at start and then once a day (see `Config.UpdateCheck`).
 
 ## Quick start
 
@@ -444,6 +460,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | "Unsaved changes" when opening another camera | **Save camera**, **Save + next** or **More > Undo all changes** |
 | A deleted camera is back | **Import cctv.lua** or **Create all nearby** made it again |
 | View differs in your CCTV script | rotation order, FOV, and any offset your script adds to `coords` |
+| "Update available" badge you do not want | `Config.UpdateCheck = { enabled = false }` |
 | Odd starting view | delete the badly saved camera, or set a default preset |
 
 ## Support

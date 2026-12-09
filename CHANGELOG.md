@@ -1,40 +1,37 @@
 # Changelog
 
 ## 1.1.0 (2026-12-09)
-- European Portuguese: set `Config.Locale = 'pt-pt'` (`locales/pt-pt.lua`).
-- Update check: at start and then once a day the server (never a player's client) asks GitHub for the latest release. The menu title shows the installed version. When a newer one exists, the console prints a line and a pink "Update available" badge replaces the version next to the title (also in menus that are already open); hovering shows both versions and clicking opens the release page. One request to api.github.com, nothing about your server or players is sent. Turn it off with `Config.UpdateCheck = { enabled = false }`; point `repo` at your own fork if you have one.
-- Fix: after **Check cameras** the list shows only the problem cameras, and that filter stayed on after you deleted them, hiding every new camera. Deleting a camera now refreshes the problem list, the filter turns itself off when nothing is left, and creating new cameras also switches it off.
-- Languages are files: `Config.Locale = 'pt'` loads `locales/pt.lua`. `locales/en.lua` lists every text (copy it to start a new language). `Config.Messages` stays for single texts and wins over the file. Replaces `messages-template.lua`.
-- New cameras show up in My cameras: their group opens by itself, and if the search or a filter hides a new camera you get a note saying so.
-- The menu is translatable: buttons, labels, hints, placeholders and lists now go through `Config.Messages`, like the in-game messages. `messages-template.lua` lists all 289 texts, ready to copy into `config.lua`.
-- More settings in `config.lua`: `Config.Checks`, `CheckDistance`, `CheckLines`, `UndoSteps`, `NearbyMax`, `Blips` (sprite, size, colours), `TypeColours`, `RememberMenu`. Each has a fallback, so an older `config.lua` keeps working.
-- **Nearby**: a Type box next to the group, so cameras from **Create all nearby** arrive with their type.
-- A checkbox on each group heading ticks or unticks the whole group.
-- `Config.TypeJobs`: jobs a camera gets with its type (new cameras, and ticked cameras without jobs).
-- **Limits** for ticked cameras: min and max zoom, tilt and turn in one go.
-- The menu remembers its tab, sorting, filters and ticked-cameras action.
-- With the problem filter on, Previous/Next become Previous/Next problem, and saving a camera refreshes the problem list.
-- **Undo** for bulk actions (Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete, Renumber): up to 5 steps, while nothing else has changed the list.
-- **Renumber** button on cameras with a repeated number in the problem list; the list refreshes afterwards.
-- The type of each camera shows as a coloured tag in My cameras.
-- **Tick all** ticks every camera, also in closed groups. Group headings show how many of their cameras are ticked. Closing a group no longer unticks its cameras.
-- Shorter text in the problem bar.
-- My cameras is less crowded: search has its own row, the group and type filters share the next one; ticked cameras get one action row picked from a list (Group, Type, Name, Jobs) instead of four; **Export ticked** only shows once something is ticked; **New IDs from** moved into Tools.
-- **Check cameras** now filters My cameras to just the cameras with a problem, tagged with the reason. **Check again** and **Show all** sit in a bar above the list.
-- Fix: **Type ticked** did nothing (the menu sent the type under the name of the message itself).
-- Messages shown in game (notifications and results) can be translated or reworded with `Config.Messages`. Menu buttons and labels stay English. A translation with the wrong placeholders falls back to English.
-- **Show cameras on the map**: one map dot per saved camera, coloured by type and named with its name and type.
-- **Check cameras**: lists numbers used twice, cameras in the same place and cameras without a name. Changes nothing.
-- **Export by type**: one file per type (`export-bank.lua`...), with the same numbers as a single export.
-- New cameras with a type take their number from their type's gap (after its highest number, below the next other camera). Other new cameras go above every number once types are in use, so reserved gaps stay free.
-- **Export ticked** and previews number new cameras against the whole list, so a number is never given twice.
-- **Number by type** orders cameras inside a type by group (A to Z), then by name (`Bank #2` before `Bank #10`), and no longer renames cameras.
-- `Robberies` added to the default `Config.Types`.
-- **Number all groups** is now **Number by type**: cameras are numbered type by type in the order of `Config.Types`, leaving `Config.NumberGap` (default 10) free numbers after each type for cameras added later. Groups stay together inside a type.
-- **Type**: a fixed category for each camera (police department, courthouse, hospital, bank...), picked from a dropdown in the camera panel or set for ticked cameras with **Type ticked**. The list is `Config.Types`.
-- My cameras can be filtered by type next to the group filter; search also finds types.
-- `type` can be ticked in the export format (off by default).
-- **Number all groups** now counts up from **New IDs from** (default 1), group after group, instead of reusing each group's old numbers, so the list no longer starts at 60 or so. Numbers held by cameras without a group are skipped.
+
+### New features
+
+- **Type**: a fixed category for each camera (police department, courthouse, hospital, bank, robberies and so on), chosen from a list in the camera panel or set on ticked cameras with **Type ticked**. The list is `Config.Types`. You can filter My cameras by type, search finds types, each camera shows its type as a coloured tag, and `type` can be added to the export (off by default).
+- **Number by type** replaces **Number all groups**. Cameras are numbered type by type in the order of `Config.Types`, from **New IDs from** (default 1), with `Config.NumberGap` free numbers (default 10) left after each type for cameras you add later. Inside a type they go by group, then by name (`Bank #2` before `Bank #10`). Names are not changed.
+- New cameras with a type take a free number from their type's gap. Other new cameras go above every number once types are in use, so the reserved gaps stay free.
+- **Check cameras** finds numbers used twice, cameras in the same place and cameras without a name. My cameras then lists only those, each with its reason, and **Check again** and **Show all** sit above the list. **Renumber** gives a repeated number a free one. With the problem filter on, Previous and Next step through the problem cameras only.
+- **Undo** for bulk actions (Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete, Renumber). Up to 5 steps, kept in server memory, and only while nothing else has changed the list.
+- **Export by type** writes one file per type (`export-bank.lua` and so on), numbered like a single export.
+- **Show cameras on the map**: one dot per saved camera, coloured by type, named with its name and type.
+- **Limits** for ticked cameras: minimum and maximum zoom, tilt and turn in one go.
+- A Type box on **Nearby**, so cameras from **Create all nearby** arrive with their type.
+- `Config.TypeJobs`: jobs a camera gets with its type.
+- A checkbox on each group heading ticks the whole group. **Tick all** also ticks cameras in closed groups.
+- The menu remembers its tab, sorting, filters and ticked-cameras action, also after a game restart.
+- **Languages are files.** `Config.Locale = 'pt-pt'` loads `locales/pt-pt.lua`. `locales/en.lua` lists every text, so you can copy it to start another language. `Config.Messages` still works for single texts and wins over the file. European Portuguese is included.
+- **Update check.** At start and then once a day, the server (never a player's client) asks GitHub for the latest release. When a newer one exists, the console prints a line and an **Update available** badge appears next to the menu title, also in menus that are already open. Hovering shows both versions and clicking opens the release page. It sends one request to api.github.com and nothing about your server or players. Turn it off with `Config.UpdateCheck = { enabled = false }`; set `repo` if you use a fork.
+- New settings in `config.lua`: `Config.UpdateCheck`, `Locale`, `Types`, `NumberGap`, `TypeJobs`, `TypeColours`, `Checks`, `CheckDistance`, `CheckLines`, `UndoSteps`, `NearbyMax`, `Blips` and `RememberMenu`. Each has a fallback, so an older `config.lua` keeps working.
+
+### Changes
+
+- My cameras is less crowded. Search has its own row, the group and type filters share the next one, ticked cameras get one action row chosen from a list (Group, Type, Name, Jobs, Limits), and **New IDs from** moved into Tools.
+- New cameras show up in the list: their group opens by itself, and if the search or a filter hides a new camera, a note says so.
+- The menu title shows the installed version.
+- Menu text, in game messages and results all go through the language file or `Config.Messages`. A translation with the wrong `%s` or `%d` markers falls back to English.
+- `Robberies` is added to the default `Config.Types`.
+
+### Bug fixes
+
+- Numbering started at 60 or so instead of at 1, because each group kept its old numbers. **Number by type** counts up from **New IDs from**. Numbers held by cameras with neither type nor group are skipped.
+- **Export ticked** and the previews numbered new cameras against the ticked ones only, so two cameras could get the same number. They now number against the whole list and match **Export all**.
 
 ## 1.0.0 (2026-12-06)
 
