@@ -292,7 +292,7 @@ return {
     ['Zoom (FOV)'] = 'Zoom (FOV)',
     ['Zoom (FOV): editor default %s, game default %s'] = 'Zoom (FOV): predefinido do editor %s, predefinido do jogo %s',
     ['Zoom %s differs from the default %s. The export adds a fov field, and your CCTV script shows it only if it reads it.'] = 'O zoom %s é diferente do predefinido %s. A exportação acrescenta um campo fov, e o seu script de câmaras só o mostra se o ler.',
-    ['%s available'] = '%s disponível',
+    ['Update available'] = 'Atualização disponível',
     ['New version %s available (you have %s)'] = 'Nova versão %s disponível (tem a %s)',
     ['Version %s is available (you have %s): %s'] = 'Está disponível a versão %s (tem a %s): %s',
 }
