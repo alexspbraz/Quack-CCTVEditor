@@ -487,11 +487,11 @@ local standard = {
     { key = 'label' },
     { key = 'coords', format = 'vector3' },
     { key = 'rotation', name = 'r', format = 'table' },
-    { key = 'jobs', format = 'map' },
-    { key = 'fov', when = 'changed' }, { key = 'minFov', when = 'changed' }, { key = 'maxFov', when = 'changed' },
-    { key = 'minTilt', when = 'changed' }, { key = 'maxTilt', when = 'changed' },
-    { key = 'minTurn', when = 'changed' }, { key = 'maxTurn', when = 'changed' },
-    { key = 'canRotate' }, { key = 'isOnline' },
+    { key = 'jobs', format = 'map', on = false },
+    { key = 'fov', when = 'changed', on = false }, { key = 'minFov', when = 'changed', on = false }, { key = 'maxFov', when = 'changed', on = false },
+    { key = 'minTilt', when = 'changed', on = false }, { key = 'maxTilt', when = 'changed', on = false },
+    { key = 'minTurn', when = 'changed', on = false }, { key = 'maxTurn', when = 'changed', on = false },
+    { key = 'canRotate', on = false }, { key = 'isOnline', on = false },
     { key = 'group', on = false }, { key = 'type', on = false }, { key = 'model', on = false },
 }
 local locked = { coords = true, rotation = true } -- no script, and no import, works without them
@@ -530,8 +530,9 @@ function Camera.choices(ticks)
     ticks = type(ticks) == 'table' and ticks or {}
     local f, out = Camera.format(), {}
     local function add(id, name, on, fixed)
-        if not fixed and type(ticks[id]) == 'boolean' then on = ticks[id] end
-        out[#out + 1] = { id = id, name = name, on = on, locked = fixed or nil }
+        local ticked = not fixed and type(ticks[id]) == 'boolean'
+        if ticked then on = ticks[id] end
+        out[#out + 1] = { id = id, name = name, on = on, locked = fixed or nil, ticked = ticked or nil }
     end
     for _, field in ipairs(f.fields) do add(field.key, field.name, field.on, locked[field.key]) end
     for _, e in ipairs(f.extra) do add('extra:' .. e.name, e.name, true) end
@@ -701,7 +702,7 @@ local defaultOf = { fov = 'DefaultFov', minFov = 'MinFov', maxFov = 'MaxFov' }
 for _, l in ipairs(limits) do defaultOf[l[1]] = l[2] end
 
 -- one field of one camera as Lua source; nil leaves the line out
-local function value(field, c, label)
+local function value(field, c, label, ticked)
     local k = field.key
     if k == 'label' then return quote(label) end
     if k == 'coords' then
@@ -716,9 +717,9 @@ local function value(field, c, label)
     if k == 'jobs' then return c.jobs and jobsText(c.jobs, field.format) end
     if k == 'canRotate' or k == 'isOnline' then return tostring(c[k] == true) end
     if k == 'group' or k == 'type' or k == 'model' then return c[k] and quote(c[k]) end
-    -- zoom and view limits: by default only written when they differ from config.lua
+    -- zoom and view limits: written when they differ from config.lua, unless the field is ticked in the menu or set to 'always'
     local standardValue, v = Config[defaultOf[k]], c[k]
-    if field.when == 'always' then return string.format('%.1f', v or standardValue) end
+    if field.when == 'always' or ticked then return string.format('%.1f', v or standardValue) end
     if v and math.abs(v - standardValue) > 0.05 then return string.format('%.1f', v) end
 end
 
@@ -815,8 +816,8 @@ function Camera.export(cameras, startId, ticks, all)
         rows[#rows + 1] = { id = id, camera = c }
     end
     table.sort(rows, function(a, b) return a.id < b.id end)
-    local f, on = Camera.format(), {}
-    for _, choice in ipairs(Camera.choices(ticks)) do on[choice.id] = choice.on end
+    local f, on, ticked = Camera.format(), {}, {}
+    for _, choice in ipairs(Camera.choices(ticks)) do on[choice.id], ticked[choice.id] = choice.on, choice.ticked end
     local out = {}
     for _, row in ipairs(rows) do
         local id, c = row.id, row.camera
@@ -826,7 +827,7 @@ function Camera.export(cameras, startId, ticks, all)
         local function put(name, text) body[#body + 1] = '    ' .. key(name) .. ' = ' .. text end
         for _, field in ipairs(f.fields) do
             if on[field.key] then
-                local text = value(field, c, label)
+                local text = value(field, c, label, ticked[field.key])
                 if text then put(field.name, text) end
             end
         end

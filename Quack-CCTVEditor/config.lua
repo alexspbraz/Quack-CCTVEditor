@@ -189,24 +189,26 @@ Config.TypeJobs = {}
 --   on     false = unticked by default             when   zoom/limits: 'changed' (only if not the default) or 'always'
 --   format coords: 'vector3' or 'table'; rotation: 'table' or 'vector3'; jobs: 'map' { police = 0 } or 'list' { "police" }
 -- coords and rotation are always written. In the menu, My cameras > Export format ticks fields on and off
--- (saved on the server, and then it wins over 'on' here).
--- [default: standard shape] Change only to fit your script; keep the key values.
+-- (saved on the server, and then it wins over 'on' here). A zoom or limit field ticked there is written for every camera;
+-- `when = 'changed'` only applies to a field switched on here and never ticked in the menu.
+-- [default: only label, coords and r are written] Tick the fields your script reads in My cameras > Export format; that choice is saved on the server
+-- and used for every later export. Or set `on = true` on a line here to start with it ticked. Keep the key values.
 Config.Export = {
     comment = true,                       -- "-- label" line above each entry
     fields = {
         { key = 'label', name = 'label' },
         { key = 'coords', name = 'coords', format = 'vector3' },
         { key = 'rotation', name = 'r', format = 'table' },
-        { key = 'jobs', name = 'jobs', format = 'map' },    -- left out for cameras without jobs
-        { key = 'fov', name = 'fov', when = 'changed' },
-        { key = 'minFov', name = 'minFov', when = 'changed' },
-        { key = 'maxFov', name = 'maxFov', when = 'changed' },
-        { key = 'minTilt', name = 'minTilt', when = 'changed' },
-        { key = 'maxTilt', name = 'maxTilt', when = 'changed' },
-        { key = 'minTurn', name = 'minTurn', when = 'changed' },
-        { key = 'maxTurn', name = 'maxTurn', when = 'changed' },
-        { key = 'canRotate', name = 'canRotate' },
-        { key = 'isOnline', name = 'isOnline' },
+        { key = 'jobs', name = 'jobs', format = 'map', on = false },    -- left out for cameras without jobs
+        { key = 'fov', name = 'fov', when = 'changed', on = false },
+        { key = 'minFov', name = 'minFov', when = 'changed', on = false },
+        { key = 'maxFov', name = 'maxFov', when = 'changed', on = false },
+        { key = 'minTilt', name = 'minTilt', when = 'changed', on = false },
+        { key = 'maxTilt', name = 'maxTilt', when = 'changed', on = false },
+        { key = 'minTurn', name = 'minTurn', when = 'changed', on = false },
+        { key = 'maxTurn', name = 'maxTurn', when = 'changed', on = false },
+        { key = 'canRotate', name = 'canRotate', on = false },
+        { key = 'isOnline', name = 'isOnline', on = false },
         { key = 'group', name = 'group', on = false },
         { key = 'type', name = 'type', on = false },
         { key = 'model', name = 'model', on = false },
