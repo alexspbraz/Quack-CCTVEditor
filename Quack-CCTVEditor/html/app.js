@@ -31,7 +31,7 @@ function translateStatic() {
 }
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
-let photos = { width: 480, height: 270, format: 'image/webp', quality: 0.75 }
+let photos = { width: 1280, height: 720, format: 'image/webp', quality: 0.75 }
 // the menu's own settings survive a restart of the game: tab, sorting, filters, the action for ticked cameras
 let looked = false // the saved menu settings are read once the config is known
 const LOOK = 'quackcctv.look'
@@ -540,14 +540,13 @@ const handlers = {
   nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
   session: m => { session = m.session || null; renderSession() },
   shot: m => {
-    // the game's full-size capture, cut from the centre to the configured shape and size
+    // the game's full-size capture, scaled down to fit the configured size: never cut, never enlarged
     const { width, height, format, quality } = photos
     const img = new Image()
     img.onload = () => {
-      const canvas = Object.assign(document.createElement('canvas'), { width, height })
-      const scale = Math.max(width / img.width, height / img.height)
-      const w = img.width * scale, h = img.height * scale
-      canvas.getContext('2d').drawImage(img, (width - w) / 2, (height - h) / 2, w, h)
+      const scale = Math.min(1, width / img.width, height / img.height)
+      const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * scale), height: Math.round(img.height * scale) })
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
       send('shot', { uid: m.uid, data: canvas.toDataURL(format, quality) })
     }
     img.onerror = () => send('shot', { uid: m.uid, data: false })

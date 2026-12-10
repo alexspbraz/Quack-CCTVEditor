@@ -1015,6 +1015,7 @@ local function photosReady() return GetResourceState('screenshot-basic') == 'sta
 
 local photoRun -- the running photo round, so it can be stopped
 local photoAck -- the server's answer for the picture just sent: { uid, ok }
+local photoWanted -- the camera numbers typed after the photo command; nil = every camera
 
 RegisterNetEvent('quackcctv:photoAck', function(uid, ok) photoAck = { uid = uid, ok = ok } end)
 
@@ -1069,7 +1070,7 @@ local function photoRound(uids)
                 exports['screenshot-basic']:requestScreenshot({ encoding = 'jpg', quality = 0.92 }, function(data)
                     SendNUIMessage({ type = 'shot', uid = c.uid, data = data })
                 end)
-                local giveUp = GetGameTimer() + 20000
+                local giveUp = GetGameTimer() + 30000
                 while alive and not (photoAck and photoAck.uid == c.uid) and GetGameTimer() < giveUp do alive = frame(c) end
                 if photoAck and photoAck.uid == c.uid and photoAck.ok then saved = saved + 1 elseif alive then failed = failed + 1 end
             end
@@ -1094,6 +1095,16 @@ function ui.photos(d) photoRound(type(d.uids) == 'table' and d.uids or {}) end
 -- the one command. It asks the server first, which is where the permission is checked
 local function toggle() request('sync', nil, 'editor') end
 if Config.Command then RegisterCommand(Config.Command, toggle, false) end
+if Config.PhotoCommand then
+    RegisterCommand(Config.PhotoCommand, function(_, args)
+        photoWanted = nil
+        if #args > 0 then
+            photoWanted = {}
+            for _, a in ipairs(args) do photoWanted[tonumber(a) or -1] = true end
+        end
+        request('sync', nil, 'photos')
+    end, false)
+end
 if Config.OpenKey then -- a key binding needs a command of its own
     RegisterCommand('quackcctv_toggle', toggle, false)
     RegisterKeyMapping('quackcctv_toggle', 'CCTV editor: open / close', 'keyboard', Config.OpenKey)
@@ -1127,6 +1138,14 @@ local intents = {
         else
             showPanel()
         end
+    end,
+    photos = function()
+        local want, uids = photoWanted, {}
+        photoWanted = nil
+        for _, c in ipairs(cameras) do
+            if not want or (c.id and want[c.id]) then uids[#uids + 1] = c.uid end
+        end
+        photoRound(uids)
     end,
     scan = function() notify(say('%s nearby', Camera.count(scan(), 'camera prop'))) end,
 }

@@ -26,7 +26,7 @@ Screenshots of the panel with sample data.
 - Groups, a fixed camera type (police, bank, hospital...), and numbering by type that leaves free numbers for later
 - Check cameras finds repeated numbers, cameras in the same place and cameras without a name
 - Undo for bulk actions; import of an existing camera list; Lua export of all, ticked or per-type cameras
-- Photos of the cameras' views, cut to size, saved as image files
+- Photos of the cameras' views, scaled down and compressed, saved as image files
 - Jobs, zoom, tilt and turn limits per camera, and an export format you shape
 - English and European Portuguese included; a language is one file
 - Access by ACE permission or framework job or group; no framework needed and no dependencies
@@ -208,7 +208,7 @@ Each camera has a starting **FOV** (`Config.DefaultFov`, 90) and **Closest / Wid
 
 ## Photos
 
-Tick cameras, choose **Photo** in the ticked-cameras list and press **Photo ticked**. The menu hides and each camera is shown for a moment (`Config.Photos.settle`); a small picture of its view is cut from the centre to `Config.Photos.width` x `height` and saved on the server. **Backspace** stops. The pictures go to `Config.Photos.folder` (default `photos`, which must exist) in this resource, or in the resource named in `Config.Photos.resource`, so another resource can use them as pictures.
+Tick cameras, choose **Photo** in the ticked-cameras list and press **Photo ticked**, or type `/cctvphotos` to photograph every saved camera (`/cctvphotos 150 152` for only those numbers). The menu hides and each camera is shown for a moment (`Config.Photos.settle`). A picture of its view is scaled down to fit `Config.Photos.width` x `height` (default 1280x720, so a 1080p view becomes 720p), compressed and saved on the server. It is never cut or enlarged. **Backspace** stops. The pictures go to `Config.Photos.folder` (default `photos`, which must exist) in this resource, or in the resource named in `Config.Photos.resource`, so another resource can use them as pictures.
 
 - It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource to be started. Without it the **Photo** action is hidden.
 - The file name comes from `Config.Photos.name` (default `cam-{id}`). With `{group}` or `{type}` only the first ticked camera of each group or type is photographed, which gives one picture for all of them.
@@ -313,6 +313,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 
 | Setting | Default | Change it? | What it does |
 |---|---|---|---|
+| `Config.PhotoCommand` | `'cctvphotos'` | Optional | photographs every saved camera, or the numbers you type after it; `false` = none |
 | `Config.Command` | `'cctv'` | Optional. Change if another resource uses `/cctv` | chat command; `false` = none. With the key also off, use `exports['Quack-CCTVEditor']:Toggle()` |
 | `Config.OpenKey` | `''` | Optional. Set a key such as `F6` if you want one | default key; `''` = players may bind one, `false` = no key binding |
 | `Config.BypassPermission` | `false` | Keep `false`. Use `true` only on a private test server | `true` = no permission check at all |
@@ -368,7 +369,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.RememberMenu` | `true` | Set false to always start fresh | the menu keeps its tab, sorting, filters and ticked-cameras action |
 | `Config.TypeJobs` | none | Set per type if each kind of place belongs to other jobs | jobs a camera gets with a type: new cameras of it, and ticked cameras that have no jobs (**Type ticked**). Jobs already set are kept |
 | `Config.UpdateCheck` | `{ enabled = true, repo = 'alexspbraz/Quack-CCTVEditor' }` | `enabled = false` to turn off; `repo` is `'owner/name'` | the server asks GitHub for the latest release at start and once a day (players' clients never do), and shows a badge next to the menu title and a console line when a newer one exists. One request to api.github.com, nothing about your server is sent |
-| `Config.Photos` | `{ resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 480, height = 270, quality = 0.75, settle = 3000 }` | Set `resource` and `folder` to where your pictures belong; raise `settle` if pictures come out unloaded | where and how **Photo** saves pictures; see [Photos](#photos) |
+| `Config.Photos` | `{ resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 }` | Set `resource` and `folder` to where your pictures belong; raise `settle` if pictures come out unloaded | where and how **Photo** saves pictures; see [Photos](#photos) |
 | `Config.Locale` | `'en'` | Set to the name of a file in `locales` | the language: `locales/<name>.lua` gives every text the editor shows, in game and in the menu. `'en'` is the built-in English |
 | `Config.Messages` | empty | Leave empty unless one text needs other wording | single texts on top of the language file (this wins): English text to your text. Key names on screen: `Config.KeyLabels` |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
