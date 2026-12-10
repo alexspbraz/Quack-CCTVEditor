@@ -111,10 +111,10 @@ Config.Types = {
 }
 
 -- photos: the editor can take a small picture of each camera's view and save it as a file, for example for the
--- camera pictures of an MDT or a CCTV list. Tick cameras, choose Photo, press the button. It needs the
+-- pictures of a camera list. Tick cameras, choose Photo, press the button. It needs the
 -- screenshot-basic resource (github.com/citizenfx/screenshot-basic) to be started; without it the Photo action is hidden.
 -- Each camera is shown for a moment, the picture is cut to the size below and saved on the server.
---   resource  [default: '']  where the files go: '' = this resource, or another resource's name, for example 'ps-mdt'.
+--   resource  [default: '']  where the files go: '' = this resource, or the name of another resource that shows the pictures.
 --             A resource's web files only reach players when that resource starts, so restart it after a run.
 --   folder    [default: 'photos']  folder inside that resource, created by you if it does not exist. Letters, numbers, / _ -
 --   name      [default: 'cam-{id}']  file name without the extension. {id} {uid} {label} {group} {type} are replaced by
