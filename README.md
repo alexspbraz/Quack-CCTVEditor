@@ -208,9 +208,9 @@ Each camera has a starting **FOV** (`Config.DefaultFov`, 90) and **Closest / Wid
 
 ## Photos
 
-Tick cameras, choose **Photo** in the ticked-cameras list and press **Photo ticked**, or type `/cctvphotos` to photograph every saved camera (`/cctvphotos 150 152` for only those numbers). The menu hides and each camera is shown for a moment (`Config.Photos.settle`). A picture of its view is scaled down to fit `Config.Photos.width` x `height` (default 1280x720, so a 1080p view becomes 720p), compressed and saved on the server. It is never cut or enlarged. **Backspace** stops. The pictures go to `Config.Photos.folder` (default `photos`, which must exist) in this resource, or in the resource named in `Config.Photos.resource`, so another resource can use them as pictures.
+Tick cameras in **My cameras**, open the **Photos** tab, choose a resolution and press **Take photos**. **Preview** shows the first ticked camera's picture in the menu without saving it, with its size in KB. Or type `/cctvphotos` to photograph every saved camera (`/cctvphotos 150 152` for only those numbers). The menu hides and each camera is shown for a moment (`Config.Photos.settle`). A picture of its view is scaled down to fit `Config.Photos.width` x `height` (the menu offers 240p to 1080p; the default is `Config.Photos.width` x `height`, 1280x720, so a 1080p view becomes 720p), compressed and saved on the server. It is never cut or enlarged. **Backspace** stops. The pictures go to `Config.Photos.folder` (default `photos`, which must exist) in this resource, or in the resource named in `Config.Photos.resource`, so another resource can use them as pictures.
 
-- It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource to be started. Without it the **Photo** action is hidden.
+- It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource to be started. Without it the **Photos** tab is hidden.
 - The file name comes from `Config.Photos.name` (default `cam-{id}`). With `{group}` or `{type}` only the first ticked camera of each group or type is photographed, which gives one picture for all of them.
 - A resource's web files reach players when it starts, so after saving into another resource, restart that resource. Its `fxmanifest.lua` must also list the folder and format in `files`.
 - The pictures hold what the game renders, so things like fog, weather and the time of day show in them.
@@ -427,7 +427,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | "Unsaved changes" when opening another camera | **Save camera**, **Save + next** or **More > Undo all changes** |
 | A deleted camera is back | **Import cctv.lua** or **Create all nearby** made it again |
 | View differs in your CCTV script | rotation order, FOV, and any offset your script adds to `coords` |
-| **Photo** is missing from the list | start `screenshot-basic`, then reopen the menu |
+| The **Photos** tab is missing | start `screenshot-basic`, then reopen the menu |
 | "Photos: 0 saved" | the folder must exist inside the target resource; the server console names the path it could not write |
 | "Update available" badge you do not want | `Config.UpdateCheck = { enabled = false }` |
 | Odd starting view | delete the badly saved camera, or set a default preset |

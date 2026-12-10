@@ -1022,14 +1022,15 @@ RegisterNetEvent('quackcctv:photoAck', function(uid, ok) photoAck = { uid = uid,
 -- the menu hands back the cut-down picture; it goes to the server in one latent message (the full-size capture stays here)
 function ui.shot(d)
     if photoRun and d.data and photoRun.uid == d.uid then
-        TriggerLatentServerEvent('quackcctv:photo', 200000, d.uid, d.data)
+        if photoRun.preview then photoAck = { uid = d.uid, ok = true } -- shown in the menu, not saved
+        else TriggerLatentServerEvent('quackcctv:photo', 200000, d.uid, d.data) end
     else
         photoAck = { uid = d.uid, ok = false }
     end
 end
 
 -- show each ticked camera's view for a moment, then take its picture. Nothing is drawn on the screen meanwhile.
-local function photoRound(uids)
+local function photoRound(uids, preview)
     endPreview()
     if not photosReady() then return notify(say('Photos need the screenshot-basic resource to be started')) end
     if session or finding or sweep or photoRun then return notify(say('Save or leave the current camera first')) end
@@ -1040,13 +1041,14 @@ local function photoRound(uids)
         if name and not seen[name] then seen[name] = true todo[#todo + 1] = c end
     end
     if #todo == 0 then return notify(say('Tick some cameras first')) end
+    if preview then todo = { todo[1] } end
     hidePanel()
     local ped = PlayerPedId()
     local frozen = IsPedInAnyVehicle(ped, false) and GetVehiclePedIsIn(ped, false) or ped
-    local mine = {}
+    local mine = { preview = preview }
     photoRun = mine
     FreezeEntityPosition(frozen, true)
-    notify(say('Taking %d photos. Backspace stops', #todo))
+    if not preview then notify(say('Taking %d photos. Backspace stops', #todo)) end
     CreateThread(function()
         local saved, failed, stopped = 0, 0, false
         -- true while the round goes on; keeps the screen clean and listens for Backspace
@@ -1068,7 +1070,7 @@ local function photoRound(uids)
             if alive then
                 mine.uid, photoAck = c.uid, nil
                 exports['screenshot-basic']:requestScreenshot({ encoding = 'jpg', quality = 0.92 }, function(data)
-                    SendNUIMessage({ type = 'shot', uid = c.uid, data = data })
+                    SendNUIMessage({ type = 'shot', uid = c.uid, data = data, preview = preview })
                 end)
                 local giveUp = GetGameTimer() + 30000
                 while alive and not (photoAck and photoAck.uid == c.uid) and GetGameTimer() < giveUp do alive = frame(c) end
@@ -1082,13 +1084,14 @@ local function photoRound(uids)
         FreezeEntityPosition(frozen, false)
         photoRun = nil
         showPanel()
+        if preview then return end
         local where = Config.Photos.resource ~= '' and Config.Photos.resource or GetCurrentResourceName()
         notify(say('Photos: %d saved, %d failed%s', saved, failed, stopped and say(' (stopped)') or '')
             .. (saved > 0 and Config.Photos.resource ~= '' and ' ' .. say('Restart %s to load the new pictures', where) or ''))
     end)
 end
 
-function ui.photos(d) photoRound(type(d.uids) == 'table' and d.uids or {}) end
+function ui.photos(d) photoRound(type(d.uids) == 'table' and d.uids or {}, d.preview) end
 
 -- commands and server replies --------------------------------------------
 

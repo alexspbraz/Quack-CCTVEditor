@@ -75,7 +75,7 @@
   </section>
 
   <section id="lists">
-    <nav><button data-tab="nearby">Nearby</button><button data-tab="saved">My cameras</button><button data-tab="presets">Presets</button></nav>
+    <nav><button data-tab="nearby">Nearby</button><button data-tab="saved">My cameras</button><button data-tab="presets">Presets</button><button data-tab="photos" hidden>Photos</button></nav>
 
     <div data-page="nearby" class="page">
       <div class="scroll">
@@ -111,7 +111,7 @@
         </div>
       </div>
       <div id="ticked" hidden>
-        <div class="row"><b id="tickedTitle"></b><span class="spacer"></span><select id="tickedAction" aria-label="What to set on the ticked cameras"><option value="group">Group</option><option value="type">Type</option><option value="name">Name</option><option value="jobs">Jobs</option><option value="limits">Limits</option><option value="photo" hidden>Photo</option><option value="delete">Delete</option></select></div>
+        <div class="row"><b id="tickedTitle"></b><span class="spacer"></span><select id="tickedAction" aria-label="What to set on the ticked cameras"><option value="group">Group</option><option value="type">Type</option><option value="name">Name</option><option value="jobs">Jobs</option><option value="limits">Limits</option><option value="delete">Delete</option></select></div>
         <div class="row" data-action="group"><input id="moveGroup" maxlength="40" list="groups" placeholder="Group name (empty removes)" aria-label="Group name"><button id="move2group">Group ticked</button></div>
         <div class="row" data-action="type"><select id="moveType" aria-label="Type for ticked cameras"></select><button id="move2type">Type ticked</button></div>
         <div class="row" data-action="name"><input id="newName" maxlength="40" placeholder="New name" aria-label="New name for ticked cameras"><button id="rename">Name ticked</button></div>
@@ -119,7 +119,6 @@
           <div class="row"><input type="number" step="1" id="limMinFov" placeholder="min zoom" aria-label="Lowest zoom (FOV)"><input type="number" step="1" id="limMaxFov" placeholder="max zoom" aria-label="Highest zoom (FOV)"><button id="limitsTicked" title="Fills in only what you type: empty boxes are left as they are">Limits ticked</button></div>
           <div class="row"><input type="number" step="1" id="limMinTilt" placeholder="min tilt" aria-label="Lowest tilt"><input type="number" step="1" id="limMaxTilt" placeholder="max tilt" aria-label="Highest tilt"><input type="number" step="1" id="limMinTurn" placeholder="min turn" aria-label="Furthest turn left"><input type="number" step="1" id="limMaxTurn" placeholder="max turn" aria-label="Furthest turn right"></div>
         </div>
-        <div class="row" data-action="photo"><button id="photoTicked" title="Shows each ticked camera for a moment and saves a small picture of its view on the server">Photo ticked</button></div>
         <div class="row" data-action="delete"><button id="deleteTicked">Delete ticked</button></div>
         <div class="row" data-action="jobs"><input id="newJobs" maxlength="300" placeholder="police, sheriff:2 (empty removes)" aria-label="Jobs for ticked cameras"><button id="jobsTicked">Jobs ticked</button></div>
       </div>
@@ -127,6 +126,18 @@
         <button id="exportSelected" class="main">Export ticked</button>
         <button id="exportAll">Export all</button>
         <button id="exportByType" title="One file per type next to the export file, with the same numbers as Export all (ticked cameras only, if any are ticked)">By type</button>
+      </footer>
+    </div>
+
+    <div data-page="photos" class="page">
+      <div class="scroll">
+        <p id="photoInfo" class="hint"></p>
+        <div class="row"><label for="photoSize">Resolution</label><span class="spacer"></span><select id="photoSize" title="The largest size of a picture. A bigger view is scaled down to fit, never cut or enlarged"></select></div>
+        <figure id="photoShot" hidden><img id="photoImg" alt="Preview of the first ticked camera"><figcaption id="photoMeta"></figcaption></figure>
+      </div>
+      <footer>
+        <button id="photoPreview" title="Shows the first ticked camera for a moment and displays its picture here, without saving it">Preview</button>
+        <button id="photoGo" class="main" title="Shows each ticked camera for a moment and saves a picture of its view on the server">Take photos</button>
       </footer>
     </div>
 
