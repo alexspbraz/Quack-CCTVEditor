@@ -25,6 +25,7 @@
         <dt data-key="zoom">Wheel</dt><dd>zoom</dd>
         <dt data-key="look">Right mouse</dt><dd>look around</dd>
         <dt data-key="speed">Shift / Ctrl</dt><dd>slow / fast</dd>
+        <dt data-key="photo" id="photoKey" hidden>G</dt><dd id="photoKeyText" hidden>photo</dd>
         <dt class="back" data-key="back">Click / Tab</dt><dd class="back">back to the menu</dd>
         
       </dl>
@@ -75,7 +76,7 @@
   </section>
 
   <section id="lists">
-    <nav><button data-tab="nearby">Nearby</button><button data-tab="saved">My cameras</button><button data-tab="presets">Presets</button><button data-tab="photos" hidden>Photos</button></nav>
+    <nav><button data-tab="nearby">Nearby</button><button data-tab="saved">My cameras</button><button data-tab="presets">Presets</button><button data-tab="photos">Photos</button></nav>
 
     <div data-page="nearby" class="page">
       <div class="scroll">
@@ -131,9 +132,13 @@
 
     <div data-page="photos" class="page">
       <div class="scroll">
+        <p id="photoNeeds" hidden></p>
+        <div id="photoBody">
         <p id="photoInfo" class="hint"></p>
         <div class="row"><label for="photoSize">Resolution</label><span class="spacer"></span><select id="photoSize" title="The largest size of a picture. A bigger view is scaled down to fit, never cut or enlarged"></select></div>
+        <ul id="photoList"></ul>
         <figure id="photoShot" hidden><img id="photoImg" alt="Preview of the first ticked camera"><figcaption id="photoMeta"></figcaption></figure>
+        </div>
       </div>
       <footer>
         <button id="photoPreview" title="Shows the first ticked camera for a moment and displays its picture here, without saving it">Preview</button>

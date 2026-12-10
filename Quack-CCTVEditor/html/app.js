@@ -34,13 +34,34 @@ const selected = new Set()
 let photos = { width: 1280, height: 720, format: 'image/webp', quality: 0.75 }
 const PHOTO_SIZES = [[426, 240], [640, 360], [854, 480], [1280, 720], [1920, 1080]]
 // the Photos tab exists only when screenshot-basic is started; the resolution list holds the configured size too
+// the file name the server will give a camera (same rules as Camera.photoName); null when the pattern leaves nothing
+function photoFile(c) {
+  const clean = v => String(v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  const name = String(photos.name).replace(/\{(\w+)\}/g, (_, k) => ['id', 'uid', 'label', 'group', 'type'].includes(k) ? clean(c[k]) : '').replace(/[^A-Za-z0-9_-]/g, '')
+  return name ? name + '.' + photos.ext : null
+}
+// which ticked cameras get a picture: the first one for each file name, the others are skipped
+function renderPhotoList() {
+  const seen = new Map(), items = []
+  for (const c of cameras) {
+    if (!selected.has(c.uid)) continue
+    const file = photoFile(c), first = file && seen.get(file)
+    if (file && !first) seen.set(file, c)
+    items.push(el('li', { className: file && !first ? '' : 'skipped' },
+      el('span', {}, file || t('no file name')),
+      el('span', { className: 'who' }, (c.id ? '#' + c.id + ' ' : '') + (c.label || '') + (first ? ', ' + t('same file as #%s', first.id ?? '?') : ''))))
+  }
+  $('photoList').replaceChildren(...items)
+}
 function setupPhotos() {
   const sizes = PHOTO_SIZES.some(([w, h]) => w === photos.width && h === photos.height) ? PHOTO_SIZES : [...PHOTO_SIZES, [photos.width, photos.height]].sort((a, b) => a[1] - b[1])
   const select = $('photoSize'), keep = select.value
   select.replaceChildren(...sizes.map(([w, h]) => Object.assign(document.createElement('option'), { value: w + 'x' + h, textContent: h + 'p (' + w + 'x' + h + ')' })))
   select.value = [...select.options].some(o => o.value === keep) ? keep : photos.width + 'x' + photos.height
-  document.querySelector('[data-tab=photos]').hidden = !photos.available
-  if (!photos.available && tab === 'photos') tab = 'saved'
+  $('photoNeeds').hidden = photos.available
+  $('photoNeeds').textContent = t('Photos need the screenshot-basic resource to be started')
+  $('photoBody').hidden = !photos.available
+  $('photoKey').hidden = $('photoKeyText').hidden = !photos.available
 }
 // the menu's own settings survive a restart of the game: tab, sorting, filters, the action for ticked cameras
 let looked = false // the saved menu settings are read once the config is known
@@ -308,7 +329,8 @@ function exportCount() {
   $('rename').disabled = !selected.size
   $('rename').classList.remove('armed')
   $('photoInfo').textContent = t('%d cameras ticked. Tick them in My cameras', selected.size)
-  $('photoPreview').disabled = $('photoGo').disabled = !selected.size
+  $('photoPreview').disabled = $('photoGo').disabled = !selected.size || !photos.available
+  renderPhotoList()
   $('deleteTicked').textContent = t('Delete ticked (%d)', selected.size)
   $('deleteTicked').disabled = !selected.size
   $('deleteTicked').classList.remove('armed')

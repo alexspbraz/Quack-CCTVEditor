@@ -318,4 +318,10 @@ return {
     ['Shows the first ticked camera for a moment and displays its picture here, without saving it'] = 'Mostra a primeira câmara marcada por um instante e apresenta aqui a imagem, sem a guardar',
     ['Take photos'] = 'Tirar fotografias',
     ['The largest size of a picture. A bigger view is scaled down to fit, never cut or enlarged'] = 'O tamanho máximo de uma imagem. Uma vista maior é reduzida para caber, nunca cortada nem ampliada',
+    ['no file name'] = 'sem nome de ficheiro',
+    ['photo'] = 'fotografia',
+    ['Photo failed'] = 'A fotografia falhou',
+    ['Photo saved'] = 'Fotografia guardada',
+    ['same file as #%s'] = 'mesmo ficheiro que #%s',
+    ['Save the camera first'] = 'Guarde primeiro a câmara',
 }

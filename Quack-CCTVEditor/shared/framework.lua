@@ -101,12 +101,12 @@ Config.Keys = Config.Keys or {}
 defaults(Config.Keys, {
     forward = 32, back = 33, left = 34, right = 35, up = 38, down = 44, pitchUp = 172, pitchDown = 173,
     yawLeft = 174, yawRight = 175, rollLeft = 20, rollRight = 26, fovIn = 241, fovOut = 242, fine = 21, coarse = 36,
-    mouseLook = 25, select = 38, panel = 37, exit = 194, click = 24,
+    mouseLook = 25, select = 38, panel = 37, exit = 194, click = 24, photo = 47,
 })
 Config.KeyLabels = Config.KeyLabels or {}
 defaults(Config.KeyLabels, {
     move = 'W A S D', height = 'E / Q', angle = 'Arrows', roll = 'Z / C', zoom = 'Wheel', look = 'Right mouse',
-    speed = 'Shift / Ctrl', back = 'Click / Tab', panel = 'Tab', click = 'Click', select = 'E', cancel = 'Right click',
+    speed = 'Shift / Ctrl', back = 'Click / Tab', panel = 'Tab', click = 'Click', select = 'E', cancel = 'Right click', photo = 'G',
 })
 Config.Marker = Config.Marker or {}
 defaults(Config.Marker, { type = 28, size = 0.12, color = { 255, 60, 60, 160 }, aimed = { 60, 255, 60, 160 } })
