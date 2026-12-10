@@ -133,3 +133,8 @@ button.move + button.move { margin-left: -.375rem; }
 #photoShot { margin: .5rem .8rem; }
 #photoShot img { display: block; width: 100%; height: auto; border-radius: .25rem; }
 #photoMeta { margin-top: .25rem; color: var(--muted); font-size: .75rem; }
+#photoList { margin: .5rem .8rem; font-size: .8125rem; }
+#photoList li { display: flex; justify-content: space-between; gap: .5rem; padding: .125rem 0; border-bottom: 1px solid var(--line); }
+#photoList .who { color: var(--muted); text-align: right; }
+#photoList li.skipped { opacity: .5; text-decoration: line-through; }
+#photoNeeds { margin: .75rem .8rem; color: var(--muted); }

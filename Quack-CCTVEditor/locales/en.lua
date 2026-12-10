@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (317 texts).
+-- English: every text the editor shows, in game and in the menu (323 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -170,6 +170,7 @@ return {
     ['Next camera'] = 'Next camera',
     ['Next problem'] = 'Next problem',
     ['No camera props found nearby. Get closer, use Find in world, or start one from your view.'] = 'No camera props found nearby. Get closer, use Find in world, or start one from your view.',
+    ['no file name'] = 'no file name',
     ['No group'] = 'No group',
     ['No model: presets need a prop'] = 'No model: presets need a prop',
     ['no name'] = 'no name',
@@ -208,6 +209,9 @@ return {
     ['Online'] = 'Online',
     ['Order'] = 'Order',
     ['Overwrite'] = 'Overwrite',
+    ['photo'] = 'photo',
+    ['Photo failed'] = 'Photo failed',
+    ['Photo saved'] = 'Photo saved',
     ['Photos'] = 'Photos',
     ['Photos need the screenshot-basic resource to be started'] = 'Photos need the screenshot-basic resource to be started',
     ['Photos: %d saved, %d failed%s'] = 'Photos: %d saved, %d failed%s',
@@ -242,6 +246,7 @@ return {
     ['Restart %s to load the new pictures'] = 'Restart %s to load the new pictures',
     ['roll'] = 'roll',
     ['Roll'] = 'Roll',
+    ['same file as #%s'] = 'same file as #%s',
     ['same number'] = 'same number',
     ['Same number %d: %s and %s'] = 'Same number %d: %s and %s',
     ['same place'] = 'same place',
@@ -250,6 +255,7 @@ return {
     ['Save camera'] = 'Save camera',
     ['Save or leave the current camera first'] = 'Save or leave the current camera first',
     ['Save preset'] = 'Save preset',
+    ['Save the camera first'] = 'Save the camera first',
     ['saved camera'] = 'saved camera',
     ['saved cameras'] = 'saved cameras',
     ['Search cameras'] = 'Search cameras',

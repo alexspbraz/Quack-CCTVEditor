@@ -6,7 +6,7 @@ local found, picked = {}, {} -- scanned props and manually picked ones, by key
 local panelOpen, uiFocus = false, false
 local finding, findRun = false, 0 -- walking around with markers on, panel hidden
 local session, cam, frozen -- session: the camera being edited; cam: scripted camera while viewing
-local showPanel, startFinding -- defined further down
+local showPanel, startFinding, viewPhoto -- defined further down
 local typing = false -- a text box in the panel has the keyboard
 local nextUid -- camera to open once the running save is confirmed
 local saving -- the camera that running save belongs to
@@ -310,6 +310,8 @@ local function enterView()
                     or IsDisabledControlJustPressed(0, Config.Keys.panel)
                     or IsDisabledControlJustPressed(0, Config.Keys.click)) then
                 setFocus(true)
+            elseif not uiFocus and IsDisabledControlJustPressed(0, Config.Keys.photo) then
+                viewPhoto()
             else
                 pending = readControls() or pending
             end
@@ -1029,6 +1031,28 @@ function ui.shot(d)
     end
 end
 
+-- the photo shortcut: a picture of the view being edited, saved under the saved camera's name
+viewPhoto = function()
+    if photoRun then return end
+    if not photosReady() then return notify(say('Photos need the screenshot-basic resource to be started')) end
+    if not (session and session.uid) then return notify(say('Save the camera first')) end
+    local uid = session.uid
+    photoRun, photoAck = { uid = uid }, nil
+    SendNUIMessage({ type = 'panel', open = false }) -- the menu must not be in the picture
+    CreateThread(function()
+        Wait(500)
+        exports['screenshot-basic']:requestScreenshot({ encoding = 'jpg', quality = 0.92 }, function(data)
+            SendNUIMessage({ type = 'shot', uid = uid, data = data })
+        end)
+        local giveUp = GetGameTimer() + 30000
+        while not (photoAck and photoAck.uid == uid) and GetGameTimer() < giveUp do Wait(50) end
+        local saved = photoAck and photoAck.ok
+        photoRun = nil
+        SendNUIMessage({ type = 'panel', open = true })
+        notify(saved and say('Photo saved') or say('Photo failed'))
+    end)
+end
+
 -- show each ticked camera's view for a moment, then take its picture. Nothing is drawn on the screen meanwhile.
 local function photoRound(uids, preview)
     endPreview()
@@ -1165,7 +1189,7 @@ RegisterNetEvent('quackcctv:state', function(state)
     SendNUIMessage({ type = 'config', version = GetResourceMetadata(GetCurrentResourceName(), 'version', 0), startId = Config.ExportStartId, types = Config.Types, messages = Config.Messages, typeColours = Config.TypeColours, remember = Config.RememberMenu ~= false, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
         panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport,
-        photos = { available = photosReady(), width = Config.Photos.width, height = Config.Photos.height, format = Camera.photoFormats[Config.Photos.format].mime, quality = Config.Photos.quality } })
+        photos = { available = photosReady(), width = Config.Photos.width, height = Config.Photos.height, format = Camera.photoFormats[Config.Photos.format].mime, name = Config.Photos.name, ext = Camera.photoFormats[Config.Photos.format].ext, quality = Config.Photos.quality } })
     sendData()
     -- the open camera may just have been matched to its prop; saving must not drop that
     if session and session.uid and not session.model then

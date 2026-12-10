@@ -263,6 +263,7 @@ Config.Keys = {
     panel = 37,                                     -- Tab: give the mouse to the panel (also change PanelKey and KeyLabels.panel / .back)
     exit = 194,                                     -- Backspace
     click = 24,                                     -- left mouse: back from the hidden menu, open in Find in world
+    photo = 47,                                     -- G: take a photo of the view you are editing (needs screenshot-basic and a saved camera)
 }
 
 -- what the on-screen help calls those keys: change these when you change Config.Keys
@@ -272,6 +273,7 @@ Config.KeyLabels = {
     look = 'Right mouse', speed = 'Shift / Ctrl', back = 'Click / Tab',
     panel = 'Tab',                                         -- the "Hide menu" button
     click = 'Click', select = 'E', cancel = 'Right click', -- the Find in world hint
+    photo = 'G',                                           -- the photo shortcut
 }
 
 -- prop names to look for; names the game does not have are simply never found
