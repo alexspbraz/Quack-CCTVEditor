@@ -4,7 +4,7 @@
 
 ### New features
 
-- **Photo** in the ticked-cameras list: shows each ticked camera for a moment and saves a small picture of its view on the server, cut from the centre to the size you set (default 480x270 webp). Use it for the camera pictures of an MDT or any CCTV list. It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource; without it the action is hidden. `Config.Photos` sets the folder, the resource to save into (for example `ps-mdt`), the file name (`cam-{id}`, or `{group}` / `{type}` for one picture per group or type), format, size, quality and the wait at each camera.
+- **Photo** in the ticked-cameras list: shows each ticked camera for a moment and saves a small picture of its view on the server, cut from the centre to the size you set (default 480x270 webp). Use the pictures wherever you list your cameras. It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource; without it the action is hidden. `Config.Photos` sets the folder, the resource to save into (another resource that shows the pictures), the file name (`cam-{id}`, or `{group}` / `{type}` for one picture per group or type), format, size, quality and the wait at each camera.
 
 ## 1.3.0 (2026-12-09)
 

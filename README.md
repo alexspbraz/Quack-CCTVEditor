@@ -26,7 +26,7 @@ Screenshots of the panel with sample data.
 - Groups, a fixed camera type (police, bank, hospital...), and numbering by type that leaves free numbers for later
 - Check cameras finds repeated numbers, cameras in the same place and cameras without a name
 - Undo for bulk actions; import of an existing camera list; Lua export of all, ticked or per-type cameras
-- Photos of the cameras' views, cut to size, for an MDT or a camera list
+- Photos of the cameras' views, cut to size, saved as image files
 - Jobs, zoom, tilt and turn limits per camera, and an export format you shape
 - English and European Portuguese included; a language is one file
 - Access by ACE permission or framework job or group; no framework needed and no dependencies
@@ -208,7 +208,7 @@ Each camera has a starting **FOV** (`Config.DefaultFov`, 90) and **Closest / Wid
 
 ## Photos
 
-For the pictures of a camera list, such as an MDT: tick cameras, choose **Photo** in the ticked-cameras list and press **Photo ticked**. The menu hides and each camera is shown for a moment (`Config.Photos.settle`); a small picture of its view is cut from the centre to `Config.Photos.width` x `height` and saved on the server. **Backspace** stops. The pictures go to `Config.Photos.folder` (default `photos`, which must exist) in this resource, or in the resource named in `Config.Photos.resource`, for example `ps-mdt` with folder `ui/img`.
+Tick cameras, choose **Photo** in the ticked-cameras list and press **Photo ticked**. The menu hides and each camera is shown for a moment (`Config.Photos.settle`); a small picture of its view is cut from the centre to `Config.Photos.width` x `height` and saved on the server. **Backspace** stops. The pictures go to `Config.Photos.folder` (default `photos`, which must exist) in this resource, or in the resource named in `Config.Photos.resource`, so another resource can use them as pictures.
 
 - It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource to be started. Without it the **Photo** action is hidden.
 - The file name comes from `Config.Photos.name` (default `cam-{id}`). With `{group}` or `{type}` only the first ticked camera of each group or type is photographed, which gives one picture for all of them.
