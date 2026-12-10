@@ -508,7 +508,7 @@ function Camera.format()
                 format = f.format, when = f.when, on = f.on ~= false or locked[f.key] == true }
         end
     end
-    if not seen.type then -- a config.lua from before 1.2.0 has no type line
+    if not seen.type then -- a config.lua from before 1.1.0 has no type line
         fields[#fields + 1] = { key = 'type', name = 'type', on = false }
     end
     for i, key in ipairs({ 'coords', 'rotation' }) do
