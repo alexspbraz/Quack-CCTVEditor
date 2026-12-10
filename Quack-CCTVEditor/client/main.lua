@@ -1040,12 +1040,14 @@ viewPhoto = function()
     photoRun, photoAck = { uid = uid }, nil
     SendNUIMessage({ type = 'panel', open = false }) -- the menu must not be in the picture
     CreateThread(function()
-        Wait(500)
+        ThefeedFlushQueue()
+        local readyAt = GetGameTimer() + 500
+        while GetGameTimer() < readyAt do ThefeedHideThisFrame(); Wait(0) end
         exports['screenshot-basic']:requestScreenshot({ encoding = 'jpg', quality = 0.92 }, function(data)
             SendNUIMessage({ type = 'shot', uid = uid, data = data })
         end)
         local giveUp = GetGameTimer() + 30000
-        while not (photoAck and photoAck.uid == uid) and GetGameTimer() < giveUp do Wait(50) end
+        while not (photoAck and photoAck.uid == uid) and GetGameTimer() < giveUp do ThefeedHideThisFrame(); Wait(0) end
         local saved = photoAck and photoAck.ok
         photoRun = nil
         SendNUIMessage({ type = 'panel', open = true })
@@ -1073,6 +1075,7 @@ local function photoRound(uids, preview)
     photoRun = mine
     FreezeEntityPosition(frozen, true)
     if not preview then notify(say('Taking %d photos. Backspace stops', #todo)) end
+    ThefeedFlushQueue()
     CreateThread(function()
         local saved, failed, stopped = 0, 0, false
         -- true while the round goes on; keeps the screen clean and listens for Backspace
@@ -1080,6 +1083,7 @@ local function photoRound(uids, preview)
             SetFocusPosAndVel(c.x, c.y, c.z, 0.0, 0.0, 0.0)
             RequestCollisionAtCoord(c.x, c.y, c.z)
             HideHudAndRadarThisFrame()
+            ThefeedHideThisFrame() -- notifications are drawn by the game, so they would be in the picture
             DisableControlAction(0, Config.Keys.exit, true)
             if IsDisabledControlJustPressed(0, Config.Keys.exit) then stopped = true end
             Wait(0)
