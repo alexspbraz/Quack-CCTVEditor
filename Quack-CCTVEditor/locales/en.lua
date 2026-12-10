@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (327 texts).
+-- English: every text the editor shows, in game and in the menu (329 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -94,6 +94,7 @@ return {
     ['Fills in only what you type: empty boxes are left as they are'] = 'Fills in only what you type: empty boxes are left as they are',
     ['Find in world'] = 'Find in world',
     ['First number given to cameras that have none, and the first number of Number by type'] = 'First number given to cameras that have none, and the first number of Number by type',
+    ['Forget the ticks you saved: the export goes back to the fields config.lua switches on (by default label, coords and r)'] = 'Forget the ticks you saved: the export goes back to the fields config.lua switches on (by default label, coords and r)',
     ['Furthest turn left'] = 'Furthest turn left',
     ['Furthest turn right'] = 'Furthest turn right',
     ['Give cameras a type or a group first: tick cameras and press Type ticked or Group ticked'] = 'Give cameras a type or a group first: tick cameras and press Type ticked or Group ticked',
@@ -246,6 +247,7 @@ return {
     ['Replace %d names?'] = 'Replace %d names?',
     ['Replace the numbers of typed and grouped cameras?'] = 'Replace the numbers of typed and grouped cameras?',
     ['Reset %s'] = 'Reset %s',
+    ['Reset to default'] = 'Reset to default',
     ['Resolution'] = 'Resolution',
     ['Restart %s to load the new pictures'] = 'Restart %s to load the new pictures',
     ['roll'] = 'roll',
