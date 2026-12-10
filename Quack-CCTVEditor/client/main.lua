@@ -1009,6 +1009,86 @@ end
 
 function ui.linkAll() linkAll() end
 
+-- photos --------------------------------------------------------------------
+
+local function photosReady() return GetResourceState('screenshot-basic') == 'started' end
+
+local photoRun -- the running photo round, so it can be stopped
+local photoAck -- the server's answer for the picture just sent: { uid, ok }
+
+RegisterNetEvent('quackcctv:photoAck', function(uid, ok) photoAck = { uid = uid, ok = ok } end)
+
+-- the menu hands back the cut-down picture; it goes to the server in one latent message (the full-size capture stays here)
+function ui.shot(d)
+    if photoRun and d.data and photoRun.uid == d.uid then
+        TriggerLatentServerEvent('quackcctv:photo', 200000, d.uid, d.data)
+    else
+        photoAck = { uid = d.uid, ok = false }
+    end
+end
+
+-- show each ticked camera's view for a moment, then take its picture. Nothing is drawn on the screen meanwhile.
+local function photoRound(uids)
+    endPreview()
+    if not photosReady() then return notify(say('Photos need the screenshot-basic resource to be started')) end
+    if session or finding or sweep or photoRun then return notify(say('Save or leave the current camera first')) end
+    local want, todo, seen = {}, {}, {}
+    for _, uid in ipairs(uids) do want[uid] = true end
+    for _, c in ipairs(cameras) do -- one picture per file name: the first camera that gives it
+        local name = want[c.uid] and Camera.photoName(Config.Photos.name, c)
+        if name and not seen[name] then seen[name] = true todo[#todo + 1] = c end
+    end
+    if #todo == 0 then return notify(say('Tick some cameras first')) end
+    hidePanel()
+    local ped = PlayerPedId()
+    local frozen = IsPedInAnyVehicle(ped, false) and GetVehiclePedIsIn(ped, false) or ped
+    local mine = {}
+    photoRun = mine
+    FreezeEntityPosition(frozen, true)
+    notify(say('Taking %d photos. Backspace stops', #todo))
+    CreateThread(function()
+        local saved, failed, stopped = 0, 0, false
+        -- true while the round goes on; keeps the screen clean and listens for Backspace
+        local function frame(c)
+            SetFocusPosAndVel(c.x, c.y, c.z, 0.0, 0.0, 0.0)
+            RequestCollisionAtCoord(c.x, c.y, c.z)
+            HideHudAndRadarThisFrame()
+            DisableControlAction(0, Config.Keys.exit, true)
+            if IsDisabledControlJustPressed(0, Config.Keys.exit) then stopped = true end
+            Wait(0)
+            return photoRun == mine and not stopped
+        end
+        for _, c in ipairs(todo) do
+            local view = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, c.rx, c.ry, c.rz, c.fov, false, Config.RotOrder)
+            SetCamActive(view, true)
+            RenderScriptCams(true, false, 0, true, true)
+            local alive, untilAt = true, GetGameTimer() + Config.Photos.settle
+            while alive and GetGameTimer() < untilAt do alive = frame(c) end
+            if alive then
+                mine.uid, photoAck = c.uid, nil
+                exports['screenshot-basic']:requestScreenshot({ encoding = 'jpg', quality = 0.92 }, function(data)
+                    SendNUIMessage({ type = 'shot', uid = c.uid, data = data })
+                end)
+                local giveUp = GetGameTimer() + 20000
+                while alive and not (photoAck and photoAck.uid == c.uid) and GetGameTimer() < giveUp do alive = frame(c) end
+                if photoAck and photoAck.uid == c.uid and photoAck.ok then saved = saved + 1 elseif alive then failed = failed + 1 end
+            end
+            RenderScriptCams(false, false, 0, true, true)
+            DestroyCam(view, false)
+            if not alive then break end
+        end
+        ClearFocus()
+        FreezeEntityPosition(frozen, false)
+        photoRun = nil
+        showPanel()
+        local where = Config.Photos.resource ~= '' and Config.Photos.resource or GetCurrentResourceName()
+        notify(say('Photos: %d saved, %d failed%s', saved, failed, stopped and say(' (stopped)') or '')
+            .. (saved > 0 and Config.Photos.resource ~= '' and ' ' .. say('Restart %s to load the new pictures', where) or ''))
+    end)
+end
+
+function ui.photos(d) photoRound(type(d.uids) == 'table' and d.uids or {}) end
+
 -- commands and server replies --------------------------------------------
 
 -- the one command. It asks the server first, which is where the permission is checked
@@ -1062,7 +1142,8 @@ RegisterNetEvent('quackcctv:state', function(state)
     exportFormat = state.format or exportFormat
     SendNUIMessage({ type = 'config', version = GetResourceMetadata(GetCurrentResourceName(), 'version', 0), startId = Config.ExportStartId, types = Config.Types, messages = Config.Messages, typeColours = Config.TypeColours, remember = Config.RememberMenu ~= false, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
-        panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport })
+        panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport,
+        photos = { available = photosReady(), width = Config.Photos.width, height = Config.Photos.height, format = Camera.photoFormats[Config.Photos.format].mime, quality = Config.Photos.quality } })
     sendData()
     -- the open camera may just have been matched to its prop; saving must not drop that
     if session and session.uid and not session.model then

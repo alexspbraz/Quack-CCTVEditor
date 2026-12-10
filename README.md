@@ -26,6 +26,7 @@ Screenshots of the panel with sample data.
 - Groups, a fixed camera type (police, bank, hospital...), and numbering by type that leaves free numbers for later
 - Check cameras finds repeated numbers, cameras in the same place and cameras without a name
 - Undo for bulk actions; import of an existing camera list; Lua export of all, ticked or per-type cameras
+- Photos of the cameras' views, cut to size, for an MDT or a camera list
 - Jobs, zoom, tilt and turn limits per camera, and an export format you shape
 - English and European Portuguese included; a language is one file
 - Access by ACE permission or framework job or group; no framework needed and no dependencies
@@ -205,6 +206,15 @@ Each camera has a starting **FOV** (`Config.DefaultFov`, 90) and **Closest / Wid
 
 **Lowest / Highest tilt** are the angle itself (default -50 to 0); the saved angle is always allowed. **Turn right / Turn left** are degrees from the saved direction (default -180 and 180: no limit). Roll has no limit.
 
+## Photos
+
+For the pictures of a camera list, such as an MDT: tick cameras, choose **Photo** in the ticked-cameras list and press **Photo ticked**. The menu hides and each camera is shown for a moment (`Config.Photos.settle`); a small picture of its view is cut from the centre to `Config.Photos.width` x `height` and saved on the server. **Backspace** stops. The pictures go to `Config.Photos.folder` (default `photos`, which must exist) in this resource, or in the resource named in `Config.Photos.resource`, for example `ps-mdt` with folder `ui/img`.
+
+- It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource to be started. Without it the **Photo** action is hidden.
+- The file name comes from `Config.Photos.name` (default `cam-{id}`). With `{group}` or `{type}` only the first ticked camera of each group or type is photographed, which gives one picture for all of them.
+- A resource's web files reach players when it starts, so after saving into another resource, restart that resource. Its `fxmanifest.lua` must also list the folder and format in `files`.
+- The pictures hold what the game renders, so things like fog, weather and the time of day show in them.
+
 ## Import your existing cameras
 
 If your CCTV script keeps its list in `Config.SecurityCameras.cameras`:
@@ -358,6 +368,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.RememberMenu` | `true` | Set false to always start fresh | the menu keeps its tab, sorting, filters and ticked-cameras action |
 | `Config.TypeJobs` | none | Set per type if each kind of place belongs to other jobs | jobs a camera gets with a type: new cameras of it, and ticked cameras that have no jobs (**Type ticked**). Jobs already set are kept |
 | `Config.UpdateCheck` | `{ enabled = true, repo = 'alexspbraz/Quack-CCTVEditor' }` | `enabled = false` to turn off; `repo` is `'owner/name'` | the server asks GitHub for the latest release at start and once a day (players' clients never do), and shows a badge next to the menu title and a console line when a newer one exists. One request to api.github.com, nothing about your server is sent |
+| `Config.Photos` | `{ resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 480, height = 270, quality = 0.75, settle = 3000 }` | Set `resource` and `folder` to where your pictures belong; raise `settle` if pictures come out unloaded | where and how **Photo** saves pictures; see [Photos](#photos) |
 | `Config.Locale` | `'en'` | Set to the name of a file in `locales` | the language: `locales/<name>.lua` gives every text the editor shows, in game and in the menu. `'en'` is the built-in English |
 | `Config.Messages` | empty | Leave empty unless one text needs other wording | single texts on top of the language file (this wins): English text to your text. Key names on screen: `Config.KeyLabels` |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
@@ -415,6 +426,8 @@ Each default is also the recommended value unless the "Change it?" column says o
 | "Unsaved changes" when opening another camera | **Save camera**, **Save + next** or **More > Undo all changes** |
 | A deleted camera is back | **Import cctv.lua** or **Create all nearby** made it again |
 | View differs in your CCTV script | rotation order, FOV, and any offset your script adds to `coords` |
+| **Photo** is missing from the list | start `screenshot-basic`, then reopen the menu |
+| "Photos: 0 saved" | the folder must exist inside the target resource; the server console names the path it could not write |
 | "Update available" badge you do not want | `Config.UpdateCheck = { enabled = false }` |
 | Odd starting view | delete the badly saved camera, or set a default preset |
 

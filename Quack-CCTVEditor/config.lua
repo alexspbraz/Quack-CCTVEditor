@@ -110,6 +110,22 @@ Config.Types = {
     'Store', 'Gas station', 'Government', 'Other',
 }
 
+-- photos: the editor can take a small picture of each camera's view and save it as a file, for example for the
+-- camera pictures of an MDT or a CCTV list. Tick cameras, choose Photo, press the button. It needs the
+-- screenshot-basic resource (github.com/citizenfx/screenshot-basic) to be started; without it the Photo action is hidden.
+-- Each camera is shown for a moment, the picture is cut to the size below and saved on the server.
+--   resource  [default: '']  where the files go: '' = this resource, or another resource's name, for example 'ps-mdt'.
+--             A resource's web files only reach players when that resource starts, so restart it after a run.
+--   folder    [default: 'photos']  folder inside that resource, created by you if it does not exist. Letters, numbers, / _ -
+--   name      [default: 'cam-{id}']  file name without the extension. {id} {uid} {label} {group} {type} are replaced by
+--             the camera's values (cleaned up to letters, numbers and -). When several cameras give the same name,
+--             only the first of them is photographed, so '{group}' or '{type}' gives one picture per group or type.
+--   format    [default: 'webp']  'webp', 'jpg' or 'png'. webp is the smallest.
+--   width, height  [default: 480, 270]  picture size in pixels. The view is cut from the centre to this shape.
+--   quality   [default: 0.75]  0.1 to 1 for webp and jpg. Higher is sharper and bigger.
+--   settle    [default: 3000]  milliseconds to wait at each camera for the map to load. Raise it if pictures come out unloaded.
+Config.Photos = { resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 480, height = 270, quality = 0.75, settle = 3000 }
+
 -- the update check: at start and then once a day, the server (never a player's client) asks GitHub for the latest release of this editor and, when it is
 -- newer than this one, tells you in the console and in the menu. One request to api.github.com with a generic
 -- user agent; nothing about your server or players is sent.

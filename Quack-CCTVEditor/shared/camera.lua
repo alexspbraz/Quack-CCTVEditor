@@ -585,6 +585,40 @@ local function angle(v)
     return s == '-0.0' and '0.0' or s
 end
 
+-- the file name (no extension) a photo of camera c gets from Config.Photos.name. Letters, numbers, - and _ only
+function Camera.photoName(pattern, c)
+    local function clean(v)
+        v = tostring(v == nil and '' or v):lower():gsub('[^%w]+', '-'):gsub('^%-+', ''):gsub('%-+$', '')
+        return v
+    end
+    local name = tostring(pattern):gsub('{(%w+)}', function(key)
+        if key == 'id' or key == 'uid' or key == 'label' or key == 'group' or key == 'type' then return clean(c[key]) end
+        return ''
+    end)
+    name = name:gsub('[^%w_%-]', '')
+    return name ~= '' and name or nil
+end
+
+local B64 = {}
+for i = 1, 64 do B64[('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'):byte(i)] = i - 1 end
+
+-- base64 text to the bytes it stands for; nil when the text is not valid base64
+function Camera.unbase64(text)
+    if type(text) ~= 'string' or #text % 4 ~= 0 or not text:match('^[%w+/]*=?=?$') then return nil end
+    local out = {}
+    for i = 1, #text, 4 do
+        local a, b, c, d = text:byte(i, i + 3)
+        local n = (B64[a] << 18) | (B64[b] << 12) | ((B64[c] or 0) << 6) | (B64[d] or 0)
+        local piece = string.char((n >> 16) & 255, (n >> 8) & 255, n & 255)
+        if d == 61 then piece = piece:sub(1, c == 61 and 1 or 2) end
+        out[#out + 1] = piece
+    end
+    return table.concat(out)
+end
+
+-- the formats a photo can be saved in: the MIME type the menu produces and the file extension
+Camera.photoFormats = { webp = { mime = 'image/webp', ext = 'webp' }, jpg = { mime = 'image/jpeg', ext = 'jpg' }, png = { mime = 'image/png', ext = 'png' } }
+
 -- whether version a ("v1.1.0" or "1.1.0") is newer than b: dotted numbers, anything after a - or + ignored
 function Camera.newer(a, b)
     local function parts(v)
