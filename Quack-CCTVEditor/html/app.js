@@ -153,6 +153,7 @@ function renderFormat() {
     return el('label', {}, box, choice.name)
   }))
 }
+$('resetFields').onclick = () => send('resetExportTicks', exportData())
 $('format').ontoggle = () => { if ($('format').open) send('preview', exportData()) }
 $('jobsTicked').onclick = () => send('setJobs', { uids: [...selected], jobs: $('newJobs').value })
 

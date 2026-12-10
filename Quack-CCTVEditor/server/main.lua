@@ -241,6 +241,12 @@ function actions.exportTicks(data)
     return { preview = preview(data) }
 end
 
+-- forgets the ticked fields: the export goes back to what config.lua switches on
+function actions.resetExportTicks(data)
+    DeleteResourceKvp('exportTicks')
+    return { preview = preview(type(data) == 'table' and data or {}) }
+end
+
 -- an empty name takes the cameras out of their group
 function actions.setGroup(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end

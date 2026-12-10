@@ -271,7 +271,7 @@ Call it after your script has looked up the camera, in place of any earlier "pol
 
 ### Export format
 
-`Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. **My cameras > Export format** switches fields on and off and shows a preview; the choice is saved on the server for everyone. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
+`Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. **My cameras > Export format** switches fields on and off and shows a preview; the choice is saved on the server for everyone, and **Reset to default** forgets it. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
 
 The export writes only `label`, `coords` and `r` until you choose more: tick the fields your script reads in **Export format**, check the preview, and that choice is saved on the server for every later export. A ticked field is written for every camera, so `fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` appear with their values even when they equal the defaults. (A zoom or limit field switched on in `Config.Export` with `when = 'changed'` and never ticked in the menu is written only when it differs from `config.lua`.) The editor does not change your CCTV script, so your script has to read them:
 

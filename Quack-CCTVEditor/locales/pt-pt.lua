@@ -328,4 +328,6 @@ return {
     ['Keeps each name and renumbers its #1, #2... in camera number order: the lowest-numbered DBC camera becomes DBC #1'] = 'Mantém cada nome e renumera o seu #1, #2... pela ordem do número da câmara: a câmara DBC com o número mais baixo passa a DBC #1',
     ['No ticked camera has a name ending in #number'] = 'Nenhuma câmara marcada tem um nome que termine em #número',
     ['Renumber names'] = 'Renumerar nomes',
+    ['Forget the ticks you saved: the export goes back to the fields config.lua switches on (by default label, coords and r)'] = 'Esquece as marcações guardadas: a exportação volta aos campos que o config.lua liga (por defeito label, coords e r)',
+    ['Reset to default'] = 'Repor o predefinido',
 }
