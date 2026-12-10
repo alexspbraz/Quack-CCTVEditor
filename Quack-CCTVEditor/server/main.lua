@@ -282,6 +282,37 @@ function actions.rename(data)
     return { message = say('%s named %s', Camera.count(#picked, 'camera'), name) }
 end
 
+-- keeps every name and renumbers its "#n" in camera-number order: "DBC #6" holding the lowest DBC number becomes "DBC #1".
+-- Names without a "#n" are left alone. Tick every camera of a name, or the unticked ones may repeat a number
+function actions.renumberNames(data)
+    if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
+    local picked = pick(data.uids)
+    if #picked == 0 then return { error = say('Tick some cameras first') } end
+    local bases, order = {}, {}
+    for _, c in ipairs(picked) do
+        local base, n = (c.label or ''):match('^(.-)%s*#(%d+)$')
+        if base then
+            if not bases[base] then bases[base] = {}; order[#order + 1] = base end
+            table.insert(bases[base], { cam = c, old = tonumber(n) })
+        end
+    end
+    if #order == 0 then return { error = say('No ticked camera has a name ending in #number') } end
+    local count = 0
+    for _, base in ipairs(order) do
+        local list = bases[base]
+        table.sort(list, function(a, b)
+            if a.cam.id ~= b.cam.id and (a.cam.id or b.cam.id) then return a.cam.id ~= nil and (b.cam.id == nil or a.cam.id < b.cam.id) end
+            return a.old < b.old
+        end)
+        for i, item in ipairs(list) do
+            item.cam.label = (base ~= '' and base .. ' ' or '') .. '#' .. i
+            count = count + 1
+        end
+    end
+    store('cameras', cameras)
+    return { message = say('%s renumbered', Camera.count(count, 'camera')) }
+end
+
 -- cameras with a type or a group are numbered type by type, in the order of Config.Types, and a
 -- block of Config.NumberGap numbers is left free after each type for cameras added later. Inside a
 -- type: groups A to Z (cameras without a group last), then the cameras' names, "Bank #2" before
@@ -657,7 +688,7 @@ end
 
 -- what can be undone, and what it is called
 local undoable = {
-    setJobs = 'Jobs', setGroup = 'Group', setType = 'Type', rename = 'Names', numberGroups = 'Numbering',
+    setJobs = 'Jobs', setGroup = 'Group', setType = 'Type', rename = 'Names', renumberNames = 'Names', numberGroups = 'Numbering',
     import = 'Import', link = 'Match props', setLimits = 'Limits', addMany = 'Create cameras', deleteCamera = 'Delete', deleteCameras = 'Delete', swapNumbers = 'Order', fixNumber = 'New number',
 }
 

@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (323 texts).
+-- English: every text the editor shows, in game and in the menu (327 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -33,6 +33,7 @@ return {
     ['%s named %s'] = '%s named %s',
     ['%s nearby'] = '%s nearby',
     ['%s numbered. Old list kept in %s'] = '%s numbered. Old list kept in %s',
+    ['%s renumbered'] = '%s renumbered',
     ['%s set to %s'] = '%s set to %s',
     ['%s taken out of their group'] = '%s taken out of their group',
     ['1 camera has a problem'] = '1 camera has a problem',
@@ -126,6 +127,7 @@ return {
     ['Jobs set on %s'] = 'Jobs set on %s',
     ['Jobs ticked'] = 'Jobs ticked',
     ['Jobs ticked (%d)'] = 'Jobs ticked (%d)',
+    ['Keeps each name and renumbers its #1, #2... in camera number order: the lowest-numbered DBC camera becomes DBC #1'] = 'Keeps each name and renumbers its #1, #2... in camera number order: the lowest-numbered DBC camera becomes DBC #1',
     ['Left / right'] = 'Left / right',
     ['Level'] = 'Level',
     ['Limits'] = 'Limits',
@@ -184,6 +186,7 @@ return {
     ['No prop attached'] = 'No prop attached',
     ['no prop matched yet'] = 'no prop matched yet',
     ['No saved presets to export'] = 'No saved presets to export',
+    ['No ticked camera has a name ending in #number'] = 'No ticked camera has a name ending in #number',
     ['No type'] = 'No type',
     ['No type (removes)'] = 'No type (removes)',
     ['None'] = 'None',
@@ -238,6 +241,7 @@ return {
     ['Quick turn'] = 'Quick turn',
     ['Refresh'] = 'Refresh',
     ['Renumber'] = 'Renumber',
+    ['Renumber names'] = 'Renumber names',
     ['Replace %d name?'] = 'Replace %d name?',
     ['Replace %d names?'] = 'Replace %d names?',
     ['Replace the numbers of typed and grouped cameras?'] = 'Replace the numbers of typed and grouped cameras?',

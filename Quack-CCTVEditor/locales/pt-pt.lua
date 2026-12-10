@@ -324,4 +324,8 @@ return {
     ['Photo saved'] = 'Fotografia guardada',
     ['same file as #%s'] = 'mesmo ficheiro que #%s',
     ['Save the camera first'] = 'Guarde primeiro a câmara',
+    ['%s renumbered'] = '%s renumerada(s)',
+    ['Keeps each name and renumbers its #1, #2... in camera number order: the lowest-numbered DBC camera becomes DBC #1'] = 'Mantém cada nome e renumera o seu #1, #2... pela ordem do número da câmara: a câmara DBC com o número mais baixo passa a DBC #1',
+    ['No ticked camera has a name ending in #number'] = 'Nenhuma câmara marcada tem um nome que termine em #número',
+    ['Renumber names'] = 'Renumerar nomes',
 }
