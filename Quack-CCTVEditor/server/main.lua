@@ -708,7 +708,7 @@ RegisterNetEvent('quackcctv:photo', function(uid, data)
     local format = Camera.photoFormats[p.format]
     local prefix = 'data:' .. format.mime .. ';base64,'
     if not i or type(data) ~= 'string' or #data > MAX_PHOTO or data:sub(1, #prefix) ~= prefix then return done(false) end
-    local bytes, name = Camera.unbase64(data:sub(#prefix + 1)), Camera.photoName(p.name, cameras[i])
+    local bytes, name = Camera.unbase64(data:sub(#prefix + 1)), Camera.photoName(p.name, cameras[i], p)
     if not bytes or #bytes == 0 or not name then return done(false) end
     local path = p.folder .. '/' .. name .. '.' .. format.ext
     local resource = p.resource ~= '' and p.resource or GetCurrentResourceName()

@@ -1064,7 +1064,7 @@ local function photoRound(uids, preview)
     local want, todo, seen = {}, {}, {}
     for _, uid in ipairs(uids) do want[uid] = true end
     for _, c in ipairs(cameras) do -- one picture per file name: the first camera that gives it
-        local name = want[c.uid] and Camera.photoName(Config.Photos.name, c)
+        local name = want[c.uid] and Camera.photoName(Config.Photos.name, c, Config.Photos)
         if name and not seen[name] then seen[name] = true todo[#todo + 1] = c end
     end
     if #todo == 0 then return notify(say('Tick some cameras first')) end
@@ -1194,7 +1194,7 @@ RegisterNetEvent('quackcctv:state', function(state)
     SendNUIMessage({ type = 'config', version = GetResourceMetadata(GetCurrentResourceName(), 'version', 0), startId = Config.ExportStartId, types = Config.Types, messages = Config.Messages, typeColours = Config.TypeColours, remember = Config.RememberMenu ~= false, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
         panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport,
-        photos = { available = photosReady(), width = Config.Photos.width, height = Config.Photos.height, format = Camera.photoFormats[Config.Photos.format].mime, name = Config.Photos.name, ext = Camera.photoFormats[Config.Photos.format].ext, quality = Config.Photos.quality } })
+        photos = { available = photosReady(), width = Config.Photos.width, height = Config.Photos.height, format = Camera.photoFormats[Config.Photos.format].mime, name = Config.Photos.name, names = Config.Photos.names, onlyNamed = Config.Photos.onlyNamed, ext = Camera.photoFormats[Config.Photos.format].ext, quality = Config.Photos.quality } })
     sendData()
     -- the open camera may just have been matched to its prop; saving must not drop that
     if session and session.uid and not session.model then
