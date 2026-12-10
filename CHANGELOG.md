@@ -1,28 +1,29 @@
 # Changelog
 
-## 1.2.0 (unreleased)
-
-Work in progress is numbered 1.1.x in `fxmanifest.lua`; the next release becomes 1.2.0.
+## 1.2.0 (2026-12-10)
 
 ### New features
 
-- **Delete** in the ticked-cameras list removes every ticked camera at once. It asks for a second click (**Delete 5 cameras?**) and **Undo** brings them back.
-- **Renumber names** keeps each ticked name and renumbers its `#n` in camera number order (the lowest-numbered `DBC` camera becomes `DBC #1`).
-- `Config.Photos.names` gives single cameras a fixed photo file name by number, and `onlyNamed` photographs only those.
-- **Name ticked** numbers the names in list order (by camera number) when **By distance** is unticked, so names can follow a new order.
-- **Move up / down**: untick **By distance** and every camera gets ▲ and ▼ buttons. A camera trades numbers with the one above or below it in the list, so you choose the order they are numbered. **Undo** reverts it. Both cameras need a number; the buttons are greyed out for a camera that has none yet.
-- **Photo**: shows each ticked camera for a moment and saves a picture of its view on the server, scaled down and compressed (default: at most 1280x720 webp, so a 1080p view becomes 720p; never cut or enlarged). The **Photos** tab lists the files the ticked cameras will get, and **G** in the camera view photographs the view you are editing. Use the **Photos** tab (pick a resolution from 240p to 1080p, **Preview** one camera before saving), or type `/cctvphotos` for every saved camera (`/cctvphotos 150 152` for only those). It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource; without it the tab says it is needed and the server ignores uploads. `Config.Photos` sets the folder, the resource to save into, the file name (`cam-{id}`, or `{group}` / `{type}` for one picture per group or type), format, size, quality and the wait at each camera. `Config.PhotoCommand` renames or removes the command.
+- **Photos** tab: tick cameras and take a picture of each one's view, saved on the server. It lists the files the cameras will get, has a resolution list (240p to 1080p) and a **Preview** of the first ticked camera. Pictures are scaled down, never cut or enlarged (default: at most 1280x720 webp). `/cctvphotos` photographs every saved camera, or only the numbers you type after it, and **G** in the camera view photographs the view you are editing. It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource; without it the tab says so and the server ignores uploads. `Config.Photos` sets the folder, the resource to save into, the file name (`cam-{id}`, `{group}`, `{type}`), `names` for fixed names per camera number, `onlyNamed`, format, size, quality and the wait at each camera. `Config.PhotoCommand` renames or removes the command.
+- **Move up / down**: untick **By distance** and each camera gets ▲ and ▼ buttons that swap its number with the neighbour above or below, so you choose the order. **Undo** reverts it. Both cameras need a number.
+- **Name ticked** numbers the names in that list order when **By distance** is unticked.
+- **Renumber names** keeps each ticked name and renumbers its `#n` in camera number order, so the lowest-numbered `DBC` camera becomes `DBC #1`.
+- **Delete** in the ticked-cameras list removes every ticked camera at once. It asks for a second click and **Undo** brings them back.
+- **Export** is its own tab: the field checklist, preview, **Export ticked** / **Export all** / **By type** and the result in one box. **Reset to default** forgets the saved field choice.
 
 ### Changes
 
-- The export writes only `label`, `coords` and `r` by default. Tick the fields your script reads in **Export format**; the choice is saved on the server and used for every later export.
-
-- **Export** is its own tab: the field checklist (all caps, one per line), preview, **Export ticked** / **Export all** / **By type** and the result.
-- **Reset to default** in the **Export** tab forgets the saved field choice, so the export goes back to `label`, `coords` and `r`.
+- The export writes only `label`, `coords` and `r` by default. Tick the fields your script reads in the **Export** tab; the choice is saved on the server for every later export.
 
 ### Bug fixes
 
-- A zoom or limit field (`fov`, `minFov`, `maxFov`, tilt, turn) ticked in **Export format** was still left out of cameras that kept the default value. A ticked field is now written for every camera.
+- A zoom or limit field (`fov`, `minFov`, `maxFov`, tilt, turn) ticked in the export checklist was still left out of cameras that kept the default value. A ticked field is now written for every camera.
+
+### Upgrading from 1.1.0
+
+Open the **Export** tab and check the preview before your next export.
+- If you never touched the checklist, the export now has only `label`, `coords` and `r`. Tick `canRotate`, `isOnline` and anything else your script reads.
+- If you ticked or unticked any box before, that choice was saved with every box. Fields that were ticked, including the zoom, tilt and turn limits, are now written for every camera. Untick the ones you do not need, or press **Reset to default**.
 
 ## 1.1.0 (2026-12-09)
 
