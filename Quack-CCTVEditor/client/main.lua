@@ -1015,6 +1015,13 @@ function ui.linkAll() linkAll() end
 
 -- photos --------------------------------------------------------------------
 
+-- the menu gets the fixed photo names with text keys: JSON from a table with number keys that are not 1, 2, 3... can fail
+local function photoNames()
+    local out = {}
+    for id, name in pairs(Config.Photos.names) do out[tostring(id)] = name end
+    return out
+end
+
 local function photosReady() return GetResourceState('screenshot-basic') == 'started' end
 
 local photoRun -- the running photo round, so it can be stopped
@@ -1195,7 +1202,7 @@ RegisterNetEvent('quackcctv:state', function(state)
     SendNUIMessage({ type = 'config', version = GetResourceMetadata(GetCurrentResourceName(), 'version', 0), startId = Config.ExportStartId, types = Config.Types, messages = Config.Messages, typeColours = Config.TypeColours, remember = Config.RememberMenu ~= false, defaultFov = Config.DefaultFov, gameFov = gameFov(),
         scale = Config.UiScale, accent = Config.UiAccent, accentText = Config.UiAccentText, side = Config.UiSide,
         panelKey = Config.PanelKey, keys = Config.KeyLabels, teleport = Config.AllowTeleport,
-        photos = { available = photosReady(), width = Config.Photos.width, height = Config.Photos.height, format = Camera.photoFormats[Config.Photos.format].mime, name = Config.Photos.name, names = Config.Photos.names, onlyNamed = Config.Photos.onlyNamed, ext = Camera.photoFormats[Config.Photos.format].ext, quality = Config.Photos.quality } })
+        photos = { available = photosReady(), width = Config.Photos.width, height = Config.Photos.height, format = Camera.photoFormats[Config.Photos.format].mime, name = Config.Photos.name, names = photoNames(), onlyNamed = Config.Photos.onlyNamed, ext = Camera.photoFormats[Config.Photos.format].ext, quality = Config.Photos.quality } })
     sendData()
     -- the open camera may just have been matched to its prop; saving must not drop that
     if session and session.uid and not session.model then
