@@ -122,11 +122,8 @@
         <p id="exportInfo" class="hint"></p>
         <div id="fields"></div>
         <button id="resetFields" title="Forget the ticks you saved: the export goes back to the fields config.lua switches on (by default label, coords and r)">Reset to default</button>
-        <textarea id="preview" rows="10" readonly aria-label="Export preview"></textarea>
-        <div id="result" hidden>
-          <textarea id="output" rows="10" readonly aria-label="Exported Lua"></textarea>
-          <button id="copy">Copy</button>
-        </div>
+        <textarea id="preview" rows="12" readonly aria-label="Export preview and result" title="One camera as it will be exported; after Export it shows the whole export"></textarea>
+        <button id="copy">Copy</button>
       </div>
       <footer>
         <button id="exportSelected" class="main">Export ticked</button>

@@ -507,7 +507,7 @@ $('problemAgain').onclick = () => send('check')
 $('problemClear').onclick = () => { problems = null; send('problemsOn', { on: false }); renderSaved() }
 $('exportByType').onclick = () => send('exportByType', { ...(selected.size ? { uids: [...selected] } : {}), startId: Number($('startId').value) })
 $('exportAll').onclick = () => send('export', { startId: Number($('startId').value) })
-$('copy').onclick = () => { $('output').select(); document.execCommand('copy') }
+$('copy').onclick = () => { $('preview').select(); document.execCommand('copy') }
 
 // Tab gives the keys back to the game. keydown+keyup must both land here, so the press that opened the panel is ignored.
 let tabDown = false
@@ -616,7 +616,7 @@ const handlers = {
     $('problemText').textContent = list.length === 1 ? t('1 camera has a problem') : t('%d cameras have a problem', list.length)
     renderSaved()
   },
-  export: m => { $('output').value = m.text; $('result').hidden = false; $('result').scrollIntoView() },
+  export: m => { $('preview').value = m.text; $('preview').scrollTop = 0 },
   toast: m => {
     $('toast').textContent = m.text
     clearTimeout(toastTimer)
