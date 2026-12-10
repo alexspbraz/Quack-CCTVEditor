@@ -661,6 +661,7 @@ end
 local MAX_PHOTO = 600000 -- characters of base64
 RegisterNetEvent('quackcctv:photo', function(uid, data)
     local src = source
+    if GetResourceState('screenshot-basic') ~= 'started' then return end -- no screenshot resource, no photos
     if not allow(src) or not permitted(src) then return end
     local function done(ok, path) TriggerClientEvent('quackcctv:photoAck', src, uid, ok, path) end
     local p, i = Config.Photos, indexOf(cameras, 'uid', uid)
