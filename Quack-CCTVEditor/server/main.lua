@@ -652,6 +652,32 @@ local undoable = {
     import = 'Import', link = 'Match props', setLimits = 'Limits', addMany = 'Create cameras', deleteCamera = 'Delete', deleteCameras = 'Delete', swapNumbers = 'Order', fixNumber = 'New number',
 }
 
+local function permitted(src)
+    return Config.BypassPermission or IsPlayerAceAllowed(src, Config.Ace) or Framework.allowed(src, Config.Access)
+end
+
+-- a photo made by a client: the menu cut it to size, here it is checked and written. The file name comes from our own
+-- record of the camera, never from the client.
+local MAX_PHOTO = 600000 -- characters of base64
+RegisterNetEvent('quackcctv:photo', function(uid, data)
+    local src = source
+    if not allow(src) or not permitted(src) then return end
+    local function done(ok, path) TriggerClientEvent('quackcctv:photoAck', src, uid, ok, path) end
+    local p, i = Config.Photos, indexOf(cameras, 'uid', uid)
+    local format = Camera.photoFormats[p.format]
+    local prefix = 'data:' .. format.mime .. ';base64,'
+    if not i or type(data) ~= 'string' or #data > MAX_PHOTO or data:sub(1, #prefix) ~= prefix then return done(false) end
+    local bytes, name = Camera.unbase64(data:sub(#prefix + 1)), Camera.photoName(p.name, cameras[i])
+    if not bytes or #bytes == 0 or not name then return done(false) end
+    local path = p.folder .. '/' .. name .. '.' .. format.ext
+    local resource = p.resource ~= '' and p.resource or GetCurrentResourceName()
+    if not SaveResourceFile(resource, path, bytes, #bytes) then
+        print(('[Quack-CCTVEditor] could not write %s/%s: does the folder exist?'):format(resource, path))
+        return done(false)
+    end
+    done(true, path)
+end)
+
 RegisterNetEvent('quackcctv:req', function(action, data, intent)
     local src = source
     local go, tell = allow(src) -- before anything else: a flood costs next to nothing
@@ -659,7 +685,7 @@ RegisterNetEvent('quackcctv:req', function(action, data, intent)
         if tell then TriggerClientEvent('quackcctv:slow', src) end
         return
     end
-    if not Config.BypassPermission and not IsPlayerAceAllowed(src, Config.Ace) and not Framework.allowed(src, Config.Access) then
+    if not permitted(src) then
         TriggerClientEvent('quackcctv:denied', src)
         return
     end

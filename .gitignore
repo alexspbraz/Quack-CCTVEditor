@@ -9,3 +9,7 @@ Quack-CCTVEditor/export.lua
 # other files the editor writes on the server
 cameras.before-numbering-*.json
 export.lua
+
+# photos taken on a server
+Quack-CCTVEditor/photos/*
+!Quack-CCTVEditor/photos/README.txt

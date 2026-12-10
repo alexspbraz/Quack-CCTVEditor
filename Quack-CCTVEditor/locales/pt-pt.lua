@@ -305,4 +305,13 @@ return {
     ['Both cameras need a number first'] = 'As duas câmaras precisam primeiro de um número',
     ['Swapped #%d and #%d'] = 'Trocados #%d e #%d',
     ['Order'] = 'Ordem',
+    [' (stopped)'] = ' (interrompido)',
+    ['Photo'] = 'Fotografia',
+    ['Photo ticked'] = 'Fotografar marcadas',
+    ['Photo ticked (%d)'] = 'Fotografar marcadas (%d)',
+    ['Photos need the screenshot-basic resource to be started'] = 'As fotografias precisam do recurso screenshot-basic iniciado',
+    ['Photos: %d saved, %d failed%s'] = 'Fotografias: %d guardadas, %d falhadas%s',
+    ['Restart %s to load the new pictures'] = 'Reinicie %s para carregar as imagens novas',
+    ['Shows each ticked camera for a moment and saves a small picture of its view on the server'] = 'Mostra cada câmara marcada por um instante e guarda no servidor uma imagem pequena da sua vista',
+    ['Taking %d photos. Backspace stops'] = 'A tirar %d fotografias. Backspace interrompe',
 }

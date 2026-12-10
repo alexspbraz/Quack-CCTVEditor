@@ -31,6 +31,7 @@ function translateStatic() {
 }
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
+let photos = { width: 480, height: 270, format: 'image/webp', quality: 0.75 }
 // the menu's own settings survive a restart of the game: tab, sorting, filters, the action for ticked cameras
 let looked = false // the saved menu settings are read once the config is known
 const LOOK = 'quackcctv.look'
@@ -296,6 +297,8 @@ function exportCount() {
   $('rename').textContent = t('Name ticked (%d)', selected.size)
   $('rename').disabled = !selected.size
   $('rename').classList.remove('armed')
+  $('photoTicked').textContent = t('Photo ticked (%d)', selected.size)
+  $('photoTicked').disabled = !selected.size
   $('deleteTicked').textContent = t('Delete ticked (%d)', selected.size)
   $('deleteTicked').disabled = !selected.size
   $('deleteTicked').classList.remove('armed')
@@ -410,6 +413,7 @@ $('rename').onclick = () => {
   exportCount()
 }
 $('newName').oninput = exportCount
+$('photoTicked').onclick = () => send('photos', { uids: [...selected] })
 $('deleteTicked').onclick = () => {
   if (!selected.size) return
   if (!$('deleteTicked').classList.contains('armed')) {
@@ -524,7 +528,8 @@ let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
-  config: m => { if (m.version) $('ver').textContent = 'v' + String(m.version).replace(/^v/, ''); applyLook(m); if (!staticDone) { messages = m.messages || {}; buildFields(); translateStatic() } types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = t('Zoom (FOV): editor default %s, game default %s', f(m.defaultFov, 1), f(m.gameFov, 1)); if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
+  config: m => { if (m.photos) { photos = m.photos; $('tickedAction').querySelector('[value=photo]').hidden = !photos.available; if (!photos.available && $('tickedAction').value === 'photo') { $('tickedAction').value = 'group'; showAction() } }
+    if (m.version) $('ver').textContent = 'v' + String(m.version).replace(/^v/, ''); applyLook(m); if (!staticDone) { messages = m.messages || {}; buildFields(); translateStatic() } types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = t('Zoom (FOV): editor default %s, game default %s', f(m.defaultFov, 1), f(m.gameFov, 1)); if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
   data: m => { format = Object.values(m.format || {}); renderFormat(); const had = new Set(cameras.map(c => c.uid)); cameras = Object.values(m.cameras || {}); const fresh = had.size ? cameras.filter(c => !had.has(c.uid)) : []; for (const c of fresh) opened.add(c.group || ''); /* new cameras must not sit under a closed heading */
@@ -534,6 +539,20 @@ const handlers = {
     if (hidden) toast(t(hidden === 1 ? '1 new camera is hidden by the filters' : '%d new cameras are hidden by the filters', hidden)) }, // the lists show during View too
   nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
   session: m => { session = m.session || null; renderSession() },
+  shot: m => {
+    // the game's full-size capture, cut from the centre to the configured shape and size
+    const { width, height, format, quality } = photos
+    const img = new Image()
+    img.onload = () => {
+      const canvas = Object.assign(document.createElement('canvas'), { width, height })
+      const scale = Math.max(width / img.width, height / img.height)
+      const w = img.width * scale, h = img.height * scale
+      canvas.getContext('2d').drawImage(img, (width - w) / 2, (height - h) / 2, w, h)
+      send('shot', { uid: m.uid, data: canvas.toDataURL(format, quality) })
+    }
+    img.onerror = () => send('shot', { uid: m.uid, data: false })
+    img.src = m.data
+  },
   update: m => {
     const u = m.update, b = $('updateBadge')
     b.hidden = !u

@@ -1,8 +1,9 @@
--- English: every text the editor shows, in game and in the menu (304 texts).
+-- English: every text the editor shows, in game and in the menu (313 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
 return {
+    [' (stopped)'] = ' (stopped)',
     [' and '] = ' and ',
     [', %d from a generic start'] = ', %d from a generic start',
     [', %d ticked'] = ', %d ticked',
@@ -206,6 +207,11 @@ return {
     ['Online'] = 'Online',
     ['Order'] = 'Order',
     ['Overwrite'] = 'Overwrite',
+    ['Photo'] = 'Photo',
+    ['Photo ticked'] = 'Photo ticked',
+    ['Photo ticked (%d)'] = 'Photo ticked (%d)',
+    ['Photos need the screenshot-basic resource to be started'] = 'Photos need the screenshot-basic resource to be started',
+    ['Photos: %d saved, %d failed%s'] = 'Photos: %d saved, %d failed%s',
     ['police, sheriff:2'] = 'police, sheriff:2',
     ['police, sheriff:2 (empty removes)'] = 'police, sheriff:2 (empty removes)',
     ['Position'] = 'Position',
@@ -232,6 +238,7 @@ return {
     ['Replace %d names?'] = 'Replace %d names?',
     ['Replace the numbers of typed and grouped cameras?'] = 'Replace the numbers of typed and grouped cameras?',
     ['Reset %s'] = 'Reset %s',
+    ['Restart %s to load the new pictures'] = 'Restart %s to load the new pictures',
     ['roll'] = 'roll',
     ['Roll'] = 'Roll',
     ['same number'] = 'same number',
@@ -250,11 +257,13 @@ return {
     ['Show cameras on the map (coloured by type)'] = 'Show cameras on the map (coloured by type)',
     ['Show group'] = 'Show group',
     ['Show type'] = 'Show type',
+    ['Shows each ticked camera for a moment and saves a small picture of its view on the server'] = 'Shows each ticked camera for a moment and saves a small picture of its view on the server',
     ['slow / fast'] = 'slow / fast',
     ['Started from: %s'] = 'Started from: %s',
     ['Stop viewing'] = 'Stop viewing',
     ['Sure?'] = 'Sure?',
     ['Swapped #%d and #%d'] = 'Swapped #%d and #%d',
+    ['Taking %d photos. Backspace stops'] = 'Taking %d photos. Backspace stops',
     ['Teleported, but found no floor there'] = 'Teleported, but found no floor there',
     ['The cameras changed since: this can no longer be undone'] = 'The cameras changed since: this can no longer be undone',
     ['The kind of place. Choices are Config.Types'] = 'The kind of place. Choices are Config.Types',
