@@ -138,3 +138,11 @@ button.move + button.move { margin-left: -.375rem; }
 #photoList .who { color: var(--muted); text-align: right; }
 #photoList li.skipped { opacity: .5; text-decoration: line-through; }
 #photoNeeds { margin: .75rem .8rem; color: var(--muted); }
+
+/* Export format: a checklist, one field per line */
+#fields { margin: .375rem 0; border: 1px solid var(--line); border-radius: .25rem; }
+#fields label { display: flex; align-items: center; gap: .5rem; padding: .375rem .625rem; border-bottom: 1px solid var(--line);
+  text-transform: uppercase; letter-spacing: .05em; font-size: .8125rem; font-weight: 600; cursor: pointer; }
+#fields label:last-child { border-bottom: 0; }
+#fields label:hover { background: rgba(255, 255, 255, .04); }
+#fields label:has(input:disabled) { opacity: .6; cursor: default; }
