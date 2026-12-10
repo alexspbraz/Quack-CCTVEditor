@@ -31,6 +31,7 @@ function translateStatic() {
 }
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
+let previewed = false // the Export tab has asked for its preview since it was opened
 let photos = { width: 1280, height: 720, format: 'image/webp', quality: 0.75 }
 const PHOTO_SIZES = [[426, 240], [640, 360], [854, 480], [1280, 720], [1920, 1080]]
 // the Photos tab exists only when screenshot-basic is started; the resolution list holds the configured size too
@@ -79,7 +80,7 @@ function saveLook() {
 function loadLook() {
   try {
     const v = JSON.parse(localStorage.getItem(LOOK) || '{}')
-    if (['nearby', 'saved', 'presets', 'photos'].includes(v.tab)) tab = v.tab
+    if (['nearby', 'saved', 'presets', 'export', 'photos'].includes(v.tab)) tab = v.tab
     if (typeof v.byDistance === 'boolean') $('byDistance').checked = v.byDistance
     if (typeof v.group === 'string') wanted.group = v.group
     if (typeof v.type === 'string') wanted.type = v.type
@@ -154,7 +155,6 @@ function renderFormat() {
   }))
 }
 $('resetFields').onclick = () => send('resetExportTicks', exportData())
-$('format').ontoggle = () => { if ($('format').open) send('preview', exportData()) }
 $('jobsTicked').onclick = () => send('setJobs', { uids: [...selected], jobs: $('newJobs').value })
 
 function renderSession() {
@@ -332,6 +332,9 @@ function exportCount() {
   $('rename').textContent = t('Name ticked (%d)', selected.size)
   $('rename').disabled = $('renumberNames').disabled = !selected.size
   $('rename').classList.remove('armed')
+  $('exportInfo').textContent = selected.size ? t('%d cameras ticked: only these are exported', selected.size) : t('No cameras ticked: all cameras are exported')
+  if (tab === 'export' && !previewed) send('preview', exportData())
+  previewed = tab === 'export'
   $('photoInfo').textContent = t('%d cameras ticked. Tick them in My cameras', selected.size)
   $('photoPreview').disabled = $('photoGo').disabled = !selected.size || !photos.available
   renderPhotoList()

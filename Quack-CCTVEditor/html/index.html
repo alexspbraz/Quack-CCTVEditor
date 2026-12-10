@@ -76,7 +76,7 @@
   </section>
 
   <section id="lists">
-    <nav><button data-tab="nearby">Nearby</button><button data-tab="saved">My cameras</button><button data-tab="presets">Presets</button><button data-tab="photos">Photos</button></nav>
+    <nav><button data-tab="nearby">Nearby</button><button data-tab="saved">My cameras</button><button data-tab="presets">Presets</button><button data-tab="export">Export</button><button data-tab="photos">Photos</button></nav>
 
     <div data-page="nearby" class="page">
       <div class="scroll">
@@ -100,17 +100,8 @@
           <div class="buttons"><button data-send="import">Import cctv.lua</button><button data-send="linkAll">Match props</button></div>
           <label class="row" title="First number given to cameras that have none, and the first number of Number by type"><span>New IDs from</span><input id="startId" type="number" step="1" min="1" max="100000"></label>
         </details>
-        <details id="format"><summary title="What the export writes. Names, order and extra fields are set in config.lua">Export format</summary>
-          <div id="fields"></div>
-          <button id="resetFields" title="Forget the ticks you saved: the export goes back to the fields config.lua switches on (by default label, coords and r)">Reset to default</button>
-          <textarea id="preview" rows="10" readonly aria-label="Export preview"></textarea>
-        </details>
         <div id="problemBar" class="row" hidden><span id="problemText"></span><button id="problemAgain">Check again</button><button id="problemClear">Show all</button></div>
         <ul id="saved"></ul>
-        <div id="result" hidden>
-          <textarea id="output" rows="10" readonly aria-label="Exported Lua"></textarea>
-          <button id="copy">Copy</button>
-        </div>
       </div>
       <div id="ticked" hidden>
         <div class="row"><b id="tickedTitle"></b><span class="spacer"></span><select id="tickedAction" aria-label="What to set on the ticked cameras"><option value="group">Group</option><option value="type">Type</option><option value="name">Name</option><option value="jobs">Jobs</option><option value="limits">Limits</option><option value="delete">Delete</option></select></div>
@@ -123,6 +114,19 @@
         </div>
         <div class="row" data-action="delete"><button id="deleteTicked">Delete ticked</button></div>
         <div class="row" data-action="jobs"><input id="newJobs" maxlength="300" placeholder="police, sheriff:2 (empty removes)" aria-label="Jobs for ticked cameras"><button id="jobsTicked">Jobs ticked</button></div>
+      </div>
+    </div>
+
+    <div data-page="export" class="page">
+      <div class="scroll">
+        <p id="exportInfo" class="hint"></p>
+        <div id="fields"></div>
+        <button id="resetFields" title="Forget the ticks you saved: the export goes back to the fields config.lua switches on (by default label, coords and r)">Reset to default</button>
+        <textarea id="preview" rows="10" readonly aria-label="Export preview"></textarea>
+        <div id="result" hidden>
+          <textarea id="output" rows="10" readonly aria-label="Exported Lua"></textarea>
+          <button id="copy">Copy</button>
+        </div>
       </div>
       <footer>
         <button id="exportSelected" class="main">Export ticked</button>

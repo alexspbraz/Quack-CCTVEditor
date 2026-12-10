@@ -17,7 +17,8 @@ Work in progress is numbered 1.1.x in `fxmanifest.lua`; the next release becomes
 
 - The export writes only `label`, `coords` and `r` by default. Tick the fields your script reads in **Export format**; the choice is saved on the server and used for every later export.
 
-- **Reset to default** in **Export format** forgets the saved field choice, so the export goes back to `label`, `coords` and `r`.
+- **Export** is its own tab: the field checklist (all caps, one per line), preview, **Export ticked** / **Export all** / **By type** and the result.
+- **Reset to default** in the **Export** tab forgets the saved field choice, so the export goes back to `label`, `coords` and `r`.
 
 ### Bug fixes
 

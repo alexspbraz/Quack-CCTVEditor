@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (329 texts).
+-- English: every text the editor shows, in game and in the menu (330 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -14,6 +14,7 @@ return {
     ['. New IDs from must be 1 to 100000: used %d'] = '. New IDs from must be 1 to 100000: used %d',
     ['... and %d more'] = '... and %d more',
     ['%d cameras have a problem'] = '%d cameras have a problem',
+    ['%d cameras ticked: only these are exported'] = '%d cameras ticked: only these are exported',
     ['%d cameras ticked. Tick them in My cameras'] = '%d cameras ticked. Tick them in My cameras',
     ['%d imported, %d already there, %d unreadable'] = '%d imported, %d already there, %d unreadable',
     ['%d matched, %d without a prop'] = '%d matched, %d without a prop',
@@ -84,8 +85,8 @@ return {
     ['Editing #%d'] = 'Editing #%d',
     ['Editing a saved camera'] = 'Editing a saved camera',
     ['Every imported camera already has its prop'] = 'Every imported camera already has its prop',
+    ['Export'] = 'Export',
     ['Export all'] = 'Export all',
-    ['Export format'] = 'Export format',
     ['Export presets.json'] = 'Export presets.json',
     ['Export preview'] = 'Export preview',
     ['Export ticked'] = 'Export ticked',
@@ -173,6 +174,7 @@ return {
     ['Next camera'] = 'Next camera',
     ['Next problem'] = 'Next problem',
     ['No camera props found nearby. Get closer, use Find in world, or start one from your view.'] = 'No camera props found nearby. Get closer, use Find in world, or start one from your view.',
+    ['No cameras ticked: all cameras are exported'] = 'No cameras ticked: all cameras are exported',
     ['no file name'] = 'no file name',
     ['No group'] = 'No group',
     ['No model: presets need a prop'] = 'No model: presets need a prop',
@@ -323,7 +325,6 @@ return {
     ['View limits'] = 'View limits',
     ['Viewing %s'] = 'Viewing %s',
     ['Walk around, aim at a camera and press E'] = 'Walk around, aim at a camera and press E',
-    ['What the export writes. Names, order and extra fields are set in config.lua'] = 'What the export writes. Names, order and extra fields are set in config.lua',
     ['What to set on the ticked cameras'] = 'What to set on the ticked cameras',
     ['Widest allowed'] = 'Widest allowed',
     ['Written to the export for your camera script. A number after a job is its lowest grade'] = 'Written to the export for your camera script. A number after a job is its lowest grade',
