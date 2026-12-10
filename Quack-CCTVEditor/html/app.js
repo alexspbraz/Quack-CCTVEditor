@@ -326,7 +326,7 @@ function exportCount() {
   $('move2type').textContent = t('Type ticked (%d)', selected.size)
   $('move2type').disabled = !selected.size
   $('rename').textContent = t('Name ticked (%d)', selected.size)
-  $('rename').disabled = !selected.size
+  $('rename').disabled = $('renumberNames').disabled = !selected.size
   $('rename').classList.remove('armed')
   $('photoInfo').textContent = t('%d cameras ticked. Tick them in My cameras', selected.size)
   $('photoPreview').disabled = $('photoGo').disabled = !selected.size || !photos.available
@@ -434,6 +434,7 @@ $('typeFilter').onchange = widen
 $('move2type').onclick = () => send('setType', { uids: [...selected], kind: $('moveType').value }) // not "type": that is the message name
 $('byDistance').onchange = widen
 // two clicks: this replaces names typed by hand
+$('renumberNames').onclick = () => send('renumberNames', { uids: [...selected] })
 $('rename').onclick = () => {
   if (!$('newName').value.trim()) return $('newName').focus()
   if (!$('rename').classList.contains('armed')) {
