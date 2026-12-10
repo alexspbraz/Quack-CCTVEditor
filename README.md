@@ -128,7 +128,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
 | **Tools** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props**, and **New IDs from** (the first number for cameras that have none) |
-| **Export format** | tick the fields the export writes, with a preview |
+| **Export format** | tick the fields the export writes, with a preview. Only `label`, `coords` and `r` are on until you tick more; the choice is saved for later exports |
 | **Group / Type / Name / Jobs / Limits / Delete** | once something is ticked, pick the action, fill it in and press the button. Empty boxes in **Limits** are left as they are. **Delete** asks for a second click, and **Undo** brings the cameras back |
 | **Export ticked** / **Export all** / **Export by type** | produce the Lua; **Copy** puts it on the clipboard |
 | **Show cameras on the map** (on **Nearby**) | one map dot per saved camera, coloured by type |
@@ -273,7 +273,7 @@ Call it after your script has looked up the camera, in place of any earlier "pol
 
 `Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. **My cameras > Export format** switches fields on and off and shows a preview; the choice is saved on the server for everyone. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
 
-`fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` are written only when they differ from `config.lua`. Ticking one in **Export format** switches the field on but does not change this: a camera that keeps the default is still left out. To write a field for every camera, set `when = 'always'` on its line in `Config.Export.fields` (for example `{ key = 'minFov', name = 'minFov', when = 'always' }`), restart the editor and export again. Your CCTV script then no longer depends on having the same defaults as the editor. The editor does not change your CCTV script, so your script has to read them:
+The export writes only `label`, `coords` and `r` until you choose more: tick the fields your script reads in **Export format**, check the preview, and that choice is saved on the server for every later export. A ticked field is written for every camera, so `fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` appear with their values even when they equal the defaults. (A zoom or limit field switched on in `Config.Export` with `when = 'changed'` and never ticked in the menu is written only when it differs from `config.lua`.) The editor does not change your CCTV script, so your script has to read them:
 
 ```lua
 local cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',
@@ -378,7 +378,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |
 | `Config.ExportStartId` | `1` | Set above the highest number in your script's list | first number for cameras that have none |
 | `Config.DefaultJobs` | empty | Set if most cameras belong to the same jobs | jobs every new camera starts with |
-| `Config.Export` | standard shape | Change only to fit your script; keep the `key` values | field names, order, shapes and extra fields of the export |
+| `Config.Export` | writes `label`, `coords` and `r`; tick the rest in the menu | Change only to fit your script; keep the `key` values | field names, order, shapes and extra fields of the export |
 | `Config.ImportFile` | `'cctv.lua'` | Keep, or set your file name | camera list that Import reads |
 | `Config.ImportNoLearn` | `{ '24/7' }` | Optional. List labels whose imported angles you do not trust | imported cameras not learned from until saved |
 | `Config.LinkDistance` | `3.0` | Keep. Raise a little if imports find no prop | metres between an imported camera and its prop |
