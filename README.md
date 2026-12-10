@@ -273,7 +273,7 @@ Call it after your script has looked up the camera, in place of any earlier "pol
 
 `Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. **My cameras > Export format** switches fields on and off and shows a preview; the choice is saved on the server for everyone. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
 
-`fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` are written only when they differ from `config.lua`. The editor does not change your CCTV script, so your script has to read them:
+`fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` are written only when they differ from `config.lua`. Ticking one in **Export format** switches the field on but does not change this: a camera that keeps the default is still left out. To write a field for every camera, set `when = 'always'` on its line in `Config.Export.fields` (for example `{ key = 'minFov', name = 'minFov', when = 'always' }`), restart the editor and export again. Your CCTV script then no longer depends on having the same defaults as the editor. The editor does not change your CCTV script, so your script has to read them:
 
 ```lua
 local cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',
