@@ -75,10 +75,8 @@ return {
     ['Every imported camera already has its prop'] = 'Todas as câmaras importadas já têm o seu objeto',
     ['Export all'] = 'Exportar tudo',
     ['Export presets.json'] = 'Exportar presets.json',
-    ['Export preview'] = 'Pré-visualização da exportação',
     ['Export ticked'] = 'Exportar marcadas',
     ['Export ticked (%d)'] = 'Exportar marcadas (%d)',
-    ['Exported Lua'] = 'Lua exportado',
     ['Fills in only what you type: empty boxes are left as they are'] = 'Só preenche o que escrever: as caixas vazias ficam como estão',
     ['Find in world'] = 'Procurar no mundo',
     ['First number given to cameras that have none, and the first number of Number by type'] = 'Primeiro número dado às câmaras que não têm nenhum, e primeiro número de Numerar por tipo',
@@ -331,4 +329,6 @@ return {
     ['%d cameras ticked: only these are exported'] = '%d câmaras marcadas: só estas são exportadas',
     ['Export'] = 'Exportar',
     ['No cameras ticked: all cameras are exported'] = 'Nenhuma câmara marcada: são exportadas todas',
+    ['Export preview and result'] = 'Pré-visualização e resultado da exportação',
+    ['One camera as it will be exported; after Export it shows the whole export'] = 'Uma câmara como será exportada; depois de Exportar mostra a exportação completa',
 }
