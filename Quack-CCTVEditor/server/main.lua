@@ -672,8 +672,12 @@ RegisterNetEvent('quackcctv:photo', function(uid, data)
     if not bytes or #bytes == 0 or not name then return done(false) end
     local path = p.folder .. '/' .. name .. '.' .. format.ext
     local resource = p.resource ~= '' and p.resource or GetCurrentResourceName()
+    if GetResourceState(resource) == 'missing' then
+        print(('[Quack-CCTVEditor] photos: there is no resource called "%s". Config.Photos.resource must be the exact name it is started with'):format(resource))
+        return done(false)
+    end
     if not SaveResourceFile(resource, path, bytes, #bytes) then
-        print(('[Quack-CCTVEditor] could not write %s/%s: does the folder exist?'):format(resource, path))
+        print(('[Quack-CCTVEditor] could not write %s/%s: the folder %s must exist inside that resource'):format(resource, path, p.folder))
         return done(false)
     end
     done(true, path)
