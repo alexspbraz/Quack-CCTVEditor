@@ -441,7 +441,7 @@ $('rename').onclick = () => {
     $('rename').textContent = t(selected.size === 1 ? 'Replace %d name?' : 'Replace %d names?', selected.size)
     return
   }
-  send('rename', { uids: [...selected], name: $('newName').value })
+  send('rename', { uids: [...selected], name: $('newName').value, byNumber: !$('byDistance').checked })
   exportCount()
 }
 $('newName').oninput = exportCount

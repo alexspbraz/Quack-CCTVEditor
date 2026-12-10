@@ -265,7 +265,16 @@ function actions.rename(data)
     end
     if #picked == 0 then return { error = say('Tick some cameras first') } end
     local n = Camera.lastNumber(others, name)
-    for _, c in ipairs(Camera.byDistance(picked)) do
+    local order = Camera.byDistance(picked)
+    if data.byNumber then -- the list in number order: cameras without a number come last, in distance order
+        local rank = {}
+        for i, c in ipairs(order) do rank[c] = i end
+        table.sort(order, function(a, b)
+            if a.id ~= b.id and (a.id or b.id) then return a.id ~= nil and (b.id == nil or a.id < b.id) end
+            return rank[a] < rank[b]
+        end)
+    end
+    for _, c in ipairs(order) do
         n = n + 1
         c.label = name .. ' #' .. n
     end
