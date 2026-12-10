@@ -172,7 +172,7 @@ Groups sort cameras inside the editor; the standard export leaves them out. Set 
 
 **Type** is a fixed category from `Config.Types`, set in the camera panel or on ticked cameras with **Type ticked**. Because it is a choice from a list, it can be filtered and exported without typos (tick `type` in the export format).
 
-**Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order. Old names are lost; numbers do not change.
+**Name ticked** (press twice) renames the ticked cameras to `name #1`, `#2`... in distance order, or in number order when **By distance** is unticked (the order of the list, so after moving cameras up or down the names follow it). Old names are lost; numbers do not change.
 
 **Check cameras** looks for numbers used twice, cameras less than half a metre apart and cameras without a name. It changes nothing. My cameras then lists only the cameras with a problem, each with its reason, so you can **Edit** them straight away; **Check again** and **Show all** sit above the list. A repeated number gets a **Renumber** button that gives it a free number.
 

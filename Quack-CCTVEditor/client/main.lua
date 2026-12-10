@@ -680,7 +680,7 @@ function ui.setType(d) request('setType', { uids = d.uids, type = d.kind }) end
 function ui.setJobs(d) request('setJobs', { uids = d.uids, jobs = d.jobs }) end
 function ui.preview(d) request('preview', { uids = d.uids, startId = d.startId }) end
 function ui.exportTicks(d) request('exportTicks', { ticks = d.ticks, uids = d.uids, startId = d.startId }) end
-function ui.rename(d) request('rename', { uids = d.uids, name = d.name }) end
+function ui.rename(d) request('rename', { uids = d.uids, name = d.name, byNumber = d.byNumber == true }) end
 function ui.numberGroups(d)
     endPreview()
     -- an open camera still holds its old number and would save it back
