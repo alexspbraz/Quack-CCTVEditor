@@ -658,7 +658,7 @@ end
 
 -- a photo made by a client: the menu cut it to size, here it is checked and written. The file name comes from our own
 -- record of the camera, never from the client.
-local MAX_PHOTO = 600000 -- characters of base64
+local MAX_PHOTO = 2000000 -- characters of base64: a 720p webp is about 100000, a png several times that
 RegisterNetEvent('quackcctv:photo', function(uid, data)
     local src = source
     if GetResourceState('screenshot-basic') ~= 'started' then return end -- no screenshot resource, no photos

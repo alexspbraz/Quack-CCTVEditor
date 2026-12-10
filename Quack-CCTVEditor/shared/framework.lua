@@ -36,7 +36,7 @@ local function defaults(into, from)
     end
 end
 defaults(Config, {
-    Command = 'cctv', OpenKey = '', Framework = 'auto', Access = { jobs = {}, groups = {} }, Notifications = 'default',
+    Command = 'cctv', PhotoCommand = 'cctvphotos', OpenKey = '', Framework = 'auto', Access = { jobs = {}, groups = {} }, Notifications = 'default',
     NotifyPrefix = '[CCTV] ', UiAccent = '#ff7ac8', UiAccentText = '#2b0a1c', UiSide = 'right', PanelKey = 'Tab',
     AllowTeleport = true, HideHud = true, RateLimit = { burst = 60, perSecond = 5 },
     MaxCameras = 5000, MaxPresets = 1000, MaxBackups = 50, ExportFile = 'export.lua',
@@ -79,7 +79,7 @@ Config.Blips = type(Config.Blips) == 'table' and Config.Blips or {}
 defaults(Config.Blips, { sprite = 1, scale = 0.7, colours = { 1, 2, 3, 5, 17, 7, 11, 12, 8, 6 }, noType = 4, shortRange = true })
 if type(Config.Blips.colours) ~= 'table' or #Config.Blips.colours == 0 then Config.Blips.colours = { 1 } end
 Config.Photos = type(Config.Photos) == 'table' and Config.Photos or {}
-defaults(Config.Photos, { resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 480, height = 270, quality = 0.75, settle = 3000 })
+defaults(Config.Photos, { resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 })
 do -- bad values fall back to the defaults instead of breaking the run
     local p = Config.Photos
     if type(p.resource) ~= 'string' or (p.resource ~= '' and not p.resource:match('^[%w_%-%.]+$')) then p.resource = '' end
@@ -87,7 +87,7 @@ do -- bad values fall back to the defaults instead of breaking the run
     if type(p.name) ~= 'string' or p.name == '' then p.name = 'cam-{id}' end
     if p.format ~= 'webp' and p.format ~= 'jpg' and p.format ~= 'png' then p.format = 'webp' end
     for _, k in ipairs({ 'width', 'height' }) do
-        if type(p[k]) ~= 'number' or p[k] < 16 or p[k] > 1920 then p[k] = k == 'width' and 480 or 270 end
+        if type(p[k]) ~= 'number' or p[k] < 16 or p[k] > 3840 then p[k] = k == 'width' and 1280 or 720 end
         p[k] = math.floor(p[k])
     end
     if type(p.quality) ~= 'number' or p.quality < 0.1 or p.quality > 1 then p.quality = 0.75 end
