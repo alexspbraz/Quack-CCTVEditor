@@ -74,7 +74,6 @@ return {
     ['Editing a saved camera'] = 'A editar uma câmara guardada',
     ['Every imported camera already has its prop'] = 'Todas as câmaras importadas já têm o seu objeto',
     ['Export all'] = 'Exportar tudo',
-    ['Export format'] = 'Formato de exportação',
     ['Export presets.json'] = 'Exportar presets.json',
     ['Export preview'] = 'Pré-visualização da exportação',
     ['Export ticked'] = 'Exportar marcadas',
@@ -283,7 +282,6 @@ return {
     ['View limits'] = 'Limites de vista',
     ['Viewing %s'] = 'A ver %s',
     ['Walk around, aim at a camera and press E'] = 'Ande por aí, aponte a uma câmara e prima E',
-    ['What the export writes. Names, order and extra fields are set in config.lua'] = 'O que a exportação escreve. Os nomes, a ordem e os campos extra definem-se em config.lua',
     ['What to set on the ticked cameras'] = 'O que definir nas câmaras marcadas',
     ['Widest allowed'] = 'Mais afastado permitido',
     ['Written to the export for your camera script. A number after a job is its lowest grade'] = 'Escrito na exportação para o seu script de câmaras. O número a seguir a um emprego é o grau mínimo',
@@ -330,4 +328,7 @@ return {
     ['Renumber names'] = 'Renumerar nomes',
     ['Forget the ticks you saved: the export goes back to the fields config.lua switches on (by default label, coords and r)'] = 'Esquece as marcações guardadas: a exportação volta aos campos que o config.lua liga (por defeito label, coords e r)',
     ['Reset to default'] = 'Repor o predefinido',
+    ['%d cameras ticked: only these are exported'] = '%d câmaras marcadas: só estas são exportadas',
+    ['Export'] = 'Exportar',
+    ['No cameras ticked: all cameras are exported'] = 'Nenhuma câmara marcada: são exportadas todas',
 }

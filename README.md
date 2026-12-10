@@ -94,7 +94,7 @@ When a newer release exists, the menu title shows an **Update available** badge;
 2. Aim at one (its marker turns green) and press **E** or left click. **Right click** or **Backspace** returns to the menu.
 3. Adjust with the sliders, **drag the game view** to look around, use the **wheel** on it to zoom, and move with the keys. `Tab` or **Hide menu** gives a clear view; click to bring it back.
 4. Type a name and press **Save camera**.
-5. In **My cameras**, press **Export ticked** or **Export all**, then **Copy**.
+5. Open the **Export** tab, tick the fields your script reads, press **Export ticked** or **Export all**, then **Copy**.
 
 ## The menu
 
@@ -128,9 +128,9 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
 | **Tools** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props**, and **New IDs from** (the first number for cameras that have none) |
-| **Export format** | tick the fields the export writes, with a preview. Only `label`, `coords` and `r` are on until you tick more; the choice is saved for later exports |
+| **Export** (tab) | tick the fields the export writes, with a preview, and press **Export ticked** / **Export all** / **By type**. Only `label`, `coords` and `r` are on until you tick more; the choice is saved for later exports |
 | **Group / Type / Name / Jobs / Limits / Delete** | once something is ticked, pick the action, fill it in and press the button. Empty boxes in **Limits** are left as they are. **Delete** asks for a second click, and **Undo** brings the cameras back |
-| **Export ticked** / **Export all** / **Export by type** | produce the Lua; **Copy** puts it on the clipboard |
+| **Copy** (in the **Export** tab) | puts the exported Lua on the clipboard |
 | **Show cameras on the map** (on **Nearby**) | one map dot per saved camera, coloured by type |
 
 With **By distance** on, every group starts closed: click its heading to open it. Searching or picking one group shows the matching cameras straight away. Changing a filter or the search unticks the cameras it hides, so a button never acts on a camera you cannot see. The menu remembers its tab, sorting, filters and ticked-cameras action, also after a game restart.
@@ -271,9 +271,9 @@ Call it after your script has looked up the camera, in place of any earlier "pol
 
 ### Export format
 
-`Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. **My cameras > Export format** switches fields on and off and shows a preview; the choice is saved on the server for everyone, and **Reset to default** forgets it. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
+`Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. The **Export** tab switches fields on and off and shows a preview; the choice is saved on the server for everyone, and **Reset to default** forgets it. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
 
-The export writes only `label`, `coords` and `r` until you choose more: tick the fields your script reads in **Export format**, check the preview, and that choice is saved on the server for every later export. A ticked field is written for every camera, so `fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` appear with their values even when they equal the defaults. (A zoom or limit field switched on in `Config.Export` with `when = 'changed'` and never ticked in the menu is written only when it differs from `config.lua`.) The editor does not change your CCTV script, so your script has to read them:
+The export writes only `label`, `coords` and `r` until you choose more: tick the fields your script reads in the **Export** tab, check the preview, and that choice is saved on the server for every later export. A ticked field is written for every camera, so `fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` appear with their values even when they equal the defaults. (A zoom or limit field switched on in `Config.Export` with `when = 'changed'` and never ticked in the menu is written only when it differs from `config.lua`.) The editor does not change your CCTV script, so your script has to read them:
 
 ```lua
 local cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',

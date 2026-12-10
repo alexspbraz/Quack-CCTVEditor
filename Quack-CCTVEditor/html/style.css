@@ -69,7 +69,7 @@ small, .dim { color: var(--muted); font-weight: normal; font-size: .8125rem; }
 #stepper { display: flex; gap: .25rem; padding: .375rem .75rem; border-bottom: 1px solid var(--line); }
 #stepper button { flex: 1; }
 nav { display: flex; border-bottom: 1px solid var(--line); }
-nav button { flex: 1; padding: .375rem; background: transparent; border-width: 0 0 2px; border-radius: 0; color: var(--muted); }
+nav button { flex: 1; padding: .375rem .25rem; white-space: nowrap; font-size: .8125rem; background: transparent; border-width: 0 0 2px; border-radius: 0; color: var(--muted); }
 nav button:hover:enabled { color: var(--text); }
 nav button.active { border-bottom-color: var(--pink); color: var(--text); }
 .check { display: block; font-size: .875rem; margin: .25rem 0; cursor: pointer; }
@@ -105,7 +105,6 @@ li.line small { display: block; }
 details { margin: .75rem 0 0; font-size: .875rem; }
 summary { color: var(--muted); }
 details.first { margin: 0 0 .25rem; }
-#format { margin: 0 0 .5rem; }
 #fields label { display: flex; align-items: center; }
 textarea { width: 100%; box-sizing: border-box; font: .8125rem/1.4 Consolas, monospace; margin: .5rem 0 .375rem; }
 #startId { width: 4rem; margin-left: .25rem; }
