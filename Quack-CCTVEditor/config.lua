@@ -121,12 +121,15 @@ Config.Types = {
 --   name      [default: 'cam-{id}']  file name without the extension. {id} {uid} {label} {group} {type} are replaced by
 --             the camera's values (cleaned up to letters, numbers and -). When several cameras give the same name,
 --             only the first of them is photographed, so '{group}' or '{type}' gives one picture per group or type.
+--   names     [default: {}]  file names for single cameras, by camera number: { [149] = 'bank-front' }. A listed camera gets
+--             that name instead of the pattern. Handy when another resource expects fixed file names.
+--   onlyNamed [default: false]  true = photograph only the cameras listed in names (the others are skipped).
 --   format    [default: 'webp']  'webp', 'jpg' or 'png'. webp is the smallest.
 --   width, height  [default: 1280, 720]  the largest size of a picture, in pixels. A bigger view is scaled down to fit,
 --             keeping its shape; it is never cut and never enlarged. 1280x720 turns a 1080p view into 720p.
 --   quality   [default: 0.75]  0.1 to 1 for webp and jpg. Higher is sharper and bigger.
 --   settle    [default: 3000]  milliseconds to wait at each camera for the map to load. Raise it if pictures come out unloaded.
-Config.Photos = { resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 }
+Config.Photos = { resource = '', folder = 'photos', name = 'cam-{id}', names = {}, onlyNamed = false, format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 }
 
 -- the update check: at start and then once a day, the server (never a player's client) asks GitHub for the latest release of this editor and, when it is
 -- newer than this one, tells you in the console and in the menu. One request to api.github.com with a generic

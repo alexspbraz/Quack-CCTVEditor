@@ -214,7 +214,7 @@ Tick cameras in **My cameras**, open the **Photos** tab, choose a resolution and
 
 - In the camera view, **G** (`Config.Keys.photo`) photographs the view you are editing and saves it under that camera's name. The camera must be saved first.
 - It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource to be started. Without it the **Photos** tab says it is needed.
-- The file name comes from `Config.Photos.name` (default `cam-{id}`). With `{group}` or `{type}` only the first ticked camera of each group or type is photographed, which gives one picture for all of them.
+- The file name comes from `Config.Photos.name` (default `cam-{id}`). `Config.Photos.names` gives single cameras a fixed name by number (`{ [149] = 'bank-front' }`) when another resource expects those names, and `onlyNamed = true` photographs only those cameras. With `{group}` or `{type}` only the first ticked camera of each group or type is photographed, which gives one picture for all of them.
 - A resource's web files reach players when it starts, so after saving into another resource, restart that resource. Its `fxmanifest.lua` must also list the folder and format in `files`.
 - The pictures hold what the game renders, so things like fog, weather and the time of day show in them.
 
@@ -372,7 +372,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.RememberMenu` | `true` | Set false to always start fresh | the menu keeps its tab, sorting, filters and ticked-cameras action |
 | `Config.TypeJobs` | none | Set per type if each kind of place belongs to other jobs | jobs a camera gets with a type: new cameras of it, and ticked cameras that have no jobs (**Type ticked**). Jobs already set are kept |
 | `Config.UpdateCheck` | `{ enabled = true, repo = 'alexspbraz/Quack-CCTVEditor' }` | `enabled = false` to turn off; `repo` is `'owner/name'` | the server asks GitHub for the latest release at start and once a day (players' clients never do), and shows a badge next to the menu title and a console line when a newer one exists. One request to api.github.com, nothing about your server is sent |
-| `Config.Photos` | `{ resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 }` | Set `resource` and `folder` to where your pictures belong; raise `settle` if pictures come out unloaded | where and how **Photo** saves pictures; see [Photos](#photos) |
+| `Config.Photos` | `{ resource = '', folder = 'photos', name = 'cam-{id}', names = {}, onlyNamed = false, format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 }` | Set `resource` and `folder` to where your pictures belong; raise `settle` if pictures come out unloaded | where and how **Photo** saves pictures; see [Photos](#photos) |
 | `Config.Locale` | `'en'` | Set to the name of a file in `locales` | the language: `locales/<name>.lua` gives every text the editor shows, in game and in the menu. `'en'` is the built-in English |
 | `Config.Messages` | empty | Leave empty unless one text needs other wording | single texts on top of the language file (this wins): English text to your text. Key names on screen: `Config.KeyLabels` |
 | `Config.NumberGap` | `10` | Raise it if you expect many more cameras of one kind | numbers left free after each type by **Number by type** |

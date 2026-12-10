@@ -36,6 +36,9 @@ const PHOTO_SIZES = [[426, 240], [640, 360], [854, 480], [1280, 720], [1920, 108
 // the Photos tab exists only when screenshot-basic is started; the resolution list holds the configured size too
 // the file name the server will give a camera (same rules as Camera.photoName); null when the pattern leaves nothing
 function photoFile(c) {
+  const named = photos.names && c.id && photos.names[c.id]
+  if (typeof named === 'string') return named.replace(/[^A-Za-z0-9_-]/g, '') ? named.replace(/[^A-Za-z0-9_-]/g, '') + '.' + photos.ext : null
+  if (photos.onlyNamed) return null
   const clean = v => String(v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
   const name = String(photos.name).replace(/\{(\w+)\}/g, (_, k) => ['id', 'uid', 'label', 'group', 'type'].includes(k) ? clean(c[k]) : '').replace(/[^A-Za-z0-9_-]/g, '')
   return name ? name + '.' + photos.ext : null

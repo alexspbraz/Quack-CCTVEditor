@@ -586,7 +586,14 @@ local function angle(v)
 end
 
 -- the file name (no extension) a photo of camera c gets from Config.Photos.name. Letters, numbers, - and _ only
-function Camera.photoName(pattern, c)
+-- photos (Config.Photos, optional) can name single cameras by number (photos.names) and skip the rest (photos.onlyNamed)
+function Camera.photoName(pattern, c, photos)
+    local named = photos and type(photos.names) == 'table' and c.id and photos.names[c.id]
+    if type(named) == 'string' then
+        named = named:gsub('[^%w_%-]', '')
+        return named ~= '' and named or nil
+    end
+    if photos and photos.onlyNamed then return nil end
     local function clean(v)
         v = tostring(v == nil and '' or v):lower():gsub('[^%w]+', '-'):gsub('^%-+', ''):gsub('%-+$', '')
         return v

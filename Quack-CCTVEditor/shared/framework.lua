@@ -79,12 +79,14 @@ Config.Blips = type(Config.Blips) == 'table' and Config.Blips or {}
 defaults(Config.Blips, { sprite = 1, scale = 0.7, colours = { 1, 2, 3, 5, 17, 7, 11, 12, 8, 6 }, noType = 4, shortRange = true })
 if type(Config.Blips.colours) ~= 'table' or #Config.Blips.colours == 0 then Config.Blips.colours = { 1 } end
 Config.Photos = type(Config.Photos) == 'table' and Config.Photos or {}
-defaults(Config.Photos, { resource = '', folder = 'photos', name = 'cam-{id}', format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 })
+defaults(Config.Photos, { resource = '', folder = 'photos', name = 'cam-{id}', names = {}, onlyNamed = false, format = 'webp', width = 1280, height = 720, quality = 0.75, settle = 3000 })
 do -- bad values fall back to the defaults instead of breaking the run
     local p = Config.Photos
     if type(p.resource) ~= 'string' or (p.resource ~= '' and not p.resource:match('^[%w_%-%.]+$')) then p.resource = '' end
     if type(p.folder) ~= 'string' or not p.folder:match('^[%w_%-/]+$') or p.folder:find('//', 1, true) or p.folder:find('^/') then p.folder = 'photos' end
     if type(p.name) ~= 'string' or p.name == '' then p.name = 'cam-{id}' end
+    if type(p.names) ~= 'table' then p.names = {} end
+    p.onlyNamed = p.onlyNamed == true
     if p.format ~= 'webp' and p.format ~= 'jpg' and p.format ~= 'png' then p.format = 'webp' end
     for _, k in ipairs({ 'width', 'height' }) do
         if type(p[k]) ~= 'number' or p[k] < 16 or p[k] > 3840 then p[k] = k == 'width' and 1280 or 720 end
