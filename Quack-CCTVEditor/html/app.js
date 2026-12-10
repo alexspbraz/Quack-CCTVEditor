@@ -32,6 +32,16 @@ function translateStatic() {
 let cameras = [], presets = {}, learned = {}, nearby = [], session = null, defaultFov = 50, startIdSet = false, types = [], tab = 'nearby'
 const selected = new Set()
 let photos = { width: 1280, height: 720, format: 'image/webp', quality: 0.75 }
+const PHOTO_SIZES = [[426, 240], [640, 360], [854, 480], [1280, 720], [1920, 1080]]
+// the Photos tab exists only when screenshot-basic is started; the resolution list holds the configured size too
+function setupPhotos() {
+  const sizes = PHOTO_SIZES.some(([w, h]) => w === photos.width && h === photos.height) ? PHOTO_SIZES : [...PHOTO_SIZES, [photos.width, photos.height]].sort((a, b) => a[1] - b[1])
+  const select = $('photoSize'), keep = select.value
+  select.replaceChildren(...sizes.map(([w, h]) => Object.assign(document.createElement('option'), { value: w + 'x' + h, textContent: h + 'p (' + w + 'x' + h + ')' })))
+  select.value = [...select.options].some(o => o.value === keep) ? keep : photos.width + 'x' + photos.height
+  document.querySelector('[data-tab=photos]').hidden = !photos.available
+  if (!photos.available && tab === 'photos') tab = 'saved'
+}
 // the menu's own settings survive a restart of the game: tab, sorting, filters, the action for ticked cameras
 let looked = false // the saved menu settings are read once the config is known
 const LOOK = 'quackcctv.look'
@@ -45,7 +55,7 @@ function saveLook() {
 function loadLook() {
   try {
     const v = JSON.parse(localStorage.getItem(LOOK) || '{}')
-    if (['nearby', 'saved', 'presets'].includes(v.tab)) tab = v.tab
+    if (['nearby', 'saved', 'presets', 'photos'].includes(v.tab)) tab = v.tab
     if (typeof v.byDistance === 'boolean') $('byDistance').checked = v.byDistance
     if (typeof v.group === 'string') wanted.group = v.group
     if (typeof v.type === 'string') wanted.type = v.type
@@ -297,8 +307,8 @@ function exportCount() {
   $('rename').textContent = t('Name ticked (%d)', selected.size)
   $('rename').disabled = !selected.size
   $('rename').classList.remove('armed')
-  $('photoTicked').textContent = t('Photo ticked (%d)', selected.size)
-  $('photoTicked').disabled = !selected.size
+  $('photoInfo').textContent = t('%d cameras ticked. Tick them in My cameras', selected.size)
+  $('photoPreview').disabled = $('photoGo').disabled = !selected.size
   $('deleteTicked').textContent = t('Delete ticked (%d)', selected.size)
   $('deleteTicked').disabled = !selected.size
   $('deleteTicked').classList.remove('armed')
@@ -413,7 +423,8 @@ $('rename').onclick = () => {
   exportCount()
 }
 $('newName').oninput = exportCount
-$('photoTicked').onclick = () => send('photos', { uids: [...selected] })
+$('photoPreview').onclick = () => send('photos', { uids: [...selected], preview: true })
+$('photoGo').onclick = () => send('photos', { uids: [...selected] })
 $('deleteTicked').onclick = () => {
   if (!selected.size) return
   if (!$('deleteTicked').classList.contains('armed')) {
@@ -528,7 +539,7 @@ let toastTimer
 const handlers = {
   panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
-  config: m => { if (m.photos) { photos = m.photos; $('tickedAction').querySelector('[value=photo]').hidden = !photos.available; if (!photos.available && $('tickedAction').value === 'photo') { $('tickedAction').value = 'group'; showAction() } }
+  config: m => { if (m.photos) { photos = m.photos; setupPhotos() }
     if (m.version) $('ver').textContent = 'v' + String(m.version).replace(/^v/, ''); applyLook(m); if (!staticDone) { messages = m.messages || {}; buildFields(); translateStatic() } types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = t('Zoom (FOV): editor default %s, game default %s', f(m.defaultFov, 1), f(m.gameFov, 1)); if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
   // Lua sends an empty table as [] and a missing list as nothing
   preview: m => { $('preview').value = m.text },
@@ -540,14 +551,20 @@ const handlers = {
   nearby: m => { nearby = Object.values(m.nearby || {}); renderNearby() },
   session: m => { session = m.session || null; renderSession() },
   shot: m => {
-    // the game's full-size capture, scaled down to fit the configured size: never cut, never enlarged
-    const { width, height, format, quality } = photos
+    // the game's full-size capture, scaled down to fit the chosen size: never cut, never enlarged
+    const [width, height] = $('photoSize').value.split('x').map(Number), { format, quality } = photos
     const img = new Image()
     img.onload = () => {
       const scale = Math.min(1, width / img.width, height / img.height)
       const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * scale), height: Math.round(img.height * scale) })
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
-      send('shot', { uid: m.uid, data: canvas.toDataURL(format, quality) })
+      const data = canvas.toDataURL(format, quality)
+      if (m.preview) {
+        $('photoImg').src = data
+        $('photoMeta').textContent = canvas.width + 'x' + canvas.height + ', ' + Math.round(data.length * 0.75 / 1024) + ' KB'
+        $('photoShot').hidden = false
+      }
+      send('shot', { uid: m.uid, data })
     }
     img.onerror = () => send('shot', { uid: m.uid, data: false })
     img.src = m.data

@@ -128,3 +128,8 @@ footer label { font-size: .875rem; color: var(--muted); }
 .buttons label { margin-right: .75rem; font-size: .875rem; cursor: pointer; }
 button.move { padding: .25rem .1875rem; font-size: .625rem; min-width: 1.25rem; }
 button.move + button.move { margin-left: -.375rem; }
+
+#photoInfo { margin: .5rem .8rem; }
+#photoShot { margin: .5rem .8rem; }
+#photoShot img { display: block; width: 100%; height: auto; border-radius: .25rem; }
+#photoMeta { margin-top: .25rem; color: var(--muted); font-size: .75rem; }

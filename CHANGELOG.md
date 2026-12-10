@@ -4,7 +4,7 @@
 
 ### New features
 
-- **Photo**: shows each ticked camera for a moment and saves a picture of its view on the server, scaled down and compressed (default: at most 1280x720 webp, so a 1080p view becomes 720p; never cut or enlarged). Choose **Photo** in the ticked-cameras list, or type `/cctvphotos` for every saved camera (`/cctvphotos 150 152` for only those). It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource; without it the action is hidden and the server ignores uploads. `Config.Photos` sets the folder, the resource to save into, the file name (`cam-{id}`, or `{group}` / `{type}` for one picture per group or type), format, size, quality and the wait at each camera. `Config.PhotoCommand` renames or removes the command.
+- **Photo**: shows each ticked camera for a moment and saves a picture of its view on the server, scaled down and compressed (default: at most 1280x720 webp, so a 1080p view becomes 720p; never cut or enlarged). Use the **Photos** tab (pick a resolution from 240p to 1080p, **Preview** one camera before saving), or type `/cctvphotos` for every saved camera (`/cctvphotos 150 152` for only those). It needs the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource; without it the tab is hidden and the server ignores uploads. `Config.Photos` sets the folder, the resource to save into, the file name (`cam-{id}`, or `{group}` / `{type}` for one picture per group or type), format, size, quality and the wait at each camera. `Config.PhotoCommand` renames or removes the command.
 
 ## 1.3.0 (2026-12-09)
 
