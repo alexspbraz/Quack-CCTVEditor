@@ -1,7 +1,5 @@
 # Quack-CCTVEditor: CCTV camera editor for FiveM
 
-<a href="https://ko-fi.com/alexquack"><img src="https://img.shields.io/badge/Ko--fi-support%20me-ff7ac8?style=for-the-badge&logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a>
-
 An in-game tool for setting up CCTV cameras. Instead of guessing coordinates and rotations and restarting to test them, you walk up to a camera prop, look through it, adjust the view live, save it and export ready-to-paste Lua.
 
 It is only an editor: your CCTV script still runs the cameras and reads the entries the editor exports.
@@ -439,20 +437,6 @@ Each default is also the recommended value unless the "Change it?" column says o
 | "Photos: 0 saved" | the folder must exist inside the target resource; the server console names the path it could not write |
 | "Update available" badge you do not want | `Config.UpdateCheck = { enabled = false }` |
 | Odd starting view | delete the badly saved camera, or set a default preset |
-
-## Support
-
-<div align="center">
-
-### 🦆 Did this save you time? Toss the duck a crumb
-
-A tip helps me keep gobbling bugs and hatching features.
-
-<a href="https://ko-fi.com/alexquack"><img src="https://img.shields.io/badge/Ko--fi-support%20me-ff7ac8?style=for-the-badge&logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a>
-
-**This script is free and I don't sell it.** A tip is a voluntary gift, not payment for the script. It gets you nothing in return: no download, extra features, early access or priority support.
-
-</div>
 
 ## License
 
