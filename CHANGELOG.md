@@ -4,7 +4,7 @@
 
 ### New features
 
-- **Accent colour**: each player picks their own from the round button at the top (swatches or `#rrggbb`). **Reset** goes back to `Config.UiAccent`.
+- **Accent colour**: each player picks their own from the round button at the top (eight colours, a rainbow slider or `#rrggbb`). The menu shows a colour while you point at it or drag. **Reset** goes back to `Config.UiAccent`.
 
 ## 1.2.0 (2026-12-10)
 
