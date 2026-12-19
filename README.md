@@ -7,12 +7,12 @@ It is only an editor: your CCTV script still runs the cameras and reads the entr
 Changes are listed in the [changelog](CHANGELOG.md).
 
 <p>
-  <img src="docs/saved.png" alt="My cameras: filters, cameras under their group with type tags, and the actions for ticked cameras" width="270" align="top">
-  <img src="docs/edit.png" alt="Edit panel with name, group, type, jobs and sliders for position, angle and zoom" width="270" align="top">
-  <img src="docs/problems.png" alt="Check cameras lists only the cameras with a problem, each with its reason" width="270" align="top">
+  <img src="docs/saved.png" alt="My cameras: filters, cameras under their group with type tags, and the actions for ticked cameras" width="408" align="top">
+  <img src="docs/edit.png" alt="Edit panel with name, group, type, jobs and sliders for position, angle and zoom" width="408" align="top">
 </p>
-
-Screenshots of the panel with sample data.
+<p>
+  <img src="docs/problems.png" alt="Check cameras lists only the cameras with a problem, each with its reason" width="408" align="top">
+</p>
 
 ## Contents
 
