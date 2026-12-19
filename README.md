@@ -29,6 +29,7 @@ Screenshots of the panel with sample data.
 - Photos of the cameras' views, scaled down and compressed, saved as image files
 - Jobs, zoom, tilt and turn limits per camera, and an export format you shape
 - English and European Portuguese included; a language is one file
+- Each player picks their own accent colour
 - Access by ACE permission or framework job or group; no framework needed and no dependencies
 
 ## Requirements
@@ -98,7 +99,7 @@ When a newer release exists, the menu title shows an **Update available** badge;
 
 ## The menu
 
-`/cctv` opens and closes the editor (rename or disable it with `Config.Command`). Size, side and colours of the menu are in `config.lua`.
+`/cctv` opens and closes the editor (rename or disable it with `Config.Command`). Size, side and colours of the menu are in `config.lua`; each player can also pick their own accent colour with the round button at the top.
 
 ### Nearby
 
