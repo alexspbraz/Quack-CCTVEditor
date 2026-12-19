@@ -12,6 +12,7 @@ Changes are listed in the [changelog](CHANGELOG.md).
 </p>
 <p>
   <img src="docs/problems.png" alt="Check cameras lists only the cameras with a problem, each with its reason" width="408" align="top">
+  <img src="docs/presets.png" alt="Presets tab with the starting views saved for a camera model" width="408" align="top">
 </p>
 
 ## Contents
