@@ -626,7 +626,7 @@ function applyLook(m) {
 function toast(text) { handlers.toast({ text }) }
 let toastTimer
 const handlers = {
-  panel: m => { $('panel').hidden = !m.open; if (m.tab) tab = m.tab; if (!session) renderLists() },
+  panel: m => { $('panel').hidden = !m.open; if (!m.open) showColours(false); if (m.tab) tab = m.tab; if (!session) renderLists() },
   focus: m => { $('panel').classList.toggle('keyboard', !m.on); if (!m.on && document.activeElement) document.activeElement.blur() },
   config: m => { if (m.photos) { photos = m.photos; setupPhotos() }
     if (m.version) $('ver').textContent = 'v' + String(m.version).replace(/^v/, ''); applyLook(m); if (!staticDone) { messages = m.messages || {}; buildFields(); translateStatic() } types = Array.isArray(m.types) ? m.types : []; typeColours = Array.isArray(m.typeColours) && m.typeColours.length ? m.typeColours : typeColours; remember = m.remember !== false; if (remember && !looked) { loadLook(); showAction() } looked = true; renderTypes(); defaultFov = m.defaultFov; document.documentElement.style.setProperty('--scale', m.scale || 1); if (m.gameFov) $('zoom').title = t('Zoom (FOV): editor default %s, game default %s', f(m.defaultFov, 1), f(m.gameFov, 1)); if (!startIdSet) { $('startId').value = m.startId; startIdSet = true } },
