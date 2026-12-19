@@ -578,7 +578,19 @@ for (const c of SWATCHES) {
   b.dataset.c = c; b.style.background = c; b.setAttribute('aria-label', c)
   $('swatches').append(b)
 }
-const showColours = show => { $('colours').hidden = !show; $('colour').setAttribute('aria-expanded', show) }
+const showColours = show => {
+  const box = $('colours'), button = $('colour')
+  box.hidden = !show
+  button.setAttribute('aria-expanded', show)
+  if (!show) return
+  // centred under the button, kept inside the menu
+  const menu = box.offsetParent, m = menu.getBoundingClientRect(), b = button.getBoundingClientRect()
+  const x = b.left + b.width / 2 - m.left - menu.clientLeft
+  const left = Math.max(8, Math.min(x - box.offsetWidth / 2, menu.clientWidth - box.offsetWidth - 8))
+  box.style.left = left + 'px'
+  box.style.top = b.bottom - m.top - menu.clientTop + 10 + 'px'
+  box.style.setProperty('--tip', x - left + 'px')
+}
 $('colour').onclick = () => showColours($('colours').hidden)
 // a click anywhere else closes the popup
 window.addEventListener('pointerdown', e => { if (!e.target.closest('#colours, #colour')) showColours(false) })
