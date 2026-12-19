@@ -1,5 +1,7 @@
 # Quack-CCTVEditor: CCTV camera editor for FiveM
 
+<a href="https://ko-fi.com/alexquack"><img src="https://img.shields.io/badge/Ko--fi-support%20me-ff7ac8?style=for-the-badge&logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a>
+
 An in-game tool for setting up CCTV cameras. Instead of guessing coordinates and rotations and restarting to test them, you walk up to a camera prop, look through it, adjust the view live, save it and export ready-to-paste Lua.
 
 It is only an editor: your CCTV script still runs the cameras and reads the entries the editor exports.
