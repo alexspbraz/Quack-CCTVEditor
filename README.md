@@ -100,7 +100,7 @@ When a newer release exists, the menu title shows an **Update available** badge;
 
 ## The menu
 
-`/cctv` opens and closes the editor (rename or disable it with `Config.Command`). Size, side and colours of the menu are in `config.lua`; each player can also pick their own accent colour with the round button at the top.
+`/cctv` opens and closes the editor (rename or disable it with `Config.Command`). Size, side and colours of the menu are in `config.lua`; each player can also pick their own accent colour. The round button at the top opens the colour picker: eight colours, a rainbow slider or your own `#rrggbb`. The menu shows a colour while you point at it or drag, and **Reset** goes back to the server's colour.
 
 ### Nearby
 
