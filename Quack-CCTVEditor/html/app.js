@@ -559,36 +559,52 @@ const ACCENT = 'quackcctv.accent', SWATCHES = ['#ff7ac8', '#ff6b6b', '#ff9f43', 
 const readable = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#14080f' : '#ffffff' }
 let serverLook = {}
 const picked = () => { try { const c = localStorage.getItem(ACCENT); return hex(c) ? c : null } catch { return null } }
-function paint() {
-  const root = document.documentElement.style, own = picked(), accent = own || serverLook.accent
+function paint(preview) {
+  const root = document.documentElement.style, own = preview || picked(), accent = own || serverLook.accent
   for (const v of ['--pink', '--pink-hover', '--ink']) root.removeProperty(v)
   // the shipped pink keeps the stylesheet's lighter hover
   if (hex(accent) && accent.toLowerCase() !== '#ff7ac8') for (const v of ['--pink', '--pink-hover']) root.setProperty(v, accent)
   const ink = own ? readable(own) : serverLook.accentText
   if (hex(ink)) root.setProperty('--ink', ink)
+  if (hex(accent) && document.activeElement !== $('hex')) $('hex').value = accent.toLowerCase()
+  if (hex(accent) && document.activeElement !== $('hue')) $('hue').value = toHue(accent)
   for (const b of $('swatches').children) { const on = b.dataset.c === String(accent || SWATCHES[0]).toLowerCase(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) }
 }
 function pick(c) {
   try { c ? localStorage.setItem(ACCENT, c.toLowerCase()) : localStorage.removeItem(ACCENT) } catch {}
-  if (!c) $('hex').value = ''
   paint()
 }
 for (const c of SWATCHES) {
   const b = Object.assign(document.createElement('button'), { title: c, onclick: () => pick(c) })
-  b.dataset.c = c; b.style.background = c; b.setAttribute('aria-label', c)
+  b.dataset.c = c; b.style.background = b.style.color = c; b.setAttribute('aria-label', c)
+  // pointing at a colour shows it on the whole menu; only a click keeps it
+  b.onpointerenter = () => paint(c)
+  b.onpointerleave = () => paint()
   $('swatches').append(b)
 }
+// the rainbow strip: one lightness, so any pick stays readable on the dark menu
+const fromHue = h => '#' + [0, 8, 4].map(n => { const k = (n + h / 30) % 12; return Math.round(255 * (0.68 - 0.272 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0') }).join('')
+function toHue(c) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b)
+  if (!d) return 0
+  const h = max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return Math.round(h * 60 + 360) % 360
+}
+$('hue').oninput = e => paint(fromHue(Number(e.target.value)))
+$('hue').onchange = e => pick(fromHue(Number(e.target.value)))
 const showColours = show => {
   const box = $('colours'), button = $('colour')
   box.hidden = !show
   button.setAttribute('aria-expanded', show)
-  if (!show) return
+  if (!show) { paint(); return }
+  paint()
   // centred under the button, kept inside the menu
   const menu = box.offsetParent, m = menu.getBoundingClientRect(), b = button.getBoundingClientRect()
   const x = b.left + b.width / 2 - m.left - menu.clientLeft
   const left = Math.max(8, Math.min(x - box.offsetWidth / 2, menu.clientWidth - box.offsetWidth - 8))
   box.style.left = left + 'px'
-  box.style.top = b.bottom - m.top - menu.clientTop + 10 + 'px'
+  box.style.top = b.bottom - m.top - menu.clientTop - 1 + 'px'
   box.style.setProperty('--tip', x - left + 'px')
 }
 $('colour').onclick = () => showColours($('colours').hidden)

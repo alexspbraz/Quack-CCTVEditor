@@ -14,8 +14,11 @@
 
   <div id="colours" hidden>
     <span id="swatches"></span>
+    <input type="range" id="hue" min="0" max="359" aria-label="Accent colour">
+    <div class="foot">
     <input id="hex" maxlength="7" size="8" spellcheck="false" placeholder="#rrggbb" aria-label="Accent colour as #rrggbb">
     <button id="colourReset" title="Back to the colour set by the server">Reset</button>
+    </div>
   </div>
 
   <div id="stepper" hidden><button data-step="-1" id="stepBack">&lsaquo; Previous camera</button><button data-step="1" id="stepOn">Next camera &rsaquo;</button></div>

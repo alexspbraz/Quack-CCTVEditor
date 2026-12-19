@@ -52,14 +52,6 @@ small, .dim { color: var(--muted); font-weight: normal; font-size: .8125rem; }
 .tools button, .tools .check { white-space: nowrap; }
 .tools select { flex: 1; max-width: none; min-width: 0; }
 #ver { color: var(--muted); font-size: .75rem; }
-#colour { padding: .375rem; vertical-align: bottom; }
-#colour i { display: block; width: .875rem; height: .875rem; border-radius: 50%; background: var(--pink); }
-#colours { position: absolute; z-index: 5; display: grid; gap: .625rem; padding: .75rem; background: #141416; border: 1px solid var(--line); border-radius: .25rem; box-shadow: 0 8px 24px #000a; }
-#colours[hidden] { display: none; }
-#swatches { display: grid; grid-template-columns: repeat(4, max-content); gap: .625rem; justify-content: center; }
-#swatches button { width: 1.5rem; height: 1.5rem; min-width: 24px; min-height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
-#swatches button.on { border-color: var(--text); }
-#colours input { width: 100%; box-sizing: border-box; }
 #updateBadge { padding: .0625rem .5rem; background: var(--pink); color: var(--ink); font-size: .75rem; font-weight: 600; }
 #problemText { width: auto; flex: 1; font-size: .875rem; }
 #tickedTitle { font-size: .875rem; }
@@ -153,9 +145,23 @@ button.move + button.move { margin-left: -.375rem; }
 #fields label:last-child { border-bottom: 0; }
 #fields label:hover { background: rgba(255, 255, 255, .04); }
 #fields label:has(input:disabled) { opacity: .6; cursor: default; }
-/* the picker grows out of its button; --tip is where the button sits, set in app.js */
-#colours { transform-origin: var(--tip) -8px; animation: colours-pop .16s ease-out; }
-#colours::before { content: ""; position: absolute; top: -7px; left: calc(var(--tip) - 7px); width: 12px; height: 12px; background: #141416; border: solid var(--line); border-width: 1px 0 0 1px; transform: rotate(45deg); }
-#colour[aria-expanded=true] { box-shadow: 0 0 0 2px var(--pink); }
-@keyframes colours-pop { from { opacity: 0; transform: scale(.2); } }
-@media (prefers-reduced-motion: reduce) { #colours { animation: none; } }
+
+/* accent picker: one shape with its button, growing out of it; --tip is the button, set in app.js */
+#colour { position: relative; }
+#colour[aria-expanded=true] { z-index: 6; background: #1b1b1e; border-color: var(--line); border-bottom-color: #1b1b1e; border-radius: .375rem .375rem 0 0; }
+#colours { position: absolute; z-index: 5; box-sizing: border-box; width: 244px; display: grid; gap: 12px; padding: 14px 12px 10px; background: #1b1b1e; border: 1px solid var(--line); border-radius: .375rem; box-shadow: 0 10px 28px #000b; animation: colours-pop .18s ease-out; }
+#swatches { display: flex; justify-content: space-between; }
+#swatches button { width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; transition: transform .1s; }
+#swatches button:hover { transform: scale(1.18); }
+#swatches button.on { box-shadow: 0 0 0 2px #1b1b1e, 0 0 0 4px currentColor; }
+#hue { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+#hue::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #f36868, #f3f368, #68f368, #68f3f3, #6868f3, #f368f3, #f36868); }
+#hue::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -4px; border: 3px solid #fff; border-radius: 50%; background: var(--pink); box-shadow: 0 1px 4px #000a; }
+#colours .foot { display: flex; justify-content: space-between; align-items: center; }
+#colours #hex { width: 7.5em; padding: 2px 4px; background: transparent; border-color: transparent; color: var(--muted); font-size: .8125rem; }
+#colours #hex:hover, #colours #hex:focus { border-color: var(--line); }
+#colourReset { background: transparent; border-color: transparent; font-size: .8125rem; }
+@keyframes colours-pop { from { clip-path: circle(0 at var(--tip) 0); } to { clip-path: circle(150% at var(--tip) 0); } }
+@media (prefers-reduced-motion: reduce) { #colours { animation: none; } #swatches button { transition: none; } }
+#colour { padding: .375rem; vertical-align: bottom; }
+#colour i { display: block; width: .875rem; height: .875rem; border-radius: 50%; background: var(--pink); }
