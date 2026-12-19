@@ -514,7 +514,7 @@ let tabDown = false
 window.addEventListener('keydown', e => {
   if (e.key === 'Tab') e.preventDefault() // never move focus through the menu
   if (e.key === panelKey) { e.preventDefault(); tabDown = true }
-  if (e.key === 'Escape') send('close')
+  if (e.key === 'Escape') { if ($('colours').hidden) send('close'); else showColours(false) }
 })
 window.addEventListener('keyup', e => {
   if (e.key === panelKey && tabDown && session && session.viewing && !session.preview) send('keyboard')
@@ -578,7 +578,10 @@ for (const c of SWATCHES) {
   b.dataset.c = c; b.style.background = c; b.setAttribute('aria-label', c)
   $('swatches').append(b)
 }
-$('colour').onclick = () => { const show = $('colours').hidden; $('colours').hidden = !show; $('colour').setAttribute('aria-expanded', show) }
+const showColours = show => { $('colours').hidden = !show; $('colour').setAttribute('aria-expanded', show) }
+$('colour').onclick = () => showColours($('colours').hidden)
+// a click anywhere else closes the popup
+window.addEventListener('pointerdown', e => { if (!e.target.closest('#colours, #colour')) showColours(false) })
 $('hex').oninput = e => { if (hex(e.target.value)) pick(e.target.value) }
 $('colourReset').onclick = () => pick(null)
 paint()

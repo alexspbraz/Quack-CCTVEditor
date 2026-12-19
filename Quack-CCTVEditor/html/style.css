@@ -54,11 +54,12 @@ small, .dim { color: var(--muted); font-weight: normal; font-size: .8125rem; }
 #ver { color: var(--muted); font-size: .75rem; }
 #colour { padding: .375rem; vertical-align: bottom; }
 #colour i { display: block; width: .875rem; height: .875rem; border-radius: 50%; background: var(--pink); }
-#colours { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; padding: .375rem .75rem; }
-#swatches { display: flex; gap: .3125rem; }
+#colours { position: absolute; top: 2.75rem; right: .5rem; z-index: 5; display: grid; gap: .625rem; padding: .75rem; background: #141416; border: 1px solid var(--line); border-radius: .25rem; box-shadow: 0 8px 24px #000a; }
+#colours[hidden] { display: none; }
+#swatches { display: grid; grid-template-columns: repeat(4, max-content); gap: .625rem; justify-content: center; }
 #swatches button { width: 1.5rem; height: 1.5rem; min-width: 24px; min-height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
 #swatches button.on { border-color: var(--text); }
-#colours input { width: 6rem; }
+#colours input { width: 100%; box-sizing: border-box; }
 #updateBadge { padding: .0625rem .5rem; background: var(--pink); color: var(--ink); font-size: .75rem; font-weight: 600; }
 #problemText { width: auto; flex: 1; font-size: .875rem; }
 #tickedTitle { font-size: .875rem; }
