@@ -56,7 +56,7 @@ small, .dim { color: var(--muted); font-weight: normal; font-size: .8125rem; }
 #colour i { display: block; width: .875rem; height: .875rem; border-radius: 50%; background: var(--pink); }
 #colours { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; padding: .375rem .75rem; }
 #swatches { display: flex; gap: .3125rem; }
-#swatches button { width: 1.375rem; height: 1.375rem; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+#swatches button { width: 1.5rem; height: 1.5rem; min-width: 24px; min-height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
 #swatches button.on { border-color: var(--text); }
 #colours input { width: 6rem; }
 #updateBadge { padding: .0625rem .5rem; background: var(--pink); color: var(--ink); font-size: .75rem; font-weight: 600; }
