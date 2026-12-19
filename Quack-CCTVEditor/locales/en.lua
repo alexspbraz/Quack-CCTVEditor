@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (330 texts).
+-- English: every text the editor shows, in game and in the menu (335 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -13,6 +13,7 @@ return {
     ['. %s: %d left out'] = '. %s: %d left out',
     ['. New IDs from must be 1 to 100000: used %d'] = '. New IDs from must be 1 to 100000: used %d',
     ['... and %d more'] = '... and %d more',
+    ['#rrggbb'] = '#rrggbb',
     ['%d cameras have a problem'] = '%d cameras have a problem',
     ['%d cameras ticked: only these are exported'] = '%d cameras ticked: only these are exported',
     ['%d cameras ticked. Tick them in My cameras'] = '%d cameras ticked. Tick them in My cameras',
@@ -40,6 +41,8 @@ return {
     ['1 camera has a problem'] = '1 camera has a problem',
     ['1 new camera is hidden by the filters'] = '1 new camera is hidden by the filters',
     ['1 problem found, listed below'] = '1 problem found, listed below',
+    ['Accent colour'] = 'Accent colour',
+    ['Accent colour as #rrggbb'] = 'Accent colour as #rrggbb',
     ['Add all nearby'] = 'Add all nearby',
     ['Adds a camera to every nearby prop that has none. With a group, nearby cameras without one join it'] = 'Adds a camera to every nearby prop that has none. With a group, nearby cameras without one join it',
     ['All groups'] = 'All groups',
@@ -49,6 +52,7 @@ return {
     ['Average of %s'] = 'Average of %s',
     ['Back / forward'] = 'Back / forward',
     ['Back to list'] = 'Back to list',
+    ['Back to the colour set by the server'] = 'Back to the colour set by the server',
     ['back to the menu'] = 'back to the menu',
     ['Both cameras need a number first'] = 'Both cameras need a number first',
     ['Brings back the cameras as they were before the last bulk action (Type, Group, Name, Jobs, Numbering, Import, Delete...). Possible until another change is made'] = 'Brings back the cameras as they were before the last bulk action (Type, Group, Name, Jobs, Numbering, Import, Delete...). Possible until another change is made',
@@ -248,6 +252,7 @@ return {
     ['Replace %d name?'] = 'Replace %d name?',
     ['Replace %d names?'] = 'Replace %d names?',
     ['Replace the numbers of typed and grouped cameras?'] = 'Replace the numbers of typed and grouped cameras?',
+    ['Reset'] = 'Reset',
     ['Reset %s'] = 'Reset %s',
     ['Reset to default'] = 'Reset to default',
     ['Resolution'] = 'Resolution',

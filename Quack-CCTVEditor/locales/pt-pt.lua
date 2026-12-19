@@ -331,4 +331,9 @@ return {
     ['No cameras ticked: all cameras are exported'] = 'Nenhuma câmara marcada: são exportadas todas',
     ['Export preview and result'] = 'Pré-visualização e resultado da exportação',
     ['One camera as it will be exported; after Export it shows the whole export'] = 'Uma câmara como será exportada; depois de Exportar mostra a exportação completa',
+    ['Accent colour'] = 'Cor de destaque',
+    ['Accent colour as #rrggbb'] = 'Cor de destaque em #rrggbb',
+    ['Back to the colour set by the server'] = 'Voltar à cor definida pelo servidor',
+    ['Reset'] = 'Repor',
+    ['#rrggbb'] = '#rrggbb',
 }

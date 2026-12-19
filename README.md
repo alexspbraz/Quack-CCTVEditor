@@ -339,7 +339,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.Notify` | not set | Set only for your own notification system | function that shows a message; replaces the two above |
 | `Config.UiScale` | `1.0` | Optional. 0.9 to 1.2 suits most screens | menu size |
 | `Config.UiSide` | `'right'` | Optional | `'right'` or `'left'` |
-| `Config.UiAccent` | `'#ff7ac8'` | Optional | accent colour |
+| `Config.UiAccent` | `'#ff7ac8'` | Optional | accent colour; each player can pick another from the round button at the top of the menu |
 | `Config.UiAccentText` | `'#2b0a1c'` | Change together with `UiAccent` so text stays readable | text colour on the accent |
 | `Config.PanelKey` | `'Tab'` | Keep. Change together with `Keys.panel` and `KeyLabels` | browser key that hides the menu |
 | `Config.AllowTeleport` | `true` | Keep. Set `false` if editors must walk to cameras | teleporting to saved cameras |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+### New features
+
+- **Accent colour**: each player picks their own from the round button at the top (swatches or `#rrggbb`). **Reset** goes back to `Config.UiAccent`.
+
 ## 1.2.0 (2026-12-10)
 
 ### New features
