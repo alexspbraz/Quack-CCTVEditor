@@ -130,7 +130,7 @@ If a prop is never detected, aim at it and press E anyway, or add its model name
 | **Go to** | teleport only; the menu stays open |
 | **x**, then **Sure?** | delete the camera |
 | **Tools** | **Check cameras**, **Number by type**, **Import cctv.lua**, **Match props**, and **New IDs from** (the first number for cameras that have none) |
-| **Export** (tab) | tick the fields the export writes, with a preview, and press **Export ticked** / **Export all** / **By type**. Only `label`, `coords` and `r` are on until you tick more; the choice is saved for later exports |
+| **Export** (tab) | tick the fields the export writes, with a preview, and press **Export ticked** / **Export all** / **By type** |
 | **Group / Type / Name / Jobs / Limits / Delete** | once something is ticked, pick the action, fill it in and press the button. Empty boxes in **Limits** are left as they are. **Delete** asks for a second click, and **Undo** brings the cameras back |
 | **Copy** (in the **Export** tab) | puts the exported Lua on the clipboard |
 | **Show cameras on the map** (on **Nearby**) | one map dot per saved camera, coloured by type |
@@ -275,9 +275,9 @@ Call it after your script has looked up the camera, in place of any earlier "pol
 
 ### Export format
 
-`Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. The **Export** tab switches fields on and off and shows a preview; the choice is saved on the server for everyone, and **Reset to default** forgets it. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
+`Config.Export` in `config.lua` sets each field's name, the line order, the shape of `coords`, `r` and `jobs`, and any fixed extra fields. Only `label`, `coords` and `r` are on at first. The **Export** tab switches fields on and off and shows a preview; the choice is saved on the server for everyone, and **Reset to default** forgets it. `coords` and the rotation are always written. **Import** reads your field names back, and the standard ones, including jobs and groups. It does not read `model`: the editor matches each camera to its prop in game.
 
-The export writes only `label`, `coords` and `r` until you tick more in the **Export** tab. Check the preview; the choice is saved on the server for every later export. A ticked field is written for every camera, so `fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` appear with their values even when they equal the defaults. A field switched on in `Config.Export` with `when = 'changed'` and never ticked in the menu is written only when it differs from `config.lua`. The editor does not change your CCTV script, so your script has to read them:
+A ticked field is written for every camera, so `fov`, `minFov`, `maxFov`, `minTilt`, `maxTilt`, `minTurn` and `maxTurn` appear with their values even when they equal the defaults. A field switched on in `Config.Export` with `when = 'changed'` and never ticked in the menu is written only when it differs from `config.lua`. The editor does not change your CCTV script, so your script has to read them:
 
 ```lua
 local cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',
@@ -314,7 +314,7 @@ The server also keeps a second copy of your cameras and presets inside itself; o
 
 Everything is in `Quack-CCTVEditor/config.lua`. If you keep an older `config.lua` when updating, settings it lacks use their defaults.
 
-Each default is also the recommended value unless the "Change it?" column says otherwise. **Keep** means leave it alone unless you have a reason.
+Each default is also the recommended value. An empty "Change it?" cell means leave it alone.
 
 ### Opening and access
 
@@ -345,7 +345,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.UiAccentText` | `'#2b0a1c'` | Change together with `UiAccent` so text stays readable | text colour on the accent |
 | `Config.PanelKey` | `'Tab'` | Keep. Change together with `Keys.panel` and `KeyLabels` | browser key that hides the menu |
 | `Config.AllowTeleport` | `true` | Keep. Set `false` if editors must walk to cameras | teleporting to saved cameras |
-| `Config.HideHud` | `true` | Keep | hides HUD and radar in camera view |
+| `Config.HideHud` | `true` | | hides HUD and radar in camera view |
 
 ### Matching your CCTV script
 
@@ -395,7 +395,7 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.PresetsFile` | `'presets.json'` | Keep, for the same reason | saved presets |
 | `Config.ExportFile` | `'export.lua'` | Optional | copy of the last export |
 | `Config.MaxCameras` | `5000` | Keep. Raise only if you reach it | most cameras saved |
-| `Config.MaxPresets` | `1000` | Keep | most presets, all models together |
+| `Config.MaxPresets` | `1000` | | most presets, all models together |
 | `Config.MaxBackups` | `50` | Keep. Delete old backups instead of raising it | most numbering backup files |
 
 ### Finding props
@@ -415,8 +415,8 @@ Each default is also the recommended value unless the "Change it?" column says o
 | `Config.RotSpeed` | `20.0` | Optional, to taste | degrees per second |
 | `Config.FovStep` | `1.0` | Optional | zoom per wheel notch |
 | `Config.MouseSpeed` | `6.0` | Optional | mouse look speed |
-| `Config.Fine` | `0.1` | Keep | speed factor while Shift is held |
-| `Config.Coarse` | `5.0` | Keep | speed factor while Ctrl is held |
+| `Config.Fine` | `0.1` | | speed factor while Shift is held |
+| `Config.Coarse` | `5.0` | | speed factor while Ctrl is held |
 | `Config.Keys` | W A S D and friends | Change only on a conflict, together with `KeyLabels` | game [control IDs](https://docs.fivem.net/docs/game-references/controls/) |
 | `Config.KeyLabels` | matches Keys | Change whenever you change `Keys` | key names shown in the on-screen help |
 

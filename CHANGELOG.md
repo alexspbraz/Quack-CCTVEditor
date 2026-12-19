@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 (2026-12-19)
+
+### Fixes and small improvements
+
+- Presets show turn, tilt, roll, zoom and offset on separate lines instead of one long sentence.
+
 ## 1.2.1 (2026-12-19)
 
 ### New features

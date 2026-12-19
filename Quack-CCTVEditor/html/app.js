@@ -222,7 +222,8 @@ function presetRow(model, p, inSession) {
   return el('li', {}, el('b', { textContent: title }),
     el('small', { textContent: [inSession ? '' : model, used ? t('used for new props') : ''].filter(Boolean).join(', ') }),
     ...(from ? [el('small', { textContent: from })] : []),
-    el('small', { textContent: t('Turn %s, tilt %s, roll %s, zoom %s%s. Offset %s, %s, %s', f(p.headingOffset, 1), f(p.pitch, 1), f(p.roll, 1), f(p.fov, 1), zoom, f(p.offset.x), f(p.offset.y), f(p.offset.z)) }), buttons)
+    el('small', { className: 'nums' }, ...[[t('Turn'), f(p.headingOffset, 1)], [t('Tilt'), f(p.pitch, 1)], [t('Roll'), f(p.roll, 1)], [t('Zoom'), f(p.fov, 1) + zoom],
+      [t('Offset'), `${f(p.offset.x)}, ${f(p.offset.y)}, ${f(p.offset.z)}`]].flatMap(([k, v]) => [el('span', { textContent: k }), el('span', { textContent: v })])), buttons)
 }
 
 // one click loads a preset
