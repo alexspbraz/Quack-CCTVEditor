@@ -10,6 +10,7 @@ local showPanel, startFinding, viewPhoto -- defined further down
 local typing = false -- a text box in the panel has the keyboard
 local nextUid -- camera to open once the running save is confirmed
 local saving -- the camera that running save belongs to
+local staleAt -- when a save was last refused
 local viewGen = 0 -- a new camera can reuse the old handle, so view threads are told apart by this
 
 local names = {}
@@ -755,6 +756,8 @@ ui.view = withSession(function()
     end
 end)
 local function save(thenOpen)
+    -- the second click of a double-click must not count as saving again on purpose
+    if staleAt and GetGameTimer() - staleAt < 1500 then return end
     nextUid, saving = thenOpen, session
     request('saveCamera', record(session))
 end
@@ -1226,7 +1229,7 @@ RegisterNetEvent('quackcctv:state', function(state)
     -- refused: the values stay. Saving again is then on purpose: it replaces, or adds a deleted camera anew.
     -- Only here (and after a save) does session.rev move: other replies carry changes this session never saw
     if state.stale and session and session == saving and session.uid == state.stale.uid then
-        session.rev, session.dirty = state.stale.rev, true
+        session.rev, session.dirty, staleAt = state.stale.rev, true, GetGameTimer()
         if not state.stale.rev then session.uid = nil end
         sendSession()
     end
