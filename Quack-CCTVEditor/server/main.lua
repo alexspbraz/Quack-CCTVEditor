@@ -14,6 +14,16 @@ local function undoSteps() -- Config.UndoSteps: 0 = no undo
     return n and n >= 0 and n <= 50 and n or 5
 end
 
+-- Every change gives a camera a new revision, so a save made from an older one can be refused. In memory
+-- only: a restart also ends every editor session. chain[uid] is who changed it last and the revision
+-- that player's run of changes started from, so your own changes never lock you out
+local lastRev, lastUid, actor, chain = 0, 0, nil, {}
+local function touch(c)
+    if not chain[c.uid] or chain[c.uid].src ~= actor then chain[c.uid] = { src = actor, since = c.rev or 0 } end
+    lastRev = lastRev + 1
+    c.rev = lastRev
+end
+
 local function store(key, value)
     if key == 'cameras' then
         rev = rev + 1
@@ -70,25 +80,52 @@ local function cleanPresets(data)
     return out, bad
 end
 
+local function decode(text)
+    local ok, data = pcall(json.decode, text)
+    return ok and type(data) == 'table' and data or nil
+end
+
+-- keeps a text in a file of its own: an earlier copy is never written over
+local function backup(name, text, why)
+    local path, n = name .. '.bak', 1
+    local old = LoadResourceFile(GetCurrentResourceName(), path)
+    while old and old ~= text do
+        n = n + 1
+        path = name .. '.' .. n .. '.bak'
+        old = LoadResourceFile(GetCurrentResourceName(), path)
+    end
+    if not old and not SaveResourceFile(GetCurrentResourceName(), path, text, -1) then return warn(why .. ', and ' .. path .. ' could not be written') end
+    warn(why .. ', kept as ' .. path)
+end
+
 local function restore(key, clean)
     local source = LoadResourceFile(GetCurrentResourceName(), files[key])
+    local raw = GetResourceKvpString(key)
     if source then
-        local ok, data = pcall(json.decode, source)
+        local data = decode(source)
         local value, bad
-        if ok and type(data) == 'table' then value, bad = clean(data) end
+        if data then value, bad = clean(data) end
         if not value or bad > 0 then -- keep the original before it is written over
-            SaveResourceFile(GetCurrentResourceName(), files[key] .. '.bak', source, -1)
-            warn(files[key] .. (value and ' has unreadable entries' or ' is not valid JSON') .. ', original kept as .bak')
+            backup(files[key], source, files[key] .. (value and ' has unreadable entries' or ' is not valid JSON'))
         end
         if value then
+            -- store() writes the same text to both, so a difference means the file was edited, copied in or is old
+            if raw and raw ~= source then
+                backup(files[key] .. '.saved', raw, files[key] .. ' differs from the data last saved (the file wins)')
+            end
             store(key, value)
             return value
         end
     end
-    local raw = GetResourceKvpString(key)
-    local value = raw and json.decode(raw) or {}
-    if next(value) then store(key, value) end -- first start with files: write out what is already saved
-    return value
+    if not raw then return {} end
+    local data = decode(raw)
+    local value, bad
+    if data then value, bad = clean(data) end
+    if not value or bad > 0 then
+        backup(files[key] .. '.saved', raw, 'the saved copy of ' .. files[key] .. ' in server storage is damaged')
+    end
+    if value and next(value) then store(key, value) end -- first start with files: write out what is already saved
+    return value or {}
 end
 
 local cameras = restore('cameras', cleanCameras) -- list, each with a uid
@@ -121,6 +158,8 @@ if (Config.MinFov ~= 20.0 or Config.MaxFov ~= 90.0) and not GetResourceKvpString
     end
 end
 
+for _, c in ipairs(cameras) do lastUid = math.max(lastUid, c.uid) end
+
 local function indexOf(list, key, value)
     for i, item in ipairs(list) do
         if item[key] == value then return i end
@@ -129,9 +168,9 @@ end
 
 local function addCamera(c)
     if #cameras >= Config.MaxCameras then return nil end
-    local top = 0
-    for _, other in ipairs(cameras) do top = math.max(top, other.uid) end
-    c.uid = top + 1
+    lastUid = lastUid + 1 -- a deleted camera's uid is not handed out again, a session may still hold it
+    c.uid = lastUid
+    touch(c)
     local typeJobs = c.type and type(Config.TypeJobs) == 'table' and Config.TypeJobs[c.type]
     if typeJobs then c.jobs = Camera.jobs(typeJobs) or c.jobs end -- a new camera of a type with its own jobs
     cameras[#cameras + 1] = c
@@ -146,9 +185,18 @@ function actions.saveCamera(data)
     local c = Camera.cleanCamera(data)
     if not c then return { error = say('Invalid camera') } end
     local i = data.uid and indexOf(cameras, 'uid', data.uid)
+    if data.uid and not i then
+        return { error = say('This camera has been deleted. Nothing was saved: save again to add it as a new camera'), stale = { uid = data.uid } }
+    end
     if i then
         c.uid = data.uid
         local old = cameras[i]
+        local seen, own = tonumber(data.rev) or 0, chain[c.uid]
+        if seen ~= (old.rev or 0) and not (own and own.src == actor and seen >= own.since) then
+            return { error = say('Someone else changed this camera. Nothing was saved: save again to replace their changes, or go back to the list and open it again'), stale = { uid = c.uid, rev = old.rev } }
+        end
+        c.rev = old.rev
+        touch(c)
         c.id = c.id or old.id
         if not c.model and old.model then c.model, c.origin = old.model, old.origin end -- linked while being edited
         cameras[i] = c
@@ -156,7 +204,7 @@ function actions.saveCamera(data)
         return { error = say('Camera limit reached (%d)', Config.MaxCameras) }
     end
     store('cameras', cameras)
-    return { savedUid = c.uid }
+    return { savedUid = c.uid, savedRev = c.rev }
 end
 
 function actions.addMany(data)
@@ -194,7 +242,7 @@ end
 function actions.setJobs(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local jobs, picked = Camera.jobs(data.jobs), pick(data.uids)
-    for _, c in ipairs(picked) do c.jobs = jobs end
+    for _, c in ipairs(picked) do c.jobs = jobs; touch(c) end
     local count = #picked
     if count == 0 then return { error = say('Tick some cameras first') } end
     store('cameras', cameras)
@@ -203,9 +251,7 @@ end
 
 -- which fields the export writes, shared by everyone who uses the editor
 local function ticks()
-    local raw = GetResourceKvpString('exportTicks')
-    local data = raw and json.decode(raw)
-    return type(data) == 'table' and data or {}
+    return decode(GetResourceKvpString('exportTicks')) or {}
 end
 
 -- the first number for new cameras, as typed in the menu: anything unusable means the config value
@@ -251,7 +297,7 @@ end
 function actions.setGroup(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local group, picked = Camera.group(data.group), pick(data.uids)
-    for _, c in ipairs(picked) do c.group = group end
+    for _, c in ipairs(picked) do c.group = group; touch(c) end
     local count = #picked
     if count == 0 then return { error = say('Tick some cameras first') } end
     store('cameras', cameras)
@@ -283,6 +329,7 @@ function actions.rename(data)
     for _, c in ipairs(order) do
         n = n + 1
         c.label = name .. ' #' .. n
+        touch(c)
     end
     store('cameras', cameras)
     return { message = say('%s named %s', Camera.count(#picked, 'camera'), name) }
@@ -312,6 +359,7 @@ function actions.renumberNames(data)
         end)
         for i, item in ipairs(list) do
             item.cam.label = (base ~= '' and base .. ' ' or '') .. '#' .. i
+            touch(item.cam)
             count = count + 1
         end
     end
@@ -370,6 +418,7 @@ function actions.numberGroups(data)
         for _, c in ipairs(blocks[r]) do
             repeat top = top + 1 until not taken[top]
             c.id = top
+            touch(c)
         end
         top = top + gap
     end
@@ -385,6 +434,7 @@ function actions.setType(data)
     local typeJobs = kind and type(Config.TypeJobs) == 'table' and Config.TypeJobs[kind]
     for _, c in ipairs(picked) do
         c.type = kind
+        touch(c)
         if typeJobs and not c.jobs then c.jobs = Camera.jobs(typeJobs) end -- jobs already there are kept
     end
     store('cameras', cameras)
@@ -406,6 +456,8 @@ function actions.swapNumbers(data)
     if not a.id or not b.id then return { error = say('Both cameras need a number first') } end
     if a.id == b.id then return { error = say('Same number %d: %s and %s', a.id, a.label or '', b.label or '') } end
     a.id, b.id = b.id, a.id
+    touch(a)
+    touch(b)
     store('cameras', cameras)
     return { message = say('Swapped #%d and #%d', a.id, b.id) }
 end
@@ -507,7 +559,7 @@ function actions.link(data)
             copy.model, copy.origin = item.model, item.origin
             local clean = Camera.cleanCamera(copy)
             if clean and clean.model then
-                clean.uid = c.uid
+                clean.uid, clean.rev = c.uid, c.rev -- no new revision: a save keeps the prop anyway
                 cameras[i] = clean
                 count = count + 1
             end
@@ -577,6 +629,7 @@ function actions.fixNumber(data)
     cameras[at].id = nil
     local id = Camera.assign(cameras, Config.ExportStartId)[at]
     cameras[at].id = id
+    touch(cameras[at])
     store('cameras', cameras)
     local _, _, flagged = Camera.check(cameras, 0)
     return { problems = flagged, message = say('Camera numbered #%d', id) }
@@ -594,6 +647,7 @@ function actions.setLimits(data)
             if limitFields[field] and v and v == v and math.abs(v) <= 1000 then Camera.setLimit(c, field, v) end
         end
         Camera.clampView(c)
+        touch(c)
         done = done + 1
     end
     store('cameras', cameras)
@@ -608,8 +662,16 @@ function actions.undo()
     local before = json.decode(top.before)
     if type(before) ~= 'table' then return { error = say('Nothing to undo') } end
     undoStack[#undoStack] = nil
+    local now = {}
+    for _, c in ipairs(cameras) do now[c.uid] = c.rev or 0 end
     for i = #cameras, 1, -1 do cameras[i] = nil end
-    for i, c in ipairs(before) do cameras[i] = c end
+    for i, c in ipairs(before) do
+        cameras[i] = c
+        if now[c.uid] and now[c.uid] ~= (c.rev or 0) then -- bringing an old state back is a change too
+            c.rev = now[c.uid]
+            touch(c)
+        end
+    end
     store('cameras', cameras)
     rev = top.from -- the list is what it was, so the step before this one can be undone too
     return { message = say('Undone: %s', top.name) }
@@ -744,13 +806,13 @@ RegisterNetEvent('quackcctv:req', function(action, data, intent)
     if not handler then return end
     local label = undoSteps() > 0 and undoable[action]
     pending = label and { name = say(label), before = json.encode(cameras), from = rev } or nil
+    actor = src
     local result = handler(data) or {}
     pending = nil
     local top = undoStack[#undoStack]
     result.undo = top and top.rev == rev and top.name or false
     result.update = Updates and Updates.latest or nil
     result.cameras, result.presets, result.intent = cameras, presets, intent
-    local raw = GetResourceKvpString('exportTicks')
-    result.format = Camera.choices(raw and json.decode(raw))
+    result.format = Camera.choices(ticks())
     TriggerClientEvent('quackcctv:state', src, result)
 end)

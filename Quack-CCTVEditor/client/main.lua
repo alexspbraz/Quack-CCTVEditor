@@ -425,7 +425,7 @@ local function fromSaved(uid)
     for _, c in ipairs(cameras) do
         if c.uid == uid then
             return {
-                uid = uid, id = c.id, model = c.model, origin = copy(c.origin), label = c.label, group = c.group, type = c.type, isOnline = c.isOnline, jobs = c.jobs,
+                uid = uid, rev = c.rev, id = c.id, model = c.model, origin = copy(c.origin), label = c.label, group = c.group, type = c.type, isOnline = c.isOnline, jobs = c.jobs,
                 cam = Camera.clampView(Camera.copyLimits({ x = c.x, y = c.y, z = c.z, rx = c.rx, ry = c.ry, rz = c.rz,
                     fov = c.fov, minFov = c.minFov, maxFov = c.maxFov, canRotate = c.canRotate }, c)),
             }
@@ -494,6 +494,7 @@ end
 
 local function record(s)
     local c = copy(s.cam)
+    c.rev = s.rev
     c.uid, c.id, c.model, c.origin, c.label, c.group, c.type, c.isOnline, c.jobs = s.uid, s.id, s.model, s.origin, s.label, s.group, s.type, s.isOnline, s.jobs
     return c
 end
@@ -1215,13 +1216,20 @@ RegisterNetEvent('quackcctv:state', function(state)
     end
     -- the reply may arrive after another camera was opened: it must not take over the saved number
     if state.savedUid and session and session == saving then
-        session.uid = state.savedUid
+        session.uid, session.rev = state.savedUid, state.savedRev
         remember()
         sendSession()
         notify(say('Camera saved'))
         if nextUid then ui.edit({ uid = nextUid, go = true }) end
     end
     if state.error then nextUid = nil end
+    -- refused: the values stay. Saving again is then on purpose: it replaces, or adds a deleted camera anew.
+    -- Only here (and after a save) does session.rev move: other replies carry changes this session never saw
+    if state.stale and session and session == saving and session.uid == state.stale.uid then
+        session.rev, session.dirty = state.stale.rev, true
+        if not state.stale.rev then session.uid = nil end
+        sendSession()
+    end
     if (state.savedUid or state.deletedUid) and problemsOn then request('check', { quiet = true }) end
     if state.deletedUid and session and session.uid == state.deletedUid then
         if session.preview then

@@ -1,4 +1,4 @@
--- English: every text the editor shows, in game and in the menu (335 texts).
+-- English: every text the editor shows, in game and in the menu (337 texts).
 -- To add a language: copy this file to locales/<name>.lua, change what follows each = to your text, and set
 -- Config.Locale = '<name>' in config.lua. Keep the %s and %d markers: the same number of them, in the same
 -- order. A line you leave out, or with other markers, shows in English. This file is not loaded itself.
@@ -281,6 +281,7 @@ return {
     ['Shows each ticked camera for a moment and saves a picture of its view on the server'] = 'Shows each ticked camera for a moment and saves a picture of its view on the server',
     ['Shows the first ticked camera for a moment and displays its picture here, without saving it'] = 'Shows the first ticked camera for a moment and displays its picture here, without saving it',
     ['slow / fast'] = 'slow / fast',
+    ['Someone else changed this camera. Nothing was saved: save again to replace their changes, or go back to the list and open it again'] = 'Someone else changed this camera. Nothing was saved: save again to replace their changes, or go back to the list and open it again',
     ['Started from: %s'] = 'Started from: %s',
     ['Stop viewing'] = 'Stop viewing',
     ['Sure?'] = 'Sure?',
@@ -291,6 +292,7 @@ return {
     ['The cameras changed since: this can no longer be undone'] = 'The cameras changed since: this can no longer be undone',
     ['The kind of place. Choices are Config.Types'] = 'The kind of place. Choices are Config.Types',
     ['The largest size of a picture. A bigger view is scaled down to fit, never cut or enlarged'] = 'The largest size of a picture. A bigger view is scaled down to fit, never cut or enlarged',
+    ['This camera has been deleted. Nothing was saved: save again to add it as a new camera'] = 'This camera has been deleted. Nothing was saved: save again to add it as a new camera',
     ['Tick all'] = 'Tick all',
     ['Tick all (%d)'] = 'Tick all (%d)',
     ['Tick or untick every camera of this group'] = 'Tick or untick every camera of this group',

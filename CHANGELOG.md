@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3 (unreleased)
+
+### Fixes and small improvements
+
+- Two people editing at once: saving over a camera someone else changed or deleted is now refused. Your values stay in the editor, and saving again applies them on purpose. Update the whole resource together.
+- Damaged data in server storage no longer stops the resource from starting.
+- Backups are never written over (`cameras.json.bak`, `cameras.json.2.bak`...). When `cameras.json` or `presets.json` differs from the data last saved, the file still wins, the other copy is kept as `.saved.bak` and the server console says so.
+
 ## 1.2.2 (2026-12-19)
 
 ### Fixes and small improvements

@@ -51,6 +51,8 @@ return {
     ['Camera %s, %s, %s. Prop %s, %s, %s, rotation %s, %s, %s'] = 'Câmara %s, %s, %s. Objeto %s, %s, %s, rotação %s, %s, %s',
     ['Camera limit reached (%d)'] = 'Limite de câmaras atingido (%d)',
     ['Camera numbered #%d'] = 'Câmara numerada #%d',
+    ['Someone else changed this camera. Nothing was saved: save again to replace their changes, or go back to the list and open it again'] = 'Outra pessoa alterou esta câmara. Nada foi guardado: guarda outra vez para substituir as alterações, ou volta à lista e abre-a de novo',
+    ['This camera has been deleted. Nothing was saved: save again to add it as a new camera'] = 'Esta câmara foi eliminada. Nada foi guardado: guarda outra vez para a adicionar como câmara nova',
     ['camera prop'] = 'objeto de câmara',
     ['camera props'] = 'objetos de câmara',
     ['Camera saved'] = 'Câmara guardada',
