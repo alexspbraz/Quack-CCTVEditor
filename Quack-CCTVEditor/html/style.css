@@ -14,7 +14,7 @@ body { margin: 0; font: 1rem/1.35 "Segoe UI", system-ui, sans-serif; color: var(
 #panel.left { right: auto; left: 1vh; }
 header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .375rem .5rem .375rem .75rem; border-bottom: 2px solid var(--pink); }
 .brand { display: flex; align-items: center; gap: .375rem; min-width: 0; }
-.duck{width:1.375rem;height:1.375rem;flex:none}.duck .body{fill:var(--pink)}.duck .beak{fill:var(--pink);filter:brightness(1.4)}.duck .eye{fill:var(--ink)}
+.duck{width:1.625rem;height:1.625rem;flex:none}
 h1 { margin: 0 .125rem 0 0; white-space: nowrap; font-size: 1rem; font-weight: 600; }
 #mode { color: var(--muted); font-size: .875rem; }
 section, .page { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }

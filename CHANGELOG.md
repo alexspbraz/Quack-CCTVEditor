@@ -9,6 +9,7 @@
 - A bulk action that leaves a camera as it was no longer makes another admin's save of it be refused.
 - A `cameras.json` that is valid JSON but not a list is kept as a backup instead of being written over as empty.
 - Backups are never written over (`cameras.json.bak`, `cameras.json.2.bak`...). When `cameras.json` or `presets.json` differs from the data last saved, the file still wins, the other copy is kept as `.saved.bak` and the server console says so.
+- The duck in the menu is the new Quack duck, the same one in every Quack tool. It keeps its own colours when you pick an accent colour.
 
 ## 1.2.2 (2026-12-19)
 
