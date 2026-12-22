@@ -41,6 +41,7 @@ end
 
 -- files can be edited by hand, so every record is checked
 local function cleanCameras(data)
+    if data[1] == nil and next(data) ~= nil then return nil end -- not a list: unreadable, not "no cameras"
     local out, bad, top = {}, 0, 0
     for _, raw in ipairs(data) do
         local c = Camera.cleanCamera(raw)
@@ -106,7 +107,7 @@ local function restore(key, clean)
         local value, bad
         if data then value, bad = clean(data) end
         if not value or bad > 0 then -- keep the original before it is written over
-            backup(files[key], source, files[key] .. (value and ' has unreadable entries' or ' is not valid JSON'))
+            backup(files[key], source, files[key] .. (value and ' has unreadable entries' or ' is not valid JSON or not a list'))
         end
         if value then
             -- store() writes the same text to both, so a difference means the file was edited, copied in or is old
@@ -238,11 +239,20 @@ local function pick(uids)
     return picked
 end
 
+local function sameJobs(a, b)
+    if not a or not b then return a == b end
+    for name, grade in pairs(a) do if b[name] ~= grade then return false end end
+    for name in pairs(b) do if a[name] == nil then return false end end
+    return true
+end
+
 -- an empty text lets every camera script decide for itself: the camera gets no jobs
 function actions.setJobs(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local jobs, picked = Camera.jobs(data.jobs), pick(data.uids)
-    for _, c in ipairs(picked) do c.jobs = jobs; touch(c) end
+    for _, c in ipairs(picked) do
+        if not sameJobs(c.jobs, jobs) then c.jobs = jobs; touch(c) end
+    end
     local count = #picked
     if count == 0 then return { error = say('Tick some cameras first') } end
     store('cameras', cameras)
@@ -297,7 +307,9 @@ end
 function actions.setGroup(data)
     if type(data) ~= 'table' or type(data.uids) ~= 'table' then return end
     local group, picked = Camera.group(data.group), pick(data.uids)
-    for _, c in ipairs(picked) do c.group = group; touch(c) end
+    for _, c in ipairs(picked) do
+        if c.group ~= group then c.group = group; touch(c) end
+    end
     local count = #picked
     if count == 0 then return { error = say('Tick some cameras first') } end
     store('cameras', cameras)
@@ -358,8 +370,8 @@ function actions.renumberNames(data)
             return a.old < b.old
         end)
         for i, item in ipairs(list) do
-            item.cam.label = (base ~= '' and base .. ' ' or '') .. '#' .. i
-            touch(item.cam)
+            local label = (base ~= '' and base .. ' ' or '') .. '#' .. i
+            if item.cam.label ~= label then item.cam.label = label; touch(item.cam) end
             count = count + 1
         end
     end
@@ -417,8 +429,7 @@ function actions.numberGroups(data)
         end)
         for _, c in ipairs(blocks[r]) do
             repeat top = top + 1 until not taken[top]
-            c.id = top
-            touch(c)
+            if c.id ~= top then c.id = top; touch(c) end
         end
         top = top + gap
     end
@@ -433,9 +444,13 @@ function actions.setType(data)
     if #picked == 0 then return { error = say('Tick some cameras first') } end
     local typeJobs = kind and type(Config.TypeJobs) == 'table' and Config.TypeJobs[kind]
     for _, c in ipairs(picked) do
+        local changed = c.type ~= kind
         c.type = kind
-        touch(c)
-        if typeJobs and not c.jobs then c.jobs = Camera.jobs(typeJobs) end -- jobs already there are kept
+        if typeJobs and not c.jobs then -- jobs already there are kept
+            c.jobs = Camera.jobs(typeJobs)
+            changed = changed or c.jobs ~= nil
+        end
+        if changed then touch(c) end
     end
     store('cameras', cameras)
     return { message = (kind and say('%s set to %s', Camera.count(#picked, 'camera'), kind) or say('%s left without a type', Camera.count(#picked, 'camera'))) }

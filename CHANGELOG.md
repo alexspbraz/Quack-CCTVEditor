@@ -6,6 +6,8 @@
 
 - Two people editing at once: saving over a camera someone else changed or deleted is now refused. Your values stay in the editor, and saving again applies them on purpose. Update the whole resource together.
 - Damaged data in server storage no longer stops the resource from starting.
+- A bulk action that leaves a camera as it was no longer makes another admin's save of it be refused.
+- A `cameras.json` that is valid JSON but not a list is kept as a backup instead of being written over as empty.
 - Backups are never written over (`cameras.json.bak`, `cameras.json.2.bak`...). When `cameras.json` or `presets.json` differs from the data last saved, the file still wins, the other copy is kept as `.saved.bak` and the server console says so.
 
 ## 1.2.2 (2026-12-19)
