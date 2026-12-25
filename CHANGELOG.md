@@ -4,10 +4,10 @@
 
 ### Fixes and small improvements
 
-- Two people editing at once: saving over a camera someone else changed or deleted is now refused. Your values stay in the editor, and saving again applies them on purpose. Update the whole resource together.
+- Two people editing at once: saving over a camera someone else changed or deleted is now refused. Your values stay in the editor, and saving again replaces the other person's changes. When you update, copy all the files together.
 - Damaged data in server storage no longer stops the resource from starting.
-- A bulk action that leaves a camera as it was no longer makes another admin's save of it be refused.
-- A `cameras.json` that is valid JSON but not a list is kept as a backup instead of being written over as empty.
+- A save is no longer refused when another admin's bulk action included the camera but did not change it.
+- A `cameras.json` that is valid JSON but not a list is kept as a backup instead of being overwritten with an empty list.
 - Backups are never written over (`cameras.json.bak`, `cameras.json.2.bak`...). When `cameras.json` or `presets.json` differs from the data last saved, the file still wins, the other copy is kept as `.saved.bak` and the server console says so.
 - The duck in the menu is the new Quack duck, the same one in every Quack tool. It keeps its own colours when you pick an accent colour.
 
@@ -58,7 +58,7 @@ Open the **Export** tab and check the preview before your next export.
 - **Check cameras** finds numbers used twice, cameras in the same place and cameras without a name. My cameras then lists only those, each with its reason, and **Check again** and **Show all** sit above the list. **Renumber** gives a repeated number a free one. With the problem filter on, Previous and Next step through the problem cameras only.
 - **Undo** for bulk actions (Type, Group, Name, Jobs, Numbering, Import, Match props, Create cameras, Delete, Renumber). Up to 5 steps, kept in server memory, and only while nothing else has changed the list.
 - **Export by type** writes one file per type (`export-bank.lua` and so on), numbered like a single export.
-- **Show cameras on the map**: one dot per saved camera, coloured by type, named with its name and type.
+- **Show cameras on the map**: one dot per saved camera, coloured by type and labelled with its name and type.
 - **Limits** for ticked cameras: minimum and maximum zoom, tilt and turn in one go.
 - A Type box on **Nearby**, so cameras from **Create all nearby** arrive with their type.
 - `Config.TypeJobs`: jobs a camera gets with its type.
@@ -74,7 +74,7 @@ Open the **Export** tab and check the preview before your next export.
 - My cameras is less crowded. Search has its own row, the group and type filters share the next one, ticked cameras get one action row chosen from a list (Group, Type, Name, Jobs, Limits), and **New IDs from** moved into Tools.
 - New cameras show up in the list: their group opens by itself, and if the search or a filter hides a new camera, a note says so.
 - The menu title shows the installed version.
-- Menu text, in game messages and results all go through the language file or `Config.Messages`. A translation with the wrong `%s` or `%d` markers falls back to English.
+- Menu text, in-game messages and results all go through the language file or `Config.Messages`. A translation with the wrong `%s` or `%d` markers falls back to English.
 - `Robberies` is added to the default `Config.Types`.
 
 ### Bug fixes
@@ -90,7 +90,7 @@ First release.
 - Groups, sorting by distance, bulk naming and renumbering; per-camera zoom, tilt and turn limits.
 - Import of an existing camera list, and Lua export with your own field names, order and extra fields.
 - Jobs per camera, written to the export for your camera script.
-- Access by ACE permission, framework job or group (ESX, QBCore, Qbox). A bypass for test servers is off as shipped.
+- Access by ACE permission, framework job or group (ESX, QBCore, Qbox). A bypass for test servers is off by default.
 - Command, key, menu look, controls and messages set in `config.lua`.
 - Every option shows its default and whether to change it, and has a fallback if your `config.lua` lacks it.
 - Everything the menu sends is checked on the server; menu messages are ignored until the server has let the player in. Requests are rate limited per player (`Config.RateLimit`), and cameras, presets and backups are capped (`Config.MaxCameras`, `MaxPresets`, `MaxBackups`).
