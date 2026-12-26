@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.4 (unreleased)
+## 1.2.4 (2026-12-26)
 
 ### Fixes and small improvements
 
