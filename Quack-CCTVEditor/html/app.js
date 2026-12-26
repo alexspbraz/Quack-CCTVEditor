@@ -689,5 +689,8 @@ const handlers = {
   },
 }
 const byType = new Map(Object.entries(handlers))
-window.addEventListener('message', e => byType.get(e.data.type)?.(e.data))
+window.addEventListener('message', e => {
+  const handle = byType.get(e.data.type)
+  if (typeof handle === 'function') handle(e.data)
+})
 renderLists()
