@@ -177,7 +177,7 @@ The menu hides and each camera is shown for `Config.Photos.settle` milliseconds.
 - Photos need the [screenshot-basic](https://github.com/citizenfx/screenshot-basic) resource to be running. If it is not, the **Photos** tab says so.
 - The file name comes from `Config.Photos.name` (default `cam-{id}`). `Config.Photos.names` gives individual cameras a fixed name by number (`{ [149] = 'bank-front' }`), for when another resource expects certain names. `onlyNamed = true` photographs only those cameras. With `{group}` or `{type}` in the name, only the first ticked camera of each group or type is photographed, so you get one picture per group or type.
 - A resource's web files reach players when it starts, so after saving into another resource, restart that resource. Its `fxmanifest.lua` must also list the folder and format in `files`.
-- The pictures hold what the game renders, so things like fog, weather and the time of day show in them.
+- The pictures show what the game renders, including fog, weather and the time of day.
 
 ## Import your existing cameras
 
@@ -191,7 +191,7 @@ The editor does not learn from imported cameras whose label contains a text list
 
 ## Export
 
-Cameras that already have a number keep it. A new camera with a type takes the first free number after the highest number of its type, unless that would run into the numbers of other cameras. Any other new camera takes the first free number, counting up from **New IDs from**. Once any camera has a type, it goes above the highest number instead. Numbers are worked out over the whole list, so **Export ticked** and **Export by type** give the same numbers as **Export all**.
+Cameras that already have a number keep it. A new camera with a type takes the first free number after the highest number of its type, unless that would run into the numbers of other cameras. Any other new camera takes the first free number, counting up from **New IDs from**. Once any camera has a type, these other cameras go above the highest number instead. Numbers are worked out over the whole list, so **Export ticked** and **Export by type** give the same numbers as **Export all**.
 
 **Export by type** writes one file per type next to the export file (`export-bank.lua`...; cameras without a type go to `export-no-type.lua`). Every export also appears in the panel, and **Export ticked** and **Export all** write theirs to `export.lua` (`Config.ExportFile`).
 

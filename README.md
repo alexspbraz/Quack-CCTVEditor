@@ -61,7 +61,7 @@ Written in Lua with an HTML, CSS and JavaScript menu. There is no build step and
 
 ## Read more
 
-**[READMORE.md](READMORE.md)** covers permissions, update, quick start, the menu, controls while a camera is open, groups, types and numbering, starting views, learning and presets, zoom and view limits, photos, import your existing cameras, export, your data, configuration, troubleshooting.
+**[READMORE.md](READMORE.md)** covers permissions, updating, a quick start, the menu, controls while a camera is open, groups, types and numbering, starting views, learning and presets, zoom and view limits, photos, importing your existing cameras, exporting, your data, configuration and troubleshooting.
 
 ## Licence
 

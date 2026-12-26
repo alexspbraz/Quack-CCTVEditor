@@ -4,7 +4,7 @@
 
 ### Fixes and small improvements
 
-- Hardened the menu: the Update button only opens GitHub links, and it ignores messages it does not know.
+- Hardened the menu: the Update button only opens GitHub links, and the menu ignores messages it does not know.
 
 ## 1.2.3 (2026-12-24)
 
@@ -69,7 +69,7 @@ Open the **Export** tab and check the preview before your next export.
 - A Type box on **Nearby**, so cameras from **Create all nearby** arrive with their type.
 - `Config.TypeJobs`: jobs a camera gets with its type.
 - A checkbox on each group heading ticks the whole group. **Tick all** also ticks cameras in closed groups.
-- The menu remembers its tab, sorting, filters and ticked-cameras action, also after a game restart.
+- The menu remembers its tab, sorting, filters and the action chosen for ticked cameras, even after a game restart.
 - **Languages are files.** `Config.Locale = 'pt-pt'` loads `locales/pt-pt.lua`. `locales/en.lua` lists every text, so you can copy it to start another language. `Config.Messages` still works for single texts and wins over the file. European Portuguese is included.
 - **Update check.** At start and then once a day, the server (never a player's client) asks GitHub for the latest release. When a newer one exists, the console prints a line and an **Update available** badge appears next to the menu title, also in menus that are already open. Hovering shows both versions and clicking opens the release page. It sends one request to api.github.com and nothing about your server or players. Turn it off with `Config.UpdateCheck = { enabled = false }`; set `repo` if you use a fork.
 - New settings in `config.lua`: `Config.UpdateCheck`, `Locale`, `Types`, `NumberGap`, `TypeJobs`, `TypeColours`, `Checks`, `CheckDistance`, `CheckLines`, `UndoSteps`, `NearbyMax`, `Blips` and `RememberMenu`. Each has a fallback, so an older `config.lua` keeps working.
