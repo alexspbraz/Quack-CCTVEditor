@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4 (unreleased)
+
+### Fixes and small improvements
+
+- Hardened the menu: the Update button only opens GitHub links, and it ignores messages it does not know.
+
 ## 1.2.3 (2026-12-24)
 
 ### Fixes and small improvements
