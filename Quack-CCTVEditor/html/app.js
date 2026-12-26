@@ -666,7 +666,12 @@ const handlers = {
     if (!u) return
     b.textContent = t('Update available')
     b.title = t('New version %s available (you have %s)', u.version, u.current)
-    b.onclick = () => /^https:\/\/github\.com\//.test(u.url) && (window.invokeNative ? window.invokeNative('openUrl', u.url) : window.open(u.url, '_blank'))
+    b.onclick = () => {
+      const path = /^https:\/\/github\.com\/(.*)$/.exec(u.url)?.[1]
+      if (path === undefined) return
+      const url = 'https://github.com/' + path // rebuilt so only github.com can ever open
+      window.invokeNative ? window.invokeNative('openUrl', url) : window.open(url, '_blank')
+    }
   },
   problems: m => {
     const list = Object.values(m.list || {})
@@ -683,7 +688,6 @@ const handlers = {
     toastTimer = setTimeout(() => { $('toast').textContent = '' }, 3000)
   },
 }
-window.addEventListener('message', e => {
-  if (Object.prototype.hasOwnProperty.call(handlers, e.data.type)) handlers[e.data.type](e.data)
-})
+const byType = new Map(Object.entries(handlers))
+window.addEventListener('message', e => byType.get(e.data.type)?.(e.data))
 renderLists()
